@@ -280,7 +280,7 @@ def write_plan(used_topics, fmt=None):
         try:
             plan = _call_gemini(prompt)
             words = len(plan.get("script", "").split())
-            if not 150 <= words <= 260:
+            if not 100 <= words <= 260:
                 err = f"script length {words} words"
                 continue
             nsent = len(split_sentences(plan["script"]))
