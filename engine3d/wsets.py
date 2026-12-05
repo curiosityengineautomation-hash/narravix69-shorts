@@ -613,7 +613,99 @@ def st_wasteland(sc, t):
         sc.add(box((x, 0.4, z), (0.08, 0.8, 0.08), '#6a6a4a'))
         sc.add(box((x + 0.15, 0.7, z), (0.3, 0.2, 0.3), '#7a6a6a', R=rot(0, 0, 50)))
 
+# ------------------------------------------------------------------ custom worlds
+def st_cyber_city(sc, t):
+    lux_city(sc, t, night=True)
+    _dim_windows(sc, 0.08)
+    sc.sky = (C('#090318'), C('#2b0b48')); sc.fog = C((0.18, 0.05, 0.28)); sc.fogd = 0.011; sc.stars = 0.4
+    sc.ambient = C((0.28, 0.18, 0.42)); sc.suncol = C((0.25, 0.12, 0.35))
+    cols = ['#00f5ff', '#ff2ad4', '#9d4edd', '#ffd24a']
+    for k, z in enumerate(range(-70, 20, 10)):
+        for sx in (-1, 1):
+            c = cols[(k + (sx > 0)) % 4]
+            sc.add(box((sx * 7.8, 3.2 + (k % 3) * 1.4, z), (0.18, 0.35, 6.0), c, emit=2.6, shade=False, nocast=True))
+    sc.lights.append(dict(pos=(-4, 6, 0), col='#00f5ff', I=1.8, r=18))
+    sc.lights.append(dict(pos=(4, 6, -12), col='#ff2ad4', I=1.8, r=18))
 
+
+def st_alien_planet(sc, t):
+    sc.sky = (C('#120428'), C('#4b1c71')); sc.stars = 1.0; sc.fog = C((0.22, 0.08, 0.32)); sc.fogd = 0.01
+    sc.ambient = C((0.35, 0.24, 0.48)); sc.suncol = C((0.7, 0.4, 0.9)); sc.sun = np.array([0.4, -0.7, -0.5])
+    sc.add(box((0, -0.5, -20), (260, 1, 260), '#2d1b4e', bg=True, mat='concrete'))
+    planet(sc, (-45, 55, -160), 18, 'moon', spin=t * 3, R=6)
+    planet(sc, (55, 70, -200), 26, 'earth', spin=t * 2, R=7)
+    rr = random.Random(31)
+    for j in range(36):
+        x = rr.choice([-1, 1]) * rr.uniform(5, 36); z = rr.uniform(-70, 12)
+        h = rr.uniform(3, 14)
+        col = '#00f5d4' if j % 2 else '#ff4ecd'
+        sc.add(box((x, h / 2, z), (1.2, h, 1.2), col, emit=1.6, R=rot(rr.uniform(0, 45), rr.uniform(-12, 12), rr.uniform(-12, 12)), rl=2))
+    for j in range(40):
+        x = rr.uniform(-12, 12); z = rr.uniform(-12, 8)
+        y = 1.5 + abs(math.sin(t * 1.4 + j)) * 6.0
+        sc.add(box((x, y, z), (0.22, 0.22, 0.22), '#7bf1a8', emit=2.4, shade=False, nocast=True, rl=4))
+    sc.lights.append(dict(pos=(0, 8, 4), col='#00f5d4', I=1.6, r=18))
+
+
+def st_lava_cave(sc, t):
+    sc.sky = (C('#120402'), C('#3a0d05')); sc.fog = C((0.28, 0.06, 0.02)); sc.fogd = 0.015; sc.shadow = False
+    sc.ambient = C((0.35, 0.16, 0.1)); sc.suncol = C((0.5, 0.2, 0.1))
+    sc.add(box((0, -2.5, -20), (240, 1, 240), '#ff4800', emit=2.4, shade=False, bg=True))
+    sc.add(box((0, -0.3, 2), (8, 0.6, 28), '#2b2422', mat='concrete'))  # stone bridge
+    rr = random.Random(42)
+    for j in range(30):
+        x = rr.choice([-1, 1]) * rr.uniform(7, 28); z = rr.uniform(-70, 14)
+        sc.add(box((x, 8, z), (rr.uniform(2, 5), 22, rr.uniform(2, 5)), '#1e1918', R=rot(rr.uniform(0, 45), 0, 0)))
+    for j in range(45):
+        ph = (t * 0.8 + j * 0.17) % 1.0
+        sc.add(box((rr.uniform(-10, 10), -1.5 + ph * 14, rr.uniform(-14, 8)), (0.22, 0.22, 0.22), '#ffd24a', emit=3.0, shade=False, nocast=True, rl=4))
+    sc.lights.append(dict(pos=(0, 2, 4), col='#ff6a1a', I=2.2, r=18))
+
+
+def st_haunted_forest(sc, t):
+    sc.sky = (C('#02040a'), C('#0d1628')); sc.fog = C((0.06, 0.09, 0.14)); sc.fogd = 0.028; sc.stars = 0.8
+    sc.ambient = C((0.16, 0.2, 0.28)); sc.suncol = C((0.2, 0.26, 0.4)); sc.sun = np.array([0.4, -0.7, -0.5])
+    sc.add(box((0, -0.5, -20), (240, 1, 240), '#172219', bg=True, mat='grass'))
+    sc.add(box((-30, 40, -110), (10, 10, 1), '#e8f0ff', emit=2.6, shade=False, rl=4, nocast=True))
+    rr = random.Random(19)
+    for j in range(55):
+        x = rr.choice([-1, 1]) * rr.uniform(4.5, 32); z = rr.uniform(-70, 14)
+        h = rr.uniform(8, 16)
+        sc.add(box((x, h / 2, z), (0.9, h, 0.9), '#221a16'))
+        sc.add(box((x, h + 1.5, z), (4.5, 5.0, 4.5), '#132419', rl=3))
+        if j % 5 == 0 and z < 0:
+            ey = 2.6 + rr.uniform(0, 1.5)
+            sc.add(box((x - 0.3, ey, z + 0.6), (0.18, 0.12, 0.05), '#ff2a2a', emit=3.0, shade=False, nocast=True),
+                   box((x + 0.3, ey, z + 0.6), (0.18, 0.12, 0.05), '#ff2a2a', emit=3.0, shade=False, nocast=True))
+    sc.lights.append(dict(pos=(0, 7, 6), col='#6a8ac8', I=1.2, r=14))
+
+
+def st_portal_room(sc, t):
+    sc.sky = (C('#05050d'), C('#101022')); sc.fog = C((0.04, 0.04, 0.08)); sc.fogd = 0.015
+    sc.ambient = C((0.25, 0.25, 0.32)); sc.suncol = C((0.2, 0.2, 0.3))
+    sc.add(box((0, -0.5, 0), (120, 1, 120), '#1c1e28', bg=True, mat='tile'))
+    pcols = [('#ffd24a', -9), ('#00e5ff', -3), ('#5aff7a', 3), ('#ff2a4a', 9)]
+    for col, px in pcols:
+        sc.add(box((px, 3.6, -8), (3.8, 6.8, 0.5), '#2a2c38', rl=1))
+        sc.add(box((px, 3.6, -7.8), (3.0, 5.8, 0.25), col, emit=2.6 + 0.4 * math.sin(t * 4 + px), shade=False, rl=2, nocast=True))
+        sc.lights.append(dict(pos=(px, 3.6, -5.5), col=col, I=1.4, r=10))
+    sc.lights.append(dict(pos=(0, 8, 6), col='#ffffff', I=1.5, r=16))
+
+
+def st_sky_island(sc, t):
+    sc.sky = (C('#2f80ed'), C('#a8e6ff')); sc.fog = C((0.8, 0.92, 1.0)); sc.fogd = 0.005
+    sc.ambient = C((0.65, 0.68, 0.72)); sc.suncol = C((0.9, 0.85, 0.75)); sc.sun = np.array([0.4, -0.8, -0.4])
+    sc.add(box((0, -1.2, 2), (18, 2.4, 18), '#4ba84a', rl=1, mat='grass'))
+    sc.add(box((0, -3.5, 2), (14, 2.4, 14), '#7a5a3a', rl=2))
+    for sx in (-6, 6):
+        sc.add(box((sx, 3.5, -5), (1.2, 7, 1.2), '#f4ecd8', rl=1))
+    sc.add(box((0, 7.3, -5), (14, 0.8, 1.6), '#ffd24a', rl=1))
+    rr = random.Random(61)
+    for j in range(32):
+        x = rr.uniform(-70, 70); z = rr.uniform(-90, 20); y = rr.uniform(-16, -6) + math.sin(t * 0.6 + j) * 0.6
+        s = rr.uniform(6, 14)
+        sc.add(box((x, y, z), (s, s * 0.4, s * 0.8), '#ffffff', emit=0.25, rl=4, nocast=True))
+        
 # name -> (builder, hero spot, camera bounds)
 WORLD_STAGES = {
     'space':         (st_space, (0, 0, 2), None),
@@ -635,6 +727,12 @@ WORLD_STAGES = {
     'earth_core':    (st_earth_core, (0, -2, 0), None),
     'ocean_impact':  (st_ocean_impact, (0, 3.1, 8), None),
     'wasteland':     (st_wasteland, (0, 0, 2), None),
+    'cyber_city':    (st_cyber_city, (0, 0, 4), None),
+    'alien_planet':  (st_alien_planet, (0, 0, 2), None),
+    'lava_cave':     (st_lava_cave, (0, 0, 4), None),
+    'haunted_forest':(st_haunted_forest, (0, 0, 4), None),
+    'portal_room':   (st_portal_room, (0, 0, 4), None),
+    'sky_island':    (st_sky_island, (0, 0, 2), None),
 }
 
 
@@ -653,7 +751,7 @@ def event_camera(stage, kind, lt, dur, seed):
         return None
     pos, target, fov, roll = np.array(ev[0], float), np.array(ev[1], float), ev[2], ev[3]
     v = (seed // 7) % 3
-    street = stage in ('meteor_city', 'tsunami_city', 'flood_city', 'ash_city', 'frozen_city', 'ring_sky', 'blackout_city')
+    street = stage in ('meteor_city', 'tsunami_city', 'flood_city', 'ash_city', 'frozen_city', 'ring_sky', 'blackout_city', 'cyber_city')
     if v and street:  # buildings line the street: vary height and distance, never swing sideways into a wall
         if v == 1:
             pos = np.array([3.8 if seed % 2 else -3.8, 1.3, pos[2] + 3.0]); fov = fov + 4
@@ -705,4 +803,8 @@ def _event_camera(stage, kind, lt, dur, seed):
         return (0, 60 + 20 * p, 70), np.array((0, 0, -140), float), 58, 0
     if stage == 'wasteland':
         return (10 - 4 * p, 7, 20), np.array((0, 2, -20), float), 55, 0
+    if stage == 'cyber_city':
+        return (3 * (1 if seed % 2 else -1), 3.0 + 2 * p, 16), np.array((0, 12, -50), float), 62, 0
+    if stage in ('alien_planet', 'lava_cave', 'haunted_forest', 'portal_room', 'sky_island'):
+        return (8 - 5 * p, 5 + 2 * p, 18), np.array((0, 3, -8), float), 58, 0
     return None
