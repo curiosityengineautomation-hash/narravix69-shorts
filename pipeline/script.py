@@ -278,8 +278,16 @@ def next_topic(used_topics):
 
 
 def write_plan(used_topics, fmt=None):
-    t = next_topic(used_topics)
-    if t:
+    custom = config.env("CUSTOM_TOPIC")
+    t = None if custom else next_topic(used_topics)
+    if custom:
+        prompt = (
+            f"Topic / idea from creator: {custom}\n"
+            "Turn this into a gripping, visual 3D short using the available STAGES, PROPS, and FX. "
+            "Give it a shocking 1-sentence hook, escalating beats, and a cliffhanger or viewer question at the end. "
+            "Write the video now."
+        )
+    elif t:
         name, hook, beats, stages = t
         prompt = (f"Topic: {name}\nHook to open with (first sentence): {hook}\nBeats, in order: {beats}\n"
                   f"Suggested stages: {stages}\nWrite the video now.")
