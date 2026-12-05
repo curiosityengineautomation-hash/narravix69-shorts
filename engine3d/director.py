@@ -519,7 +519,7 @@ def split_sentences(text):
 
 
 def plan_shots(plan, words, duration, seed=1):
-    """Sentence timings from word timings; each sentence -> 1+ shots of <= 2.8 s, varied camera."""
+    """Sentence timings from word timings; each sentence -> 1+ shots of <= 3.5 s, varied camera."""
     sents = split_sentences(plan['script'])
     counts = [len(s.split()) for s in sents]
     total = max(1, sum(counts))
@@ -535,7 +535,7 @@ def plan_shots(plan, words, duration, seed=1):
         st = starts[k]
         en = starts[k + 1] if k + 1 < len(starts) else duration
         wanted = [s for s in (sc.get('shots') or []) if s in SHOTS] or ['medium']
-        pieces = max(1, int(math.ceil((en - st) / 2.8)))
+        pieces = max(1, int(math.ceil((en - st) / 3.5)))
         seg = (en - st) / pieces
         for j in range(pieces):
             kind = wanted[j % len(wanted)]
