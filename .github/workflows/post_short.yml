@@ -8,6 +8,10 @@ on:
       - cron: "18 9 * * *"
   workflow_dispatch:
     inputs:
+      topic:
+        description: "Custom topic (leave blank for automatic)"
+        type: string
+        default: ""
       dry_run:
         description: "Make the video but don't post it"
         type: boolean
@@ -81,6 +85,7 @@ jobs:
 
       - name: Make (and post) one short
         env:
+          CUSTOM_TOPIC: ${{ github.event_name == 'workflow_dispatch' && inputs.topic || '' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           VOICE: ${{ vars.VOICE }}
