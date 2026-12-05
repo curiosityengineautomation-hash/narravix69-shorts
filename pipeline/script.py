@@ -13,7 +13,7 @@ STAGES = ["bedroom", "livingroom", "school_hall", "gym", "garage", "kitchen", "s
           "highway", "red_room", "void",
           "space", "moon_breaks", "earth_ring", "black_hole", "sun_dark", "asteroid", "meteor_city", "tsunami_city",
           "flood_city", "ash_city", "frozen_city", "ring_sky", "blackout_city", "volcano", "deep_ocean", "whale",
-          "earth_core", "ocean_impact", "wasteland"]
+          "earth_core", "ocean_impact", "wasteland", "cyber_city", "alien_planet", "lava_cave", "haunted_forest", "portal_room", "sky_island"]
 WORLD_HELP = """Science stages (use these for the big moments, the hero watches or survives them):
 space (Earth + Moon seen from an orbital deck), moon_breaks (the Moon cracking into chunks), earth_ring (Earth with a
 rock/debris ring), black_hole (glowing swirling disk pulling things in), sun_dark (Sun gone black, frozen dark Earth),
@@ -73,14 +73,14 @@ TOPICS = [
      "day 1: no phones, banks freeze, GPS fails; week 1: supply chains collapse, stores empty; months: paper maps, landlines and letters come back.",
      "city_night, blackout_city, shop, city_day"),
 ]
-OUTFITS = ["hero", "friend", "girl", "villain", "parent", "mom", "teacher", "grandma", "athlete", "worker", "cop", "kid"]
+OUTFITS = ["hero", "friend", "girl", "villain", "parent", "mom", "teacher", "grandma", "athlete", "worker", "cop", "kid", "astronaut", "ninja", "king", "cyborg"]
 ACTIONS = ["idle", "talk", "walk", "run", "point", "cheer", "shock", "scared", "think", "sad", "phone",
            "jump", "punch", "dance", "fall", "lie", "float", "wave", "sit"]
 MOODS = ["happy", "excited", "laugh", "neutral", "sad", "crying", "worried", "scared", "terrified", "shocked",
          "angry", "shouting", "smug", "determined", "powerful", "tired", "blank", "panic"]
 SHOTS = ["event", "wide", "medium", "close", "low", "ots", "pov", "drone", "track", "dutch", "reveal", "ecu", "detail"]
 FX = ["rain", "snow", "fire", "smoke", "confetti", "fireworks", "sparkles", "money", "shake"]
-PROPS = ["car", "dog", "cash", "box", "jar", "trophy", "tv"]
+PROPS = ["car", "dog", "cash", "box", "jar", "trophy", "tv", "portal", "chest", "crown", "robot"]
 LOOKS = ["normal", "gray", "night", "red", "warm", "cold", "dream"]
 
 SYSTEM = f"""You write AND direct gripping, high-retention 45-90 second vertical 3D animated shorts
