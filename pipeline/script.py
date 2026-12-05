@@ -78,7 +78,7 @@ ACTIONS = ["idle", "talk", "walk", "run", "point", "cheer", "shock", "scared", "
            "jump", "punch", "dance", "fall", "lie", "float", "wave", "sit"]
 MOODS = ["happy", "excited", "laugh", "neutral", "sad", "crying", "worried", "scared", "terrified", "shocked",
          "angry", "shouting", "smug", "determined", "powerful", "tired", "blank", "panic"]
-SHOTS = ["event", "wide", "medium", "close", "low", "ots", "pov", "drone", "track", "dutch", "reveal", "ecu", "detail"]
+SHOTS = ["event", "wide", "medium", "close", "low", "ots", "pov", "drone", "track", "dutch", "reveal", "ecu"]
 FX = ["rain", "snow", "fire", "smoke", "confetti", "fireworks", "sparkles", "money", "shake"]
 PROPS = ["car", "dog", "cash", "box", "jar", "trophy", "tv", "portal", "chest", "crown", "robot"]
 LOOKS = ["normal", "gray", "night", "red", "warm", "cold", "dream"]
@@ -97,7 +97,7 @@ Return ONLY JSON matching this shape:
   "title": "under 60 characters, curiosity-driven, no hashtags",
   "title_lines": ["2 short lines for the on-screen hook title, max 18 characters each, UPPERCASE"],
   "description": "1-2 sentence post caption that teases the story and asks viewers which option they'd pick",
-  "script": "150-220 words, ONE paragraph, present tense, second person (You...)",
+  "script": "110-160 words, ONE paragraph, present tense, second person (You...)",
   "hashtags": ["6 to 10 hashtags without #, mix of broad (shorts, curiosity, whatif, storytime) and topic tags"],
   "keywords": ["4-8 single words from the script to highlight in the captions"],
   "stamps": ["one short label per sentence with DIGITS, max 14 characters, e.g. WORLD 1, DOOR 2, 9:05 PM, DAY 3, -4000 M, or an empty string when unchanged"],
@@ -127,6 +127,9 @@ Story rules:
   hanging ("But that's not even the worst part.", "And then the ground starts shaking."). Do NOT resolve it and
   do NOT say "follow" or "part 2" in the script; the end screen says that.
 - Write numbers as words in the script (the voice reads them). Only stamps use digits. No real people, no brand names, no trademarked game names, no copyrighted characters.
+- Fast 3-beat pacing: keep the script to 11-14 punchy sentences (110-160 words total). Try to hit the first twist or danger by sentence 3, raise the stakes by sentence 7, and hit the climax in the final 2 sentences—zero slow middle padding.
+- Use "stamps" as visual chapter markers (e.g. WORLD 1, DOOR 2, RULE 3, 9:05 PM, 10 SEC) whenever a new option, rule, or time jump starts so viewers feel constant progression.
+- Make the ending snap: either cut on a sudden twist or flip the opening hook so viewers want to rewatch or comment their pick.
 
 Directing rules (you are the camera operator too):
 - Exactly one scene object per sentence of the script, in order, "sentence" = 0-based index. Count your sentences: the number of scenes MUST equal the number of sentences.
@@ -146,6 +149,9 @@ Directing rules (you are the camera operator too):
 - Mood and action must match what the sentence says. Use "shake" for impacts and "fx" sparingly.
 - Use "look" to show the story visually: "gray" when colour is gone or for a sad memory, "night" for night-time,
   "red" for danger or rage, "warm" for happy moments, "cold" for winter or loneliness, "dream" for dreams.
+- Try to keep the hero physically active: try to not use "idle" two scenes in a row, and only use "lie" if it matches the scene and ensure the character is in the right place. Match dynamic actions ("run", "jump", "scared", "shock", "point", "phone", "float", "talk") to the exact verb in the sentence.
+- Show the new world first: whenever the stage changes to a big new world (like portal_room, cyber_city, alien_planet, lava_cave, sky_island, space, or black_hole), open it with "reveal", "drone", or "event" before cutting to "ecu" or "close" on the hero's reaction.
+- Use matching props and outfits: include "props" ("portal", "chest", "crown", "robot", "car", "cash", "tv") and "other" character outfits ("astronaut", "ninja", "king", "cyborg", "cop", "villain") whenever the story mentions them so scenes feel alive instead of empty.
 """
 
 
