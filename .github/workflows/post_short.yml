@@ -2,10 +2,10 @@ name: Post a short
 
 on:
   schedule:
-    # 3 posts a day (UTC) = about 12:17pm, 4:17pm and 7:17pm Pacific (winter time)
-      - cron: "18 21 * * *"
-      - cron: "18 3 * * *"
-      - cron: "18 9 * * *"
+    # 3 posts a day (UTC) = 7:48 AM, 1:48 PM, and 7:48 PM Adelaide (ACDT)
+    - cron: "18 21 * * *"
+    - cron: "18 3 * * *"
+    - cron: "18 9 * * *"
   workflow_dispatch:
     inputs:
       topic:
@@ -121,8 +121,8 @@ jobs:
       - name: Save topic history
         if: success()
         run: |
-          git config user.name "narravix69-bot"
-          git config user.email "narravix69-bot@users.noreply.github.com"
+          git config user.name "curiosity-engine-bot"
+          git config user.email "curiosity-engine-bot@users.noreply.github.com"
           git add data/
           git diff --cached --quiet || git commit -m "Log posted short [skip ci]"
           git push || true
