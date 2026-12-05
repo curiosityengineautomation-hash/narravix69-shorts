@@ -75,6 +75,10 @@ OUTFITS = {
     'worker':   dict(design='flannel', skin='#e8b890', arms='#a83a2a', shirt='#a83a2a', pants='#3a4a6a', cuff='#e8b890', hair='cap', haircol='#d8a020', shoes='#4a3020'),
     'cop':      dict(design='collar', skin='#d8a878', arms='#1a2a5a', shirt='#1a2a5a', pants='#141a30', cuff='#d8a878', hair='cap', haircol='#1a2a5a', shoes='#111111'),
     'kid':      dict(design='tee', skin='#f0c8a0', shirt='#4ad88a', pants='#3a3a52', cuff='#f0c8a0', hair='short', haircol='#2a1a10', shoes='#ff5a5a'),
+    'astronaut': dict(design='collar', skin='#f0c8a0', arms='#f4f6fa', shirt='#f4f6fa', pants='#e8ecf2', cuff='#3ad0ff', hair='beanie', haircol='#f4f6fa', shoes='#d8dde8'),
+    'ninja':     dict(design='hoodie', skin='#f0c8a0', arms='#111116', shirt='#111116', pants='#111116', cuff='#c42a2a', hair='bandana', haircol='#c42a2a', shoes='#111116'),
+    'king':      dict(design='collar', skin='#e8b890', arms='#6a2fb0', shirt='#6a2fb0', pants='#2a1a4a', cuff='#ffd24a', hair='short', haircol='#1a1410', shoes='#ffd24a', chain=True),
+    'cyborg':    dict(design='tee_logo', skin='#9aa4b4', arms='#222630', shirt='#161a24', pants='#161a24', cuff='#00f5ff', hair='taper', haircol='#00f5ff', shoes='#00f5ff'),
 }
 CROWD_SHIRTS = ['#ff5a8a', '#5ac8ff', '#ffd24a', '#8aff6a', '#c08aff', '#ff9a3a', '#e8e8e8']
 GOLDC = '#e2b23c'
@@ -82,13 +86,13 @@ GOLDC = '#e2b23c'
 
 _PEND = {}
 def pendant_img():
-    """Iced name plate: 'NARRAVIX69' in bright diamond-white letters on a dark plate."""
+    """Iced name plate: 'CURIOSITY' in bright diamond-white letters on a dark plate."""
     if 'i' not in _PEND:
         from PIL import Image, ImageDraw
         W, H = 640, 200
         im = Image.new('RGBA', (W, H), (18, 20, 28, 255)); d = ImageDraw.Draw(im)
         d.rounded_rectangle((6, 6, W - 7, H - 7), 26, outline=(235, 242, 255, 255), width=10)
-        f = engine.font(118, engine.FONT_ANTON); txt = 'NARRAVIX69'
+        f = engine.font(118, engine.FONT_ANTON); txt = 'CURIOSITY'
         tw = d.textlength(txt, font=f)
         d.text(((W - tw) / 2, (H - 150) / 2), txt, font=f, fill=(245, 250, 255, 255))
         _PEND['i'] = im
@@ -96,7 +100,7 @@ def pendant_img():
 
 
 def drip(out, base, hm, arms):
-    """Hero jewellery: one slim diamond chain with a NARRAVIX69 iced pendant; iced watches, studs."""
+    """Hero jewellery: one slim diamond chain with a CURIOSITY iced pendant; iced watches, studs."""
     t = engine.TIME[0]
     for i, (depth, w) in enumerate(((0.95, 0.62),)):
         n = 30
@@ -270,7 +274,7 @@ def apply_fx(sc, fx, center, t):
             money_rain(sc, center, t)
 
 
-PROPS = ['car', 'dog', 'cash', 'box', 'jar', 'phone_big', 'trophy', 'tv']
+PROPS = ['car', 'dog', 'cash', 'box', 'jar', 'phone_big', 'trophy', 'tv', 'portal', 'chest', 'crown', 'robot']
 
 
 def apply_props(sc, props, H, t, syaw=0):
@@ -295,7 +299,20 @@ def apply_props(sc, props, H, t, syaw=0):
         elif pname == 'tv':
             sc.add(box(R(H[0] + side * 3.0, 3.2, H[2] - 2.0), (3.6, 2.2, 0.3), '#111', rl=1))
             sc.add(box(R(H[0] + side * 3.0, 3.2, H[2] - 1.84), (3.3, 1.9, 0.02), '#6ab8ff', emit=1.4, shade=False))
-
+        elif pname == 'portal':
+            sc.add(box(R(H[0] + side * 3.2, 3.2, H[2] - 2.0), (2.8, 5.4, 0.4), '#2a2a38', rl=1))
+            sc.add(box(R(H[0] + side * 3.2, 3.2, H[2] - 1.9), (2.2, 4.6, 0.2), '#00f5ff', emit=2.6, shade=False, rl=2))
+        elif pname == 'chest':
+            sc.add(box(R(H[0] + side * 2.2, 0.9, H[2] + 1.0), (2.0, 1.4, 1.4), '#6a3e1e', rl=1))
+            sc.add(box(R(H[0] + side * 2.2, 1.65, H[2] + 1.0), (2.05, 0.3, 1.45), '#ffd24a', emit=0.4, rl=2))
+        elif pname == 'crown':
+            sc.add(box(R(H[0] + side * 2.2, 1.2, H[2] + 1.0), (1.3, 2.4, 1.3), '#2a2a38', rl=1))
+            sc.add(box(R(H[0] + side * 2.2, 2.8, H[2] + 1.0), (1.1, 0.7, 1.1), '#ffd24a', emit=0.8, rl=2))
+        elif pname == 'robot':
+            rx, ry, rz = R(H[0] + side * 2.6, 0, H[2] + 0.6)
+            sc.add(box((rx, ry + 1.4, rz), (1.2, 1.4, 0.9), '#d8e0ec', rl=2),
+                   box((rx, ry + 2.5, rz), (1.0, 0.8, 0.8), '#d8e0ec', rl=2),
+                   box((rx, ry + 2.5, rz + 0.42), (0.7, 0.25, 0.05), '#00f5ff', emit=2.2, shade=False))
 
 # ------------------------------------------------------------------------- cameras
 def clamp_cam(p, bounds):
