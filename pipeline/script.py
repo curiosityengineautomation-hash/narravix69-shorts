@@ -24,49 +24,52 @@ dark, no power), volcano (erupting supervolcano close up), deep_ocean (sinking i
 creatures), whale (deep sea with a giant blue whale), earth_core (cut-away of Earth's layers, falling through the core),
 ocean_impact (asteroid impact ring spreading across the ocean), wasteland (dead trees, wilted flowers, piles of trash)."""
 TOPICS = [
-    ("The Moon shatters", "The Moon just broke. You have about two years to live.",
-     "0 sec flash, Moon cracks into 7 chunks; days: glowing pieces fill the night sky, people think it is beautiful; months: pieces grind into a Saturn-like ring; ~2 years: White Sky, trillions of fragments rain down, sky on fire, oceans boil.",
-     "moon_breaks, space, earth_ring, meteor_city"),
-    ("Earth stops spinning for one second", "Everything not bolted to the bedrock keeps moving at one thousand miles per hour.",
-     "people, cars, trees, buildings, oceans flung east at bullet speed; winds faster than any tornado; oceans slosh into continents as mega-tsunamis.",
-     "space, city_day, tsunami_city, flood_city"),
-    ("A coin-sized black hole appears on your desk", "It's tiny. It weighs as much as Earth. And it's hungry.",
+    ("Pick one of four worlds before the timer hits zero",
+     "Four glowing portals open in your bedroom, and you only get ten seconds to see what is inside each one.",
+     "WORLD 1: a bright festival where everyone is rich but nobody can leave; WORLD 2: a frozen city under a giant ringed sky; WORLD 3: deep ocean ruins with glowing whales; WORLD 4: a dark red room where someone is already waiting for you—comment which one you pick.",
+     "bedroom, festival, frozen_city, ring_sky, deep_ocean, whale, red_room"),
+    ("Pick one of four buttons on your desk",
+     "Four colored buttons appear on your kitchen table, and pressing one deletes the other three forever.",
+     "BUTTON 1: free cash rains from the sky, but every alarm in the city goes off; BUTTON 2: everyone forgets your mistakes; BUTTON 3: gravity turns off for ten minutes; BUTTON 4: a hidden door opens in the void—which button are you pressing?",
+     "kitchen, city_day, suburb_day, space, void"),
+    ("POV: You broke the one rule in this town",
+     "Every house in this neighborhood locks its doors at nine PM, and tonight you stayed outside.",
+     "9:01 PM: streetlights flicker; 9:05 PM: a neighbor whispers from a window; 9:10 PM: the sky goes dead dark and footsteps echo down the empty highway.",
+     "suburb_night, blackout_city, highway, red_room"),
+    ("In a town where everyone has a visible luck number",
+     "You wake up with a zero floating above your head, and everyone on the street crosses to the other side.",
+     "morning walk: people with ninety-nine get free coffee and VIP doors; school hall: security blocks you; twist: a meteor warning hits and suddenly zeros are the only ones who survive.",
+     "bedroom, suburb_day, diner, school_hall, meteor_city"),
+    ("In a world where lying makes your clothes turn bright red",
+     "One small white lie at breakfast, and your shirt starts glowing like a traffic light.",
+     "school hall: everyone sees who is faking; diner: a friend lies to protect you; night: the whole city is glowing red until someone tells one brutal truth.",
+     "kitchen, school_hall, diner, city_night, party_room"),
+    ("You have 60 seconds before gravity flips",
+     "Everything not tied down is about to fall straight into the sky.",
+     "0 sec: chairs float in the bedroom; 20 sec: cars lift off the highway; 45 sec: you grab a doorframe as the clouds rush below you.",
+     "bedroom, livingroom, highway, city_day, space"),
+    ("Pick one door: 10 million dollars or 10 extra years",
+     "Two doors appear in your living room, and you have ten seconds before both vanish forever.",
+     "DOOR 1: instant cash rain and a new car, but time speeds up; DOOR 2: a quiet extra decade; twist: a third black door just cracked open behind you.",
+     "livingroom, city_day, garage, red_room, void"),
+    ("In a city where sleep is illegal",
+     "The siren rings at midnight, and closing your eyes for three seconds sets off an alarm.",
+     "city night: bright cafes packed with exhausted people; shop: energy drinks cost a fortune; twist: one person finally falls asleep and discovers why the rule exists.",
+     "city_night, diner, shop, blackout_city"),
+    ("Pick one superpower—each has a hidden catch",
+     "You get to pick one power for the next twenty-four hours, but nobody told you the side effect.",
+     "POWER 1: read minds in the cafeteria, but you cannot turn it off; POWER 2: pause time, but you still age; POWER 3: teleport anywhere, except you land fifty feet in the air.",
+     "school_hall, cafeteria, city_day, space"),
+    ("What if every insect disappears overnight",
+     "You would be happy for exactly one week.",
+     "week 1: no mosquitoes, then birds starve; months: fruit, coffee and chocolate vanish; years: dead things stop rotting and the world piles up with waste.",
+     "suburb_day, shop, wasteland"),
+    ("A coin-sized black hole appears on your desk",
+     "It's tiny, it weighs as much as Earth, and it's hungry.",
      "desk, room, house pulled in and spaghettified; Earth crushed inward around a marble; twist: the Moon now orbits a black hole the size of a coin.",
      "bedroom, black_hole, space"),
-    ("Every insect disappears overnight", "You'd be happy for exactly one week.",
-     "week 1: no mosquitoes, then birds starve; months: fruit, coffee and chocolate vanish, nothing pollinates; years: dead things stop rotting, the world piles up with waste.",
-     "suburb_day, shop, wasteland"),
-    ("The Sun turns into a black hole", "Earth's orbit wouldn't change at all. That's the scary part.",
-     "8 minutes nothing happens (light travel time); then the sky goes black; plants die within weeks; oceans freeze from the top down; survivors huddle by deep-sea volcanic vents.",
-     "city_day, sun_dark, frozen_city, deep_ocean"),
-    ("Falling into the Mariana Trench without a sub", "At the bottom, the water pressure is like fifty jumbo jets sitting on you.",
-     "depth ticks down; anglerfish, giant isopods, ghost sharks appear by layer; ears pop, lungs compress.",
-     "deep_ocean"),
-    ("A 10 km asteroid hits the middle of the Atlantic", "Same size as the one that killed the dinosaurs. Here's what happens to New York.",
-     "impact: a mile-tall tsunami ring; minutes: molten rock rains back down, forests burn worldwide; months: ash blocks the sun, impact winter.",
-     "asteroid, ocean_impact, tsunami_city, meteor_city, frozen_city"),
-    ("Humans can breathe underwater", "We'd colonize seventy percent of the planet within a century.",
-     "underwater cities, ocean wars over territory, new kinds of humans; dark turn: we overfish everything and sharks start treating us as prey.",
-     "deep_ocean, whale, flood_city"),
-    ("Earth's gravity doubles for 10 seconds", "You'd feel like you were carrying a second you on your back.",
-     "bridges sag, planes drop, tall buildings buckle; people collapse, weakest structures crumble first.",
-     "city_day, city_night, space"),
-    ("Yellowstone erupts tomorrow", "This isn't fiction. It's overdue... sort of.",
-     "blast radius spreads, ash covers half the country; crops fail worldwide; the Year Without Summer.",
-     "volcano, ash_city, frozen_city, wasteland"),
-    ("Surviving being swallowed by a blue whale", "Spoiler: it's impossible, and here's every reason why.",
-     "its throat is the size of a dinner plate so you'd be spat out; if you did fit: stomach chambers, acid, no oxygen.",
-     "whale, deep_ocean"),
-    ("All the ice on Earth melts", "Say goodbye to Florida, London and Shanghai.",
-     "sea level rises seventy meters; the map is redrawn city by city; mass migration, new coastlines, cities become underwater ruins.",
-     "space, flood_city, tsunami_city, deep_ocean"),
-    ("Earth has rings like Saturn", "Every sunset would look like this.",
-     "gorgeous visuals, but the rings cast shadows that create permanent winter zones; satellites become impossible; ring debris rains down as meteors.",
-     "ring_sky, earth_ring, frozen_city, meteor_city"),
-    ("Jumping into a hole through the entire Earth", "It takes exactly forty two minutes. Here's what you'd see.",
-     "crust, then the mantle getting hotter, then the outer core of liquid iron; you'd fall back and forth forever like a pendulum unless air drag stops you in the middle.",
-     "city_day, earth_core"),
-    ("The internet disappears forever", "Day one is annoying. Day thirty is chaos.",
+    ("The internet disappears forever",
+     "Day one is annoying. Day thirty is chaos.",
      "day 1: no phones, banks freeze, GPS fails; week 1: supply chains collapse, stores empty; months: paper maps, landlines and letters come back.",
      "city_night, blackout_city, shop, city_day"),
 ]
@@ -80,17 +83,24 @@ FX = ["rain", "snow", "fire", "smoke", "confetti", "fireworks", "sparkles", "mon
 PROPS = ["car", "dog", "cash", "box", "jar", "trophy", "tv"]
 LOOKS = ["normal", "gray", "night", "red", "warm", "cold", "dream"]
 
-SYSTEM = f"""You write AND direct gripping, high-retention 65-90 second vertical 3D animated "what if" science shorts
-for the channel narravix69, in a blocky game-style world. Return ONLY JSON matching this shape:
-{{"format": "what_if",
+SYSTEM = f"""You write AND direct gripping, high-retention 45-90 second vertical 3D animated shorts
+for the channel Curiosity Engine, in a blocky game-style world. Rotate styles between:
+- "pick_one" ("Pick 1 of 4 worlds / doors / buttons / powers" — show each option one by one with a good, weird, scary, or twist outcome)
+- "world_twist" ("In a world/town where..." bizarre rule story)
+- "mystery_rules" ("POV: You broke the one rule..." creepy/suspense story)
+- "challenge" ("Survive 60 seconds..." / impossible dilemma)
+- "what_if" (mind-bending science & space scenarios)
+
+Return ONLY JSON matching this shape:
+{{"format": "pick_one"|"world_twist"|"mystery_rules"|"challenge"|"what_if",
   "topic": "short topic label",
   "title": "under 60 characters, curiosity-driven, no hashtags",
   "title_lines": ["2 short lines for the on-screen hook title, max 18 characters each, UPPERCASE"],
-  "description": "1-2 sentence post caption that teases the story and asks a question",
-  "script": "170-230 words, ONE paragraph, present tense, second person (You...)",
-  "hashtags": ["6 to 10 hashtags without #, mix of broad (shorts, science, whatif) and topic tags"],
+  "description": "1-2 sentence post caption that teases the story and asks viewers which option they'd pick",
+  "script": "150-220 words, ONE paragraph, present tense, second person (You...)",
+  "hashtags": ["6 to 10 hashtags without #, mix of broad (shorts, curiosity, whatif, storytime) and topic tags"],
   "keywords": ["4-8 single words from the script to highlight in the captions"],
-  "stamps": ["one short timeline label per sentence with DIGITS, max 14 characters, e.g. 0 SEC, 8 MIN, DAY 3, 2 YEARS, -4000 M, or an empty string when the time does not change"],
+  "stamps": ["one short label per sentence with DIGITS, max 14 characters, e.g. WORLD 1, DOOR 2, 9:05 PM, DAY 3, -4000 M, or an empty string when unchanged"],
   "scenes": [{{"sentence": 0, "stage": one of {STAGES},
               "shots": [2 camera shots from {SHOTS}],
               "characters": [{{"role": "hero"|"other"|"crowd", "outfit": one of {OUTFITS},
@@ -257,24 +267,27 @@ def _clean(plan):
 
 def next_topic(used_topics):
     used = {str(u).strip().lower() for u in used_topics}
-    for t in TOPICS:
-        if t[0].lower() not in used:
-            return t
-    return None
+    unused = [t for t in TOPICS if t[0].lower() not in used]
+    return random.choice(unused) if unused else None
 
 
 def write_plan(used_topics, fmt=None):
-    fmt = "what_if"
     t = next_topic(used_topics)
     if t:
         name, hook, beats, stages = t
-        prompt = (f"Topic: What if... {name}?\nHook to open with (first sentence): {hook}\nBeats, in order: {beats}\n"
+        prompt = (f"Topic: {name}\nHook to open with (first sentence): {hook}\nBeats, in order: {beats}\n"
                   f"Suggested stages: {stages}\nWrite the video now.")
     else:
         recent = "\n".join(f"- {x}" for x in used_topics[-200:])
-        prompt = ("Pick a fresh science / space / nature-disaster \"what if\" topic in the same style as these "
-                  f"(a shocking number in the hook, a ticking timeline, a cliffhanger at the end). Do NOT repeat any of these:\n{recent}\n"
-                  "Write the video now.")
+        style = random.choice([
+            'a "Pick 1 of 4 worlds / doors / buttons / powers" video that visits each option one by one (one good, one weird, one scary, one twist)',
+            'an "In a world/town where..." bizarre rule story',
+            'a "POV: You broke the one rule" creepy/suspense story',
+            'an interactive "Survive 60 seconds / Impossible choice" challenge',
+            'a mind-bending science or space "What if..." scenario',
+        ])
+        prompt = (f"Pick a fresh {style} (a shocking hook, escalating visual beats, and a cliffhanger or viewer question at the end). "
+                  f"Do NOT repeat any of these:\n{recent}\nWrite the video now.")
     err = None
     for _ in range(3):
         try:
@@ -291,7 +304,8 @@ def write_plan(used_topics, fmt=None):
             if len(plan.get("scenes") or []) < nsent - 1:
                 err = f"{len(plan.get('scenes') or [])} scenes for {nsent} sentences"
                 continue
-            plan["format"] = fmt
+            if fmt:
+                plan["format"] = fmt
             if t:
                 plan["topic"] = t[0]
             return _clean(plan)
@@ -299,7 +313,6 @@ def write_plan(used_topics, fmt=None):
             err = repr(e)
             time.sleep(5)
     raise RuntimeError(f"Could not get a valid script from Gemini: {err}")
-
 
 def sample_plan():
     import pathlib
