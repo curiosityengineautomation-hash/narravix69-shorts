@@ -10,7 +10,7 @@ from . import config
 def caption_text(plan):
     tags = " ".join("#" + h for h in plan["hashtags"])
     desc = plan.get("description") or ""
-    return f"{plan['title']}\n\n{desc}\n\nFollow @narravix69 for more.\n\n{tags} #shorts".replace("\n\n\n\n", "\n\n")
+    return f"{plan['title']}\n\n{desc}\n\nSubscribe to @Curiosity-Engine-x7i for more.\n\n{tags} #shorts".replace("\n\n\n\n", "\n\n")
 
 
 # ---------------------------------------------------------------- YouTube
