@@ -477,11 +477,29 @@ function drawHud(h) {
   ctx.restore();
 }
 function drawTitle(tt) {
-  ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, tt.a)); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const lines = tt.lines; const y0 = LH * 0.16 + (1 - Math.min(1, tt.a)) * -40;
-  ctx.fillStyle = 'rgba(0,0,0,0.45)'; const bh = 58 * lines.length + 34;
-  ctx.beginPath(); ctx.roundRect(36, y0 - 34, LW - 72, bh, 26); ctx.fill();
-  lines.forEach((l, i) => strokeFill(l, LW / 2, y0 + i * 58, 46, i === lines.length - 1 && tt.hl ? tt.hl : '#ffffff', 'PoppinsB', 0.16));
+  const a = Math.max(0, Math.min(1, tt.a));
+  ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  // cinematic top gradient so text pops without a clunky box
+  const vg = ctx.createLinearGradient(0, 0, 0, LH * 0.42);
+  vg.addColorStop(0, 'rgba(6,8,14,0.88)'); vg.addColorStop(0.65, 'rgba(6,8,14,0.52)'); vg.addColorStop(1, 'rgba(6,8,14,0)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, LW, LH * 0.42);
+  const slide = (1 - a) * -28;
+  // top pill badge
+  const by = LH * 0.085 + slide;
+  ctx.font = '20px PoppinsB'; ctx.letterSpacing = '4px';
+  const bw = ctx.measureText('CURIOSITY ENGINE').width + 44;
+  ctx.fillStyle = 'rgba(255,216,74,0.16)'; ctx.strokeStyle = 'rgba(255,216,74,0.85)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(LW / 2 - bw / 2, by - 19, bw, 38, 19); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffd84a'; ctx.fillText('CURIOSITY ENGINE', LW / 2 + 2, by + 1); ctx.letterSpacing = '0px';
+  // bold stacked Insta-style Anton title
+  const lines = tt.lines, y0 = LH * 0.165 + slide;
+  ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 6;
+  lines.forEach((l, i) => {
+    let sz = 68; ctx.font = `${sz}px Anton`;
+    const tw = ctx.measureText(l).width;
+    if (tw > LW - 72) sz = Math.floor(sz * (LW - 72) / tw);
+    strokeFill(l, LW / 2, y0 + i * 74, sz, i === lines.length - 1 && tt.hl ? tt.hl : '#ffffff', 'Anton', 0.14);
+  });
   ctx.restore();
 }
 function drawEnd(e) {
