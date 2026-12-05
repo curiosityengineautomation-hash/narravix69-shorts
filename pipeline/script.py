@@ -140,7 +140,7 @@ Directing rules (you are the camera operator too):
 - Open on a "close" or "low" shot of the hero; use "event" to show the spectacle itself (the planet, the wave,
   the volcano, the creatures) in at least half of the sentences, "reveal" when the scale of something is shown,
   "drone" for big events, "dutch" for chaos, "ots"/"pov" only when another character is present, "wide" to set a place,
-  "ecu" (extreme close-up on the face) for big emotions and reactions, "detail" (close on the chains and watch) once per video.
+  "ecu" (extreme close-up on the face) for big emotions and reactions.
 - Vary shots: never use the same shot twice in a row.
 - The hero (outfit "hero") appears in every scene. Up to 3 more characters; use "crowd" for groups.
 - Mood and action must match what the sentence says. Use "shake" for impacts and "fx" sparingly.
