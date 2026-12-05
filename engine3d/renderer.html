@@ -434,16 +434,16 @@ function drawCaption(cp) {
   ctx.fillStyle = '#ffffff'; ctx.fillText(cp.t, x, y);
 }
 function drawHandle(a) {
-  // signature watermark: small diamond + rule, letter-spaced NARRAVIX, gold 69
+  // signature watermark: small diamond + rule, letter-spaced CURIOSITY, gold ENGINE
   ctx.save(); ctx.globalAlpha = 0.9 * a; ctx.textBaseline = 'alphabetic';
   const R = LW - 30, B = LH - 34;
   ctx.font = '25px Anton'; ctx.letterSpacing = '5px';
-  const w1 = ctx.measureText('NARRAVIX').width; const w2 = ctx.measureText('69').width;
+  const w1 = ctx.measureText('CURIOSITY ').width; const w2 = ctx.measureText('ENGINE').width;
   const x0 = R - w1 - w2;
   ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 2;
-  ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.textAlign = 'left'; ctx.fillText('NARRAVIX', x0, B);
+  ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.textAlign = 'left'; ctx.fillText('CURIOSITY ', x0, B);
   const g = ctx.createLinearGradient(0, B - 24, 0, B); g.addColorStop(0, '#fff1b8'); g.addColorStop(0.5, '#f2c94c'); g.addColorStop(1, '#b8862a');
-  ctx.fillStyle = g; ctx.fillText('69', x0 + w1, B); ctx.letterSpacing = '0px';
+  ctx.fillStyle = g; ctx.fillText('ENGINE', x0 + w1, B); ctx.letterSpacing = '0px';
   // thin gold rule with a diamond above the word
   ctx.shadowBlur = 6; const ry = B - 34;
   ctx.fillStyle = 'rgba(242,201,76,0.95)'; ctx.fillRect(R - 44, ry, 44, 1.5); ctx.fillRect(x0, ry, Math.max(0, R - 64 - x0), 1.5);
@@ -498,7 +498,7 @@ function drawEnd(e) {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   // small brand line
   ctx.globalAlpha = a * r1; ctx.font = '24px PoppinsB'; ctx.fillStyle = 'rgba(255,255,255,0.7)';
-  ctx.letterSpacing = '6px'; ctx.fillText('NARRAVIX69', cx, cy - 120 + (1 - r1) * 20); ctx.letterSpacing = '0px';
+  ctx.letterSpacing = '6px'; ctx.fillText('CURIOSITY ENGINE', cx, cy - 120 + (1 - r1) * 20); ctx.letterSpacing = '0px';
   // call to action, split onto two lines if long
   const words = (e.text || 'FOLLOW FOR MORE').toUpperCase().split(' ');
   const l1 = words.slice(0, 1).join(' '), l2 = words.slice(1).join(' ');
@@ -511,7 +511,7 @@ function drawEnd(e) {
   ctx.globalAlpha = a * r3; const py = cy + 175 + (1 - r3) * 18;
   ctx.font = '30px PoppinsB'; const hw = ctx.measureText('@narravix69').width + 64;
   ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(cx - hw / 2, py - 32, hw, 64, 32); ctx.fill();
-  ctx.fillStyle = '#0b0d14'; ctx.fillText('@narravix69', cx, py + 1);
+  ctx.fillStyle = '#0b0d14'; ctx.fillText('@Curiosity-Engine-x7i', cx, py + 1);
   ctx.restore();
 }
 window.ready = (async () => { const f = new FontFace('Anton', 'url(/font/Anton.ttf)'); await f.load(); document.fonts.add(f); const g = new FontFace('PoppinsB', 'url(/font2/Poppins-Bold.ttf)'); await g.load(); document.fonts.add(g); return true; })();
