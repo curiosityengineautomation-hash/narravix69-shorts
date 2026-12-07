@@ -82,5 +82,11 @@
   "format": "pick_one",
   "title": "Choose your door before time runs out",
   "date": "2026-12-07T05:01+00:00"
+ },
+ {
+  "topic": "You have 60 seconds before gravity flips",
+  "format": "challenge",
+  "title": "60 Seconds Before Gravity Flips",
+  "date": "2026-12-07T10:55+00:00"
  }
 ]
