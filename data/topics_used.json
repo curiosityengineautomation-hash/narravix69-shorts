@@ -100,5 +100,11 @@
   "format": "world_twist",
   "title": "When The Internet Vanished Forever",
   "date": "2026-12-08T04:37+00:00"
+ },
+ {
+  "topic": "Pick one of four buttons on your desk",
+  "format": "pick_one",
+  "title": "Pick 1 of 4 Buttons On Your Desk",
+  "date": "2026-12-08T10:42+00:00"
  }
 ]
