@@ -113,20 +113,24 @@ def build_plan(custom_topic, style):
         topic_line = f"CATEGORY: {kind.upper()} -> {desc}"
     print(f"[2D] Story mode: {kind}", flush=True)
 
-    prompt = f"""You are directing a viral YouTube Short for "Curiosity Engine".
+    prompt = f"""You are directing a viral, high-retention YouTube Short for "Curiosity Engine".
 {topic_line}
 Visual style: {style} ({STYLES.get(style, STYLES['claude_explainer'])})
 
 {SHORTS_HOOKS}
 
-Script rules:
-- 115 to 145 words total. Short, punchy spoken sentences. No stage directions in the script.
-- Vary your pacing and structure to match the story—do not sound like a generic essay.
+SCRIPT & SUSPENSE RULES:
+- 115 to 145 words total. Short, punchy spoken sentences. Zero stage directions.
+- Mandatory tension curve:
+  1. Beats 0-1 (0-3s): Instant cold-open hook with immediate stakes.
+  2. Beats 2-8: Escalating danger, rules, or choices—raise the stakes every 2 seconds.
+  3. Beats 9-11: The fake-out or hidden catch ("You think you survived—until...").
+  4. Beats 12-14: Jaw-drop twist payoff whose final line loops cleanly back into Beat 0.
 - NEVER copy prompt instructions word-for-word; write an original, gripping story.
-- Split the narration into 7 to 9 visual beats ("beats"), each with:
+- Split the narration into 12 to 15 rapid-fire visual beats ("beats", ~2-3.5 seconds each) so the screen NEVER sits still:
   - "spoken": exact substring of the script in order (joining all "spoken" must reconstruct the full script cleanly).
-  - "headline": 2 to 4 punchy uppercase words for screen display (e.g. "RULE #1: DON'T LOOK", "DOOR 3: THE TRAP").
-  - "visual": concrete SVG visual scene (e.g. "4 glowing numbered doors in dark hallway with pulsing red timer", "radar dish sweeping green arc with mystery blip", "streetlamp turning eerie emerald over silhouetted figure").
+  - "headline": 2 to 4 punchy uppercase words for screen display (e.g. "RULE #1: DON'T BLINK", "DOOR 3: THE TRAP").
+  - "visual": concrete custom SVG scene (e.g. "4 glowing numbered portals with pulsing red countdown", "emerald streetlamp casting long shadow over silhouetted watcher", "radar sweep locking onto fast-approaching red blip").
 
 Return strict JSON:
 {{
@@ -168,11 +172,11 @@ def group_word_timings(plan, word_timings, duration):
                 share = round(total_words * (beat_word_counts[i] / sum_counts))
                 end_idx = min(total_words - (n_beats - i), cursor + max(1, share) - 1)
             st = float(word_timings[cursor].get("start", 0.0))
-            en = float(word_timings[end_idx].get("end", st + 1.0))
+            en = float(word_timings[end_idx].get("end", st + 0.8))
             timed.append({
                 "idx": i,
                 "start": round(st, 3),
-                "end": round(max(en, st + 0.4), 3),
+                "end": round(max(en, st + 0.35), 3),
                 "headline": b.get("headline", ""),
                 "spoken": b.get("spoken", ""),
                 "visual": b.get("visual", ""),
@@ -187,7 +191,7 @@ def group_word_timings(plan, word_timings, duration):
             timed.append({
                 "idx": i,
                 "start": round(st, 3),
-                "end": round(max(en, st + 0.4), 3),
+                "end": round(max(en, st + 0.35), 3),
                 "headline": b.get("headline", ""),
                 "spoken": b.get("spoken", ""),
                 "visual": b.get("visual", ""),
@@ -218,16 +222,16 @@ def generate_scene_code(plan, timed_beats, duration, style, err_feedback=""):
         sb_prompt = f"""You are a motion graphics director designing a viral 1080x1920 HTML5/SVG Short.
 Topic: {plan.get('title', '')}
 Style: {style} ({style_desc})
-Beats:
+Beats ({len(timed_beats)} rapid cuts):
 {beats_json}
 
-For each beat (0 to {len(timed_beats)-1}), write a concise, concrete visual spec:
-1. Background palette & mood shift (no plain black voids—use radial gradients, grids, stars, or atmospheric glow).
-2. Custom multi-layered inline SVG illustration (exact shapes, icons, portals, characters, dials, maps, rays—NO generic rectangle cards or stick figures).
-3. Continuous motion inside the beat (e.g., SVG stroke-dashoffset line drawing, pulsing rings, swinging door, rising meter, rotating radar).
-4. Camera & transition (e.g., slide-up, iris-zoom, wipe-left, impact shake).
+For each beat (0 to {len(timed_beats)-1}), specify:
+1. Background atmosphere & accent color shift (radial gradients, grids, stars, scanlines—no flat black voids).
+2. Bespoke multi-layered inline SVG illustration (exact shapes, portals, figures, dials, maps, rays—NO plain rounded-rectangle cards or stick figures).
+3. Continuous motion inside the beat (SVG stroke-dashoffset line drawing, pulsing rings, swinging doors, rising gauges, countdowns).
+4. Camera & transition (slide-up, iris-zoom, wipe-left, impact shake).
 
-Keep it tight and concrete (under 450 words)."""
+Keep it dense and concrete (under 500 words)."""
         try:
             storyboard = call_gemini(sb_prompt, json_mode=False, temperature=0.7)
         except Exception as e:  # noqa: BLE001
@@ -239,7 +243,7 @@ Keep it tight and concrete (under 450 words)."""
         else ""
     )
 
-    coder_prompt = f"""Write a complete, self-contained HTML5 + inline SVG + CSS animation file (400-700 lines) for a 1080x1920 vertical YouTube Short.
+    coder_prompt = f"""Write a complete, self-contained HTML5 + inline SVG + CSS animation file (450-750 lines) for a 1080x1920 vertical YouTube Short.
 
 STYLE: {style} — {style_desc}
 DURATION: {duration:.2f} seconds
@@ -262,7 +266,7 @@ STRICT TECHNICAL CONTRACT (MUST FOLLOW):
 4. DETERMINISTIC RENDERING: Do NOT rely on wall-clock CSS @keyframes or requestAnimationFrame!
    Instead, implement `window.__setTime = function(t) {{ ... }}` which updates ALL visual state purely from `t` (seconds, 0 to {duration:.2f}):
    - Compute active beat index `idx` and local beat progress `p` (0..1) from the TIMED BEATS table.
-   - Drive camera zoom/pan (`#camera` transform scale 1.0->1.07 + micro-pan + impact shake at beat start), beat transitions (smooth slide/scale/opacity cross-transition—only active beat + outgoing beat visible), and SVG element animations (transform, opacity, stroke-dashoffset, width/height meters, countdown numbers).
+   - Drive camera zoom/pan (`#camera` transform scale 1.0->1.08 + micro-pan + impact shake at beat cuts), smooth beat transitions (slide/scale/opacity cross-transition—only active + outgoing beat visible), and SVG element animations (transform, opacity, stroke-dashoffset, gauges, countdowns).
    - NEVER use `Math.random()` inside `window.__setTime(t)`.
 5. ZERO external images (`<img>` with http URLs) — draw ALL illustrations with inline `<svg>` (`<defs>`, `<linearGradient>`, `<radialGradient>`, `<filter>` glow, `<path>`, `<circle>`, `<rect>`, `<polygon>`).
 6. SAFE MARGINS: Keep all important text and focal graphics inside x: 90..990, y: 180..1600 (bottom 320px is reserved for YouTube Shorts UI).
