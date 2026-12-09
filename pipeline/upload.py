@@ -14,7 +14,7 @@ def caption_text(plan):
 
 
 # ---------------------------------------------------------------- YouTube
-def youtube(path, plan):
+def youtube(path, plan, privacy="public"):
     if not (config.YT_CLIENT_ID and config.YT_CLIENT_SECRET and config.YT_REFRESH_TOKEN):
         return {"ok": False, "skipped": True, "msg": "YouTube secrets missing"}
     from google.oauth2.credentials import Credentials
@@ -27,7 +27,7 @@ def youtube(path, plan):
     yt = build("youtube", "v3", credentials=creds, cache_discovery=False)
     body = {"snippet": {"title": (plan["title"] + " #Shorts")[:100], "description": caption_text(plan),
                         "tags": plan["hashtags"], "categoryId": "24"},
-            "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False,
+            "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False,
                        "containsSyntheticMedia": False}}
     req = yt.videos().insert(part="snippet,status", body=body,
                              media_body=MediaFileUpload(str(path), mimetype="video/mp4", resumable=True))
@@ -36,7 +36,7 @@ def youtube(path, plan):
         _, resp = req.next_chunk()
     vid = resp["id"]
     status = resp.get("status", {}).get("privacyStatus")
-    note = "" if status == "public" else " (YouTube set it to PRIVATE: the Google project needs the API audit before uploads can be public)"
+    note = "" if status == privacy else f" (YouTube set it to {status}: the Google project needs the API audit before uploads can be public)"
     return {"ok": True, "url": f"https://youtube.com/shorts/{vid}", "msg": f"YouTube: {status}{note}"}
 
 
