@@ -119,7 +119,8 @@ CONTINUATION RULES:
         visual_style = _resolve_style(style, "mromidev" if is_hist else "bxfmJLSHLCg")
         topic_line = f"USER TOPIC / CONCEPT: {custom_topic}"
     else:
-        kind, default_vs, desc = random.choice(ARCHETYPES)
+        pool = [a for a in ARCHETYPES if a[1] == style] if style in ("mromidev", "bxfmJLSHLCg") else ARCHETYPES
+        kind, default_vs, desc = random.choice(pool)
         visual_style = _resolve_style(style, default_vs)
         topic_line = f"CATEGORY: {kind.upper()} -> {desc}"
 
