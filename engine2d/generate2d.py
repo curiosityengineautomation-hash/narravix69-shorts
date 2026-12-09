@@ -1,5 +1,6 @@
 import json
 import re
+import time
 import requests
 from pipeline import config
 
@@ -47,21 +48,36 @@ def _fetch_text(url, max_chars=6000):
 def call_gemini(prompt, json_mode=False, temperature=0.8):
     if not config.GEMINI_API_KEY:
         raise RuntimeError("GEMINI_API_KEY is missing")
-    url = (
-        f"https://generativelanguage.googleapis.com/v1beta/models/"
-        f"{config.GEMINI_MODEL}:generateContent?key={config.GEMINI_API_KEY}"
-    )
+    models = []
+    for m in (config.GEMINI_MODEL, "gemini-2.5-flash", "gemini-2.5-flash-lite"):
+        if m and m not in models:
+            models.append(m)
     body = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": temperature},
     }
     if json_mode:
         body["generationConfig"]["responseMimeType"] = "application/json"
-    r = requests.post(url, json=body, timeout=120)
-    if not r.ok:
-        raise RuntimeError(f"Gemini {r.status_code}: {r.text[:400]}")
-    data = r.json()
-    return data["candidates"][0]["content"]["parts"][0]["text"]
+
+    last_err = "unknown error"
+    for model in models:
+        url = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{model}:generateContent?key={config.GEMINI_API_KEY}"
+        )
+        for wait in (5, 15, 30, 0):
+            try:
+                r = requests.post(url, json=body, timeout=120)
+                if r.ok:
+                    return r.json()["candidates"][0]["content"]["parts"][0]["text"]
+                last_err = f"Gemini ({model}) {r.status_code}: {r.text[:300]}"
+                if r.status_code not in (429, 500, 502, 503, 504):
+                    break
+            except Exception as e:  # noqa: BLE001
+                last_err = f"Gemini ({model}) request error: {e}"
+            if wait:
+                time.sleep(wait)
+    raise RuntimeError(last_err)
 
 
 def build_plan(custom_topic, style):
