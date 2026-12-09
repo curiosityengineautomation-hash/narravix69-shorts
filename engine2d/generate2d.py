@@ -10,9 +10,10 @@ MROMIDEV_SKILL_URL = "https://raw.githubusercontent.com/mromidev/claude-animated
 
 STYLES = {
     "bxfmJLSHLCg": (
-        "Full-screen 2D animated cartoon storytelling: rich painted environments (bedrooms, dark hallways, "
-        "rainy streets, glowing phone screens, doorways), expressive 2D characters with bold #1a1a1a ink outlines, "
-        "colored shadows, parallax depth layers, and dramatic lighting."
+        "Full-screen 2D animated cartoon storytelling on a continuous 30fps HTML5 Canvas: "
+        "rich painted environments (bedrooms, dark hallways, rainy streets, glowing phone screens, doorways), "
+        "expressive 2D characters with bold #1a1a1a ink outlines, blinking/widening eyes, talking/gasping mouths, "
+        "continuous camera pan/zoom/shake, and atmospheric lighting."
     ),
     "mromidev": (
         "2D ink-outline bean-head cartoon characters inside a colourful painted 3D Three.js world: "
@@ -21,7 +22,6 @@ STYLES = {
     ),
 }
 
-# ~65% fleshed-out POV horror/scenarios (bxfmJLSHLCg), ~35% historical/true-crime/mysteries (mromidev)
 ARCHETYPES = [
     ("scenario", "bxfmJLSHLCg", "First-person POV doppelganger/imposter horror (e.g. someone is in your room, then your phone buzzes with a text from them saying they are outside)"),
     ("scenario", "bxfmJLSHLCg", "Apartment blackout POV horror: all lights die at 2 AM, an emergency alert tells you not to open your door, then you hear a slow knock"),
@@ -41,6 +41,400 @@ SHORTS-NATIVE HOOKS (first sentence MUST hook in under 1.5 seconds):
 - Mystery cold-open: "In 1959, nine hikers cut their own tent open from the inside and ran into freezing darkness."
 NEVER start with "Did you know", "In this video", or "Have you ever wondered".
 """
+
+CANVAS_2D_HELPER_JS = r"""
+const INK = "#1a1a1a";
+function lerp(a, b, t) { return a + (b - a) * t; }
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function smoothstep(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+
+function drawEnv(ctx, env, t, opts) {
+  opts = opts || {};
+  const W = 1080, H = 1920;
+  const accent = opts.accent || "#38bdf8";
+  const doorOpen = clamp(opts.doorOpen || 0, 0, 1);
+  const lightOn = opts.lightOn !== undefined ? opts.lightOn : 0.7;
+
+  // Sky / Wall gradient
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  if (env === "street") {
+    bg.addColorStop(0, "#070b18");
+    bg.addColorStop(0.65, "#111c33");
+    bg.addColorStop(1, "#090d16");
+  } else if (env === "hallway") {
+    bg.addColorStop(0, "#0b0d14");
+    bg.addColorStop(0.55, "#171c2b");
+    bg.addColorStop(1, "#090b10");
+  } else {
+    bg.addColorStop(0, "#0e1526");
+    bg.addColorStop(0.6, "#192238");
+    bg.addColorStop(1, "#0b0f19");
+  }
+  ctx.fillStyle = bg;
+  ctx.fillRect(-120, -120, W + 240, H + 240);
+
+  if (env === "street") {
+    // Moon + distant buildings
+    ctx.fillStyle = "rgba(226, 232, 240, 0.9)";
+    ctx.beginPath(); ctx.arc(820, 320, 62, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#0b1120";
+    const bld = [[40,560,220,760],[240,480,260,840],[520,610,200,710],[740,510,290,810]];
+    bld.forEach(([bx, by, bw, bh]) => {
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.strokeRect(bx, by, bw, bh);
+    });
+    // Wet asphalt
+    ctx.fillStyle = "#0a0f1c";
+    ctx.fillRect(-100, 1280, W + 200, 700);
+    // Streetlamp glow
+    const lampX = 240, lampY = 470;
+    ctx.fillStyle = "#1e293b"; ctx.fillRect(lampX - 10, lampY, 20, 820);
+    const cone = ctx.createRadialGradient(lampX, lampY + 20, 10, lampX, lampY + 420, 480);
+    cone.addColorStop(0, "rgba(251, 191, 36, " + (0.45 * lightOn).toFixed(2) + ")");
+    cone.addColorStop(1, "rgba(251, 191, 36, 0)");
+    ctx.fillStyle = cone;
+    ctx.beginPath(); ctx.moveTo(lampX, lampY); ctx.lineTo(lampX - 300, 1450); ctx.lineTo(lampX + 300, 1450); ctx.closePath(); ctx.fill();
+  } else {
+    // Floor perspective
+    ctx.fillStyle = "#111827";
+    ctx.fillRect(-100, 1260, W + 200, 720);
+    ctx.strokeStyle = "#1f2937"; ctx.lineWidth = 4;
+    for (let i = -3; i <= 6; i++) {
+      ctx.beginPath(); ctx.moveTo(540 + i * 90, 1260); ctx.lineTo(540 + i * 260, 1920); ctx.stroke();
+    }
+
+    // Window with moonlight (left)
+    ctx.fillStyle = "#071024";
+    ctx.fillRect(90, 340, 260, 420);
+    ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.strokeRect(90, 340, 260, 420);
+    const moon = ctx.createLinearGradient(90, 340, 460, 1280);
+    moon.addColorStop(0, "rgba(147, 197, 253, 0.24)");
+    moon.addColorStop(1, "rgba(147, 197, 253, 0)");
+    ctx.fillStyle = moon;
+    ctx.beginPath(); ctx.moveTo(90, 340); ctx.lineTo(350, 340); ctx.lineTo(520, 1280); ctx.lineTo(140, 1280); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(220, 340); ctx.lineTo(220, 760); ctx.moveTo(90, 550); ctx.lineTo(350, 550); ctx.stroke();
+
+    // Doorframe (right/center) with animated opening
+    const dx = env === "doorway" ? 360 : 620, dy = 410, dw = 340, dh = 850;
+    ctx.fillStyle = "#03050a";
+    ctx.fillRect(dx, dy, dw, dh);
+    // Light spilling through crack
+    if (doorOpen > 0.02) {
+      const spill = ctx.createLinearGradient(dx, dy, dx - 240 * doorOpen, dy + dh);
+      spill.addColorStop(0, accent);
+      spill.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.save(); ctx.globalAlpha = 0.35 * doorOpen; ctx.fillStyle = spill;
+      ctx.beginPath(); ctx.moveTo(dx + dw * (1 - doorOpen), dy); ctx.lineTo(dx + dw, dy);
+      ctx.lineTo(dx + dw + 120, dy + dh); ctx.lineTo(dx - 180 * doorOpen, dy + dh); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    // Door panel swinging
+    const panelW = dw * (1 - 0.82 * doorOpen);
+    ctx.fillStyle = "#1f2937";
+    ctx.fillRect(dx, dy, panelW, dh);
+    ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.strokeRect(dx, dy, panelW, dh);
+    if (panelW > 40) {
+      ctx.fillStyle = "#f59e0b";
+      ctx.beginPath(); ctx.arc(dx + panelW - 26, dy + dh * 0.52, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.stroke();
+    }
+    ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.strokeRect(dx, dy, dw, dh);
+
+    if (env === "bedroom") {
+      // Bed foreground/midground
+      ctx.fillStyle = "#1e293b"; ctx.fillRect(40, 1020, 520, 260);
+      ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.strokeRect(40, 1020, 520, 260);
+      ctx.fillStyle = "#334155"; ctx.fillRect(55, 960, 140, 70);
+      ctx.strokeRect(55, 960, 140, 70);
+    }
+  }
+}
+
+function drawChar(ctx, opts) {
+  opts = opts || {};
+  const x = opts.x ?? 540, y = opts.y ?? 1260;
+  const sc = opts.scale ?? 1.0;
+  const facing = opts.facing ?? 1;
+  const t = opts.t ?? 0;
+  const mood = opts.mood || "calm";
+  const armPose = opts.armPose || "idle";
+  const walk = opts.walk ?? 0;
+  const isShadow = !!opts.isShadow;
+  const hairCol = isShadow ? "#05070c" : (opts.hairColor || "#1e293b");
+  const shirtCol = isShadow ? "#05070c" : (opts.shirtColor || "#2563eb");
+  const skinCol = isShadow ? "#080b12" : (opts.skinColor || "#f3c6a5");
+
+  const breathe = Math.sin(t * 2.8) * 4;
+  const legSwing = Math.sin(walk * 8) * 26;
+  const tremble = mood === "terrified" ? Math.sin(t * 42) * 3.5 : 0;
+
+  ctx.save();
+  ctx.translate(x + tremble, y);
+  ctx.scale(sc * facing, sc);
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+
+  // Ground shadow
+  ctx.fillStyle = "rgba(0,0,0,0.45)";
+  ctx.beginPath(); ctx.ellipse(0, 6, 85, 20, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Legs
+  ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.fillStyle = isShadow ? "#05070c" : "#0f172a";
+  [-24, 24].forEach((lx, idx) => {
+    const sw = idx === 0 ? legSwing : -legSwing;
+    ctx.beginPath(); ctx.roundRect(lx - 18 + sw * 0.3, -170, 36, 170, 14); ctx.fill(); ctx.stroke();
+  });
+
+  // Torso
+  ctx.fillStyle = shirtCol;
+  ctx.beginPath();
+  ctx.roundRect(-58, -365 + breathe, 116, 205, 32);
+  ctx.fill(); ctx.stroke();
+
+  // Back arm
+  ctx.fillStyle = shirtCol;
+  ctx.beginPath();
+  ctx.roundRect(-78, -345 + breathe, 32, 145, 16);
+  ctx.fill(); ctx.stroke();
+
+  // Head
+  const headY = -445 + breathe * 1.3;
+  ctx.fillStyle = skinCol;
+  ctx.beginPath(); ctx.ellipse(0, headY, 68, 76, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Hair
+  ctx.fillStyle = hairCol;
+  ctx.beginPath();
+  ctx.arc(0, headY - 16, 72, Math.PI * 1.02, Math.PI * 1.98);
+  ctx.quadraticCurveTo(45, headY - 52, 0, headY - 40);
+  ctx.quadraticCurveTo(-45, headY - 52, -72, headY - 16);
+  ctx.fill(); ctx.stroke();
+
+  // Eyes
+  const blink = (t % 3.6) > 3.44;
+  if (isShadow) {
+    // Glowing eerie eyes
+    ctx.fillStyle = opts.eyeGlow || "#ef4444";
+    ctx.beginPath(); ctx.ellipse(-18, headY - 4, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(24, headY - 4, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+  } else if (blink) {
+    ctx.strokeStyle = INK; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(-28, headY - 4); ctx.lineTo(-8, headY - 4); ctx.moveTo(14, headY - 4); ctx.lineTo(34, headY - 4); ctx.stroke();
+  } else {
+    const eyeR = mood === "terrified" ? 15 : 11;
+    const pupR = mood === "terrified" ? 4.5 : 6.5;
+    [-18, 24].forEach((ex) => {
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.ellipse(ex, headY - 4, 12, eyeR, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.arc(ex + 2, headY - 4, pupR, 0, Math.PI * 2); ctx.fill();
+    });
+    // Eyebrows
+    ctx.strokeStyle = INK; ctx.lineWidth = 6;
+    const tilt = mood === "terrified" || mood === "worried" ? -7 : mood === "creepy" ? 7 : 0;
+    ctx.beginPath();
+    ctx.moveTo(-32, headY - 24 + tilt); ctx.lineTo(-6, headY - 24 - tilt);
+    ctx.moveTo(10, headY - 24 - tilt); ctx.lineTo(36, headY - 24 + tilt);
+    ctx.stroke();
+  }
+
+  // Mouth
+  if (!isShadow) {
+    ctx.strokeStyle = INK; ctx.lineWidth = 5;
+    if (mood === "terrified") {
+      ctx.fillStyle = "#450a0a";
+      ctx.beginPath(); ctx.ellipse(4, headY + 34, 14, 18 + Math.sin(t * 14) * 3, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (mood === "talking") {
+      ctx.fillStyle = "#450a0a";
+      ctx.beginPath(); ctx.ellipse(4, headY + 34, 14, 5 + Math.abs(Math.sin(t * 16)) * 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (mood === "creepy") {
+      ctx.beginPath(); ctx.arc(4, headY + 24, 22, 0.2, Math.PI - 0.2); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.moveTo(-10, headY + 34); ctx.lineTo(18, headY + 32); ctx.stroke();
+    }
+  }
+
+  // Front arm (poseable)
+  ctx.save();
+  ctx.translate(48, -335 + breathe);
+  let ang = 0.08 + Math.sin(t * 2.2) * 0.05;
+  if (armPose === "phone") ang = -1.05;
+  else if (armPose === "reach") ang = -1.35 + Math.sin(t * 4) * 0.12;
+  else if (armPose === "point") ang = -1.45;
+  else if (armPose === "cover") ang = -2.1;
+  ctx.rotate(ang);
+  ctx.fillStyle = shirtCol; ctx.strokeStyle = INK; ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.roundRect(-16, 0, 32, 145, 16); ctx.fill(); ctx.stroke();
+  if (armPose === "phone") {
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath(); ctx.roundRect(-12, 130, 26, 46, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#38bdf8";
+    ctx.fillRect(-7, 135, 16, 34);
+  }
+  ctx.restore();
+
+  ctx.restore();
+}
+
+function drawPhonePopup(ctx, sender, msg, p) {
+  const slide = smoothstep(clamp(p / 0.25, 0, 1));
+  const y = lerp(740, 560, slide);
+  ctx.save();
+  ctx.globalAlpha = slide;
+  ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
+  ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.roundRect(140, y, 800, 190, 28); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#38bdf8"; ctx.font = "800 30px Poppins, sans-serif";
+  ctx.fillText(sender || "UNKNOWN", 185, y + 60);
+  ctx.fillStyle = "#f8fafc"; ctx.font = "600 34px Poppins, sans-serif";
+  ctx.fillText((msg || "").slice(0, 42), 185, y + 122);
+  ctx.restore();
+}
+
+function drawAtmosphere(ctx, t, mode) {
+  const W = 1080, H = 1920;
+  if (mode === "rain") {
+    ctx.strokeStyle = "rgba(186, 230, 253, 0.28)";
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 42; i++) {
+      const rx = (i * 173 + t * 180) % (W + 120) - 60;
+      const ry = (i * 257 + t * 1450) % (H + 120) - 60;
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 14, ry + 48); ctx.stroke();
+    }
+  } else {
+    ctx.fillStyle = "rgba(226, 232, 240, 0.16)";
+    for (let i = 0; i < 24; i++) {
+      const dx = (i * 197 + Math.sin(t + i) * 40) % W;
+      const dy = (i * 311 - t * 35 % H + H) % H;
+      ctx.beginPath(); ctx.arc(dx, dy, 3 + (i % 3), 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  const vig = ctx.createRadialGradient(W / 2, H / 2, 420, W / 2, H / 2, 1180);
+  vig.addColorStop(0, "rgba(0,0,0,0)");
+  vig.addColorStop(1, "rgba(0,0,0,0.68)");
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function drawHUD(ctx, t, dur, headline, spoken) {
+  // Top progress bar
+  ctx.fillStyle = "rgba(255,255,255,0.12)";
+  ctx.fillRect(0, 0, 1080, 10);
+  const grad = ctx.createLinearGradient(0, 0, 1080, 0);
+  grad.addColorStop(0, "#38bdf8"); grad.addColorStop(1, "#f59e0b");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 1080 * clamp(t / Math.max(0.1, dur), 0, 1), 10);
+
+  // Headline (safe top zone)
+  if (headline) {
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.font = "86px Anton, Impact, sans-serif";
+    ctx.lineWidth = 14; ctx.strokeStyle = "rgba(0,0,0,0.85)";
+    ctx.strokeText(headline.toUpperCase(), 540, 235);
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillText(headline.toUpperCase(), 540, 235);
+    ctx.restore();
+  }
+
+  // Spoken caption (keep bottom 360px clear for YouTube Shorts UI)
+  if (spoken) {
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.font = "800 36px Poppins, sans-serif";
+    const words = spoken.split(" ");
+    const lines = [];
+    let cur = "";
+    words.forEach((w) => {
+      const test = cur ? cur + " " + w : w;
+      if (ctx.measureText(test).width > 860) { lines.push(cur); cur = w; }
+      else cur = test;
+    });
+    if (cur) lines.push(cur);
+    const startY = 1460 - (lines.length - 1) * 46;
+    lines.forEach((ln, idx) => {
+      const ly = startY + idx * 48;
+      ctx.lineWidth = 10; ctx.strokeStyle = "rgba(0,0,0,0.9)";
+      ctx.strokeText(ln, 540, ly);
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillText(ln, 540, ly);
+    });
+    ctx.restore();
+  }
+}
+"""
+
+MROMIDEV_HELPER_JS = r"""
+function makeBeanCharacter(opts) {
+  opts = opts || {};
+  const c = document.createElement("canvas");
+  c.width = 512; c.height = 640;
+  const tex = new THREE.CanvasTexture(c);
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+  const sprite = new THREE.Sprite(mat);
+  sprite.scale.set(opts.scale || 2.2, (opts.scale || 2.2) * 1.25, 1);
+  sprite.userData = { canvas: c, tex: tex, opts: opts, lastFrame: -1 };
+  updateBeanCharacter(sprite, 0, opts.mood || "calm");
+  return sprite;
+}
+
+function updateBeanCharacter(sprite, t, mood) {
+  const ud = sprite.userData;
+  const q = Math.floor(t * 15);
+  if (ud.lastFrame === q && ud.lastMood === mood) return;
+  ud.lastFrame = q; ud.lastMood = mood;
+  const ctx = ud.canvas.getContext("2d");
+  const opts = ud.opts;
+  ctx.clearRect(0, 0, 512, 640);
+  ctx.save();
+  ctx.translate(256, 560);
+  ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.strokeStyle = "#1a1a1a"; ctx.lineWidth = 10;
+  // Legs
+  ctx.fillStyle = "#1e293b";
+  ctx.beginPath(); ctx.roundRect(-48, -140, 36, 130, 14); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(12, -140, 36, 130, 14); ctx.fill(); ctx.stroke();
+  // Bean torso/head
+  ctx.fillStyle = opts.color || "#fbbf24";
+  ctx.beginPath(); ctx.roundRect(-82, -410, 164, 285, 78); ctx.fill(); ctx.stroke();
+  // Eyes
+  const blink = (t % 3.2) > 3.05;
+  if (blink) {
+    ctx.beginPath(); ctx.moveTo(-42, -310); ctx.lineTo(-14, -310); ctx.moveTo(14, -310); ctx.lineTo(42, -310); ctx.stroke();
+  } else {
+    [-28, 28].forEach((ex) => {
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(ex, -310, mood === "shocked" ? 20 : 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#1a1a1a";
+      ctx.beginPath(); ctx.arc(ex + 3, -310, mood === "shocked" ? 7 : 9, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+  // Mouth
+  ctx.fillStyle = "#450a0a";
+  if (mood === "talking") {
+    ctx.beginPath(); ctx.ellipse(0, -252, 16, 6 + Math.abs(Math.sin(t * 15)) * 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  } else if (mood === "shocked") {
+    ctx.beginPath(); ctx.ellipse(0, -250, 18, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.moveTo(-18, -252); ctx.lineTo(18, -252); ctx.stroke();
+  }
+  ctx.restore();
+  ud.tex.needsUpdate = true;
+}
+
+function makePaintedBox(w, h, d, color) {
+  const geo = new THREE.BoxGeometry(w, h, d);
+  const mat = new THREE.MeshLambertMaterial({ color: color });
+  const mesh = new THREE.Mesh(geo, mat);
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0x1a1a1a }));
+  mesh.add(edges);
+  return mesh;
+}
+"""
+
+
+def _esc(s):
+    return (s or "").replace("&", "&").replace("<", "<").replace(">", ">")
 
 
 def _fetch_text(url, max_chars=4000):
@@ -141,10 +535,10 @@ SCRIPT & SUSPENSE RULES:
   3. Beats 9-11: The fake-out ("I thought I was safe—until...").
   4. Beats 12-14: Chilling twist or cliffhanger payoff that leaves room for a next part.
 - NEVER copy prompt instructions word-for-word; write an original, gripping story.
-- Split the narration into 12 to 15 rapid-fire visual beats ("beats", ~2-3.5 seconds each):
+- Split the narration into 12 to 15 continuous story segments ("beats", ~2-3.5 seconds each):
   - "spoken": exact substring of the script in order (joining all "spoken" reconstructs the full script).
   - "headline": 2 to 4 punchy uppercase words for screen display (e.g. "2:17 AM", "DON'T LOOK BACK").
-  - "visual": concrete full-screen animated scene with environment + character action.
+  - "visual": concrete continuous action + camera movement + character expression/pose.
   - "fx": list with 1 sound cue from ["whoosh", "impact", "pop"].
 
 Return strict JSON:
@@ -245,15 +639,15 @@ def generate_scene_code(plan, timed_beats, duration, style, err_feedback=None):
     )
 
     if visual_style == "mromidev":
-        coder_prompt = f"""Write a complete, self-contained HTML5 + Three.js (r128) file (450-750 lines) for a 1080x1920 vertical YouTube Short in the exact "2D ink-outline characters in a colourful painted 3D world" style.
+        coder_prompt = f"""Write a complete, self-contained HTML5 + Three.js (r128) file (350-600 lines) for a 1080x1920 vertical YouTube Short in the continuous 30fps "2D ink-outline characters in a colourful painted 3D world" style.
 
 DURATION: {duration:.2f} seconds
 TITLE: {plan.get('title', '')}
-TIMED BEATS:
+TIMED SEGMENTS:
 {beats_json}
 
 STYLE BIBLE NOTES:
-{mromidev_notes[:2200] if mromidev_notes else "Flat bean-head 2D cartoon characters drawn on CanvasTexture billboards with bold #1a1a1a ink outlines, inside a colourful painted 3D Three.js world (buildings, trees, ground, props), saturated sky gradient, exponential distance fog, colored shadows, and smooth gliding 3D camera."}
+{mromidev_notes[:1800] if mromidev_notes else "Flat bean-head 2D cartoon characters inside a colourful painted 3D Three.js world with dark ink outlines, saturated sky, exponential distance fog, and smooth gliding 3D camera."}
 {feedback_block}
 
 STRICT TECHNICAL CONTRACT:
@@ -262,132 +656,6 @@ STRICT TECHNICAL CONTRACT:
    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
 3. Load Three.js r128 synchronously via:
    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-4. Build a rich 3D world (`THREE.Scene`, `THREE.FogExp2`, sky dome/gradient, textured/painted 3D buildings, ground path, lamps, props) + 2D cartoon character cards (`THREE.Sprite` or `PlaneGeometry` using `CanvasTexture` with bold `#1a1a1a` ink outlines, expressive eyes/mouth/poses).
-5. DETERMINISTIC `window.__setTime(t)` (NO requestAnimationFrame loop, NO Math.random() inside `__setTime`):
-   - Embed `const BEATS = {beats_json};`
-   - Inside `window.__setTime = function(t) {{ ... }}`:
-     * Glide camera position & lookAt smoothly across the 3D scene per active beat `idx` and progress `p` (0..1).
-     * Animate character bobbing/turning/entering, flickering lights, and call `renderer.render(scene, camera)`.
-     * Update HUD overlay: top `#progress-fill`, bold `Anton` `#headline` and `#caption` inside safe margins (`top: 160px..1540px`, bottom 360px clear).
-6. ZERO external images (`<img>` or external texture URLs)."""
-    else:
-        coder_prompt = f"""Write a complete, self-contained HTML5 + full-bleed inline SVG cartoon storytelling file (550-850 lines) for a 1080x1920 vertical YouTube Short in the `bxfmJLSHLCg` full-scene 2D animation style.
-
-DURATION: {duration:.2f} seconds
-TITLE: {plan.get('title', '')}
-TIMED BEATS:
-{beats_json}
-{feedback_block}
-
-STRICT VISUAL & TECHNICAL CONTRACT:
-1. Output ONLY raw HTML starting with <!DOCTYPE html> and ending with </html>.
-2. Viewport 1080x1920 (`overflow: hidden; margin: 0;`). Include Google Fonts (`Anton` + `Poppins`):
-   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
-3. FULL-SCENE 2D CARTOON ART (CRITICAL — ZERO UI BOXES, ZERO INFOGRAPHIC CHARTS, ZERO STICK FIGURES):
-   - Every `<section class="beat" data-idx="...">` MUST be a **full-bleed 1080x1920 `<svg viewBox="0 0 1080 1920">`** illustrating the actual story scene in full detail:
-     * Background environment (room walls, bed, window with moonlight, hallway door, rainy street, phone screen glow, shadows).
-     * Expressive 2D cartoon characters with bold `#1a1a1a` ink outlines (`stroke-width="6"`), layered hair/clothes/hands, eyes that widen/blink, and colored shadows.
-     * Foreground depth elements (doorframe, bedsheets, curtains, silhouette edge) that parallax-shift with `p`.
-     * At least 15+ layered SVG shapes/paths per beat + `<defs>` gradients/glows.
-4. DETERMINISTIC `window.__setTime(t)` (NO CSS @keyframes, NO requestAnimationFrame, NO Math.random() inside `__setTime`):
-   - Embed `const BEATS = {beats_json};`
-   - Inside `window.__setTime = function(t) {{ ... }}`:
-     * Find active beat `idx` and local progress `p` (0..1).
-     * Update `#progress-fill` width `(t / {duration:.2f} * 100) + '%'`.
-     * Drive `#camera` zoom/pan + subtle horror shake on `"impact"` beats.
-     * Cross-fade/slide `.beat` sections cleanly so only active + outgoing beat are visible.
-     * Animate `[data-par]` parallax layers, character breathing/turning, glowing phone/lamp opacity, and doors opening smoothly from `p`.
-     * Display bold `Anton` headline + `Poppins` spoken caption in safe margins (`y: 160..1540`, keeping bottom 360px clear for YouTube Shorts UI).
-5. ZERO external images (`<img>` with http URLs)."""
-
-    raw = call_gemini(coder_prompt, json_mode=False, temperature=0.35)
-    html = _clean_html(raw)
-    if "window.__setTime" not in html:
-        raise RuntimeError("Generated HTML missing window.__setTime")
-    return html
-
-
-def build_html(plan, timed_beats, words, duration, scene_code):
-    return scene_code
-
-
-def build_fallback_html(plan, timed_beats, duration, style):
-    beats_json = json.dumps(timed_beats)
-    dur_str = f"{duration:.2f}"
-    sections = []
-    for b in timed_beats:
-        idx = b["idx"]
-        headline = (b.get("headline") or "").replace("&", "&").replace("<", "<").replace(">", ">")
-        spoken = (b.get("spoken") or "").replace("&", "&").replace("<", "<").replace(">", ">")
-        sections.append(
-            f'<section class="beat" data-idx="{idx}">'
-            f'<svg class="art" viewBox="0 0 1080 1920">'
-            f'<defs><radialGradient id="g{idx}" cx="50%" cy="42%" r="55%">'
-            f'<stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"/>'
-            f'<stop offset="100%" stop-color="#0b0f17" stop-opacity="0"/></radialGradient></defs>'
-            f'<rect width="1080" height="1920" fill="#0b0f17"/>'
-            f'<rect width="1080" height="1920" fill="url(#g{idx})"/>'
-            f'<rect x="340" y="380" width="400" height="680" rx="18" fill="#111827" stroke="#1e293b" stroke-width="10"/>'
-            f'<circle class="ring" cx="540" cy="720" r="140" fill="none" stroke="#38bdf8" stroke-width="10" '
-            f'stroke-dasharray="880" stroke-dashoffset="880" transform="rotate(-90 540 720)"/>'
-            f'</svg>'
-            f'<div class="overlay">'
-            f'<h1>{headline}</h1>'
-            f'<p>{spoken}</p>'
-            f'</div>'
-            f'</section>'
-        )
-
-    template = """<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8" />
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
-<style>
-  html, body { margin: 0; padding: 0; width: 1080px; height: 1920px; overflow: hidden; background: #0b0f17; color: #f8fafc; font-family: 'Poppins', system-ui, sans-serif; }
-  #progress { position: absolute; top: 0; left: 0; width: 1080px; height: 10px; background: rgba(255,255,255,0.08); z-index: 20; }
-  #progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #f59e0b); }
-  #camera { position: absolute; inset: 0; transform-origin: 540px 960px; }
-  .beat { position: absolute; inset: 0; opacity: 0; }
-  .art { position: absolute; inset: 0; width: 1080px; height: 1920px; }
-  .overlay { position: absolute; left: 90px; right: 90px; bottom: 380px; text-align: center; }
-  h1 { font-family: 'Anton', Impact, sans-serif; font-size: 92px; line-height: 1.02; margin: 0 0 20px; letter-spacing: 2px; text-transform: uppercase; text-shadow: 0 8px 30px rgba(0,0,0,0.85); }
-  p { font-size: 38px; line-height: 1.35; font-weight: 700; color: #e2e8f0; margin: 0; text-shadow: 0 4px 18px rgba(0,0,0,0.9); }
-</style>
-</head>
-<body>
-<div id="progress"><div id="progress-fill"></div></div>
-<div id="camera">__SECTIONS__</div>
-<script>
-const BEATS = __BEATS__;
-const DUR = __DUR__;
-const els = Array.from(document.querySelectorAll(".beat"));
-const cam = document.getElementById("camera");
-const fill = document.getElementById("progress-fill");
-window.__setTime = function(t) {
-  fill.style.width = Math.min(100, Math.max(0, (t / DUR) * 100)) + "%";
-  let idx = 0;
-  for (let i = 0; i < BEATS.length; i++) {
-    if (t >= BEATS[i].start) idx = i;
-  }
-  const b = BEATS[idx] || { start: 0, end: DUR };
-  const p = Math.min(1, Math.max(0, (t - b.start) / Math.max(0.1, b.end - b.start)));
-  cam.style.transform = "scale(" + (1 + 0.05 * p).toFixed(4) + ")";
-  els.forEach((el, i) => {
-    if (i === idx) {
-      el.style.opacity = Math.min(1, p / 0.15).toFixed(3);
-      const ring = el.querySelector(".ring");
-      if (ring) ring.style.strokeDashoffset = (880 * (1 - p)).toFixed(1);
-    } else {
-      el.style.opacity = "0";
-    }
-  });
-};
-</script>
-</body>
-</html>"""
-    return (
-        template.replace("__SECTIONS__", "".join(sections))
-        .replace("__BEATS__", beats_json)
-        .replace("__DUR__", dur_str)
-    )
+4. Include this exact helper block inside your `<script>` and USE `makeBeanCharacter`, `updateBeanCharacter`, and `makePaintedBox` so characters are clean, expressive, and never deformed:
+```js
+{MROMIDEV_HELPER_JS}
