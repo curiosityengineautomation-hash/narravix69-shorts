@@ -2,6 +2,7 @@ import argparse
 import datetime as dt
 import json
 import random
+import re
 import subprocess
 import sys
 import time
@@ -12,6 +13,55 @@ import requests
 
 from . import config, main as base_main, sound, upload, voice
 from engine2d import generate2d
+
+HISTORY_PATH = config.ROOT / "story_history.json"
+
+
+def _load_history():
+    if HISTORY_PATH.exists():
+        try:
+            data = json.loads(HISTORY_PATH.read_text())
+            if isinstance(data, list):
+                return data
+        except Exception:  # noqa: BLE001
+            pass
+    return []
+
+
+def _extract_yt_id(text):
+    m = re.search(r"(?:shorts/|youtu\.be/|v=)([A-Za-z0-9_-]{11})", text)
+    return m.group(1) if m else ""
+
+
+def _find_series_chain(history, ref):
+    q = ref.strip()
+    if not q:
+        return None
+    yt_id = _extract_yt_id(q)
+    q_low = q.lower()
+    match = None
+    for item in reversed(history):
+        if item.get("id", "").lower() == q_low:
+            match = item
+            break
+        if yt_id and (_extract_yt_id(item.get("youtube_url", "")) == yt_id or item.get("video_id") == yt_id):
+            match = item
+            break
+    if not match:
+        raise RuntimeError(f"Could not find '{ref}' in story_history.json")
+    sid = match.get("series_id") or match["id"]
+    chain = [it for it in history if (it.get("series_id") or it.get("id")) == sid]
+    chain.sort(key=lambda x: x.get("part", 1))
+    return chain
+
+
+def _next_story_id(history):
+    max_num = 0
+    for it in history:
+        m = re.match(r"S-(\d+)$", str(it.get("id", "")), re.I)
+        if m:
+            max_num = max(max_num, int(m.group(1)))
+    return f"S-{max_num + 1:03d}"
 
 
 def _is_valid_audio(path):
@@ -128,15 +178,19 @@ def main():
     a = ap.parse_args()
     dry = a.dry_run or config.DRY_RUN
     custom_topic = config.env("CUSTOM_TOPIC")
-    style = config.env("STYLE_2D", "claude_explainer")
+    continue_ref = config.env("CONTINUE_STORY")
+    style = config.env("STYLE_2D", "auto")
 
     config.OUT.mkdir(exist_ok=True)
     seed = int(time.time()) % 100000
     random.seed(seed)
 
     try:
-        base_main.log(f"2D mode | style={style} | custom_topic={bool(custom_topic)}")
-        plan = generate2d.build_plan(custom_topic, style)
+        history = _load_history()
+        series_chain = _find_series_chain(history, continue_ref) if continue_ref else None
+        base_main.log(f"2D mode | style={style} | custom_topic={bool(custom_topic)} | continue={bool(series_chain)}")
+
+        plan = generate2d.build_plan(custom_topic, style, series_chain=series_chain)
         base_main.log(f"topic: {plan['topic']} | title: {plan['title']}")
 
         name = f"{dt.datetime.now(dt.timezone.utc):%Y%m%d_%H%M}_{base_main.slug(plan['title'])}_2d"
@@ -196,8 +250,27 @@ def main():
         privacy = "unlisted" if dry else "public"
         res = upload.youtube(final, plan, privacy=privacy)
         base_main.log(res["msg"])
+
+        story_id = _next_story_id(history)
+        series_id = (series_chain[0].get("series_id") or series_chain[0]["id"]) if series_chain else story_id
+        part_num = (max(p.get("part", 1) for p in series_chain) + 1) if series_chain else 1
+        yt_url = res.get("url", "")
+        history.append({
+            "id": story_id,
+            "series_id": series_id,
+            "part": part_num,
+            "title": plan["title"],
+            "topic": plan["topic"],
+            "visual_style": plan.get("visual_style", "bxfmJLSHLCg"),
+            "youtube_url": yt_url,
+            "video_id": _extract_yt_id(yt_url),
+            "script": plan["script"],
+        })
+        HISTORY_PATH.write_text(json.dumps(history[-100:], indent=2))
+
         tag = "🧪 2D Unlisted" if dry else "🎬 2D Short"
-        upload.notify(f"{tag}: **{plan['title']}**\n{res['msg']} {res.get('url', '')}")
+        part_tag = f" | Part {part_num} of {series_id}" if part_num > 1 else ""
+        upload.notify(f"{tag} [{story_id}{part_tag}]: **{plan['title']}**\n{res['msg']} {yt_url}")
         return 0
     except Exception as e:  # noqa: BLE001
         traceback.print_exc()
