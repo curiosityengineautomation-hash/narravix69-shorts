@@ -1,5 +1,6 @@
-"""Picks a topic and writes the script + scene plan with the free Gemini API."""
+"""Picks a topic and writes the script + scene plan with the free Gemini API (and GitHub Models backup)."""
 import json
+import os
 import random
 import re
 import time
@@ -121,27 +122,82 @@ Story & Directing rules:
 - Change stage often (at least 6 different stages), vary camera shots, and keep the hero active."""
 
 
+def _build_model_chain():
+    chain = []
+    seen = set()
+    for m in (config.GEMINI_MODEL, "gemini-flash-latest", "gemini-3.8-flash"):
+        if m and ("gemini", m) not in seen:
+            seen.add(("gemini", m))
+            chain.append(("gemini", m))
+    gh_token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if gh_token:
+        for m in ("openai/gpt-4.1", "deepseek/DeepSeek-V3-0324"):
+            if ("github", m) not in seen:
+                seen.add(("github", m))
+                chain.append(("github", m))
+    if ("gemini", "gemini-3.5-flash-lite") not in seen:
+        chain.append(("gemini", "gemini-3.5-flash-lite"))
+    return chain
+
+
 def _call_gemini(prompt):
-    body = {"systemInstruction": {"parts": [{"text": SYSTEM}]},
-            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-            "generationConfig": {"responseMimeType": "application/json", "temperature": 1.0}}
-    models = [m for m in dict.fromkeys([config.GEMINI_MODEL, "gemini-flash-latest", "gemini-3.8-flash", "gemini-3.5-flash-lite"]) if m]
-    last = None
-    for attempt in range(4):
-        for model in models:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    chain = _build_model_chain()
+    gh_token = os.environ.get("GITHUB_TOKEN", "").strip()
+    last = "No AI models available"
+    for provider, model in chain:
+        for attempt in range(2):
             try:
-                r = requests.post(url, params={"key": config.GEMINI_API_KEY}, json=body, timeout=120)
+                if provider == "gemini":
+                    if not config.GEMINI_API_KEY:
+                        last = "GEMINI_API_KEY is missing"
+                        break
+                    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+                    body = {
+                        "systemInstruction": {"parts": [{"text": SYSTEM}]},
+                        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                        "generationConfig": {"responseMimeType": "application/json", "temperature": 1.0},
+                    }
+                    r = requests.post(url, params={"key": config.GEMINI_API_KEY}, json=body, timeout=120)
+                    if r.status_code == 200:
+                        text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+                        print(f"[3D-Script] AI ok via gemini:{model}", flush=True)
+                        return json.loads(text)
+                    last = f"{model}: HTTP {r.status_code} {r.text[:200]}"
+                    retryable = r.status_code in (429, 500, 502, 503, 504)
+                else:
+                    if not gh_token:
+                        last = "GITHUB_TOKEN is missing"
+                        break
+                    url = "https://models.github.ai/inference/chat/completions"
+                    headers = {"Authorization": f"Bearer {gh_token}", "Content-Type": "application/json"}
+                    body = {
+                        "model": model,
+                        "messages": [
+                            {"role": "system", "content": SYSTEM},
+                            {"role": "user", "content": prompt},
+                        ],
+                        "response_format": {"type": "json_object"},
+                        "temperature": 1.0,
+                    }
+                    r = requests.post(url, headers=headers, json=body, timeout=120)
+                    if r.status_code == 200:
+                        text = r.json()["choices"][0]["message"]["content"]
+                        print(f"[3D-Script] AI ok via github:{model}", flush=True)
+                        return json.loads(text)
+                    last = f"GitHub Models ({model}): HTTP {r.status_code} {r.text[:200]}"
+                    retryable = r.status_code in (429, 500, 502, 503, 504)
             except requests.RequestException as e:
-                last = f"{model}: {type(e).__name__}"
-                continue
-            if r.status_code == 200:
-                text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
-                return json.loads(text)
-            last = f"{model}: HTTP {r.status_code} {r.text[:200]}"
-            if r.status_code in (401, 403):
-                raise RuntimeError(last)
-        time.sleep(20 * (attempt + 1))
+                last = f"{provider}:{model}: {type(e).__name__}"
+                retryable = True
+            except json.JSONDecodeError as e:
+                last = f"{provider}:{model}: invalid JSON ({e})"
+                retryable = False
+            print(f"[3D-Script] {last}", flush=True)
+            if not retryable or attempt == 1:
+                break
+            wait_sec = 65 if "429" in last else 15
+            print(f"[3D-Script] Waiting {wait_sec}s before retrying {model}...", flush=True)
+            time.sleep(wait_sec)
     raise RuntimeError(last)
 
 
