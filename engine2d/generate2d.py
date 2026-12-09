@@ -55,7 +55,6 @@ function drawEnv(ctx, env, t, opts) {
   const doorOpen = clamp(opts.doorOpen || 0, 0, 1);
   const lightOn = opts.lightOn !== undefined ? opts.lightOn : 0.7;
 
-  // Sky / Wall gradient
   const bg = ctx.createLinearGradient(0, 0, 0, H);
   if (env === "street") {
     bg.addColorStop(0, "#070b18");
@@ -74,7 +73,6 @@ function drawEnv(ctx, env, t, opts) {
   ctx.fillRect(-120, -120, W + 240, H + 240);
 
   if (env === "street") {
-    // Moon + distant buildings
     ctx.fillStyle = "rgba(226, 232, 240, 0.9)";
     ctx.beginPath(); ctx.arc(820, 320, 62, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#0b1120";
@@ -83,10 +81,8 @@ function drawEnv(ctx, env, t, opts) {
       ctx.fillRect(bx, by, bw, bh);
       ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.strokeRect(bx, by, bw, bh);
     });
-    // Wet asphalt
     ctx.fillStyle = "#0a0f1c";
     ctx.fillRect(-100, 1280, W + 200, 700);
-    // Streetlamp glow
     const lampX = 240, lampY = 470;
     ctx.fillStyle = "#1e293b"; ctx.fillRect(lampX - 10, lampY, 20, 820);
     const cone = ctx.createRadialGradient(lampX, lampY + 20, 10, lampX, lampY + 420, 480);
@@ -95,7 +91,6 @@ function drawEnv(ctx, env, t, opts) {
     ctx.fillStyle = cone;
     ctx.beginPath(); ctx.moveTo(lampX, lampY); ctx.lineTo(lampX - 300, 1450); ctx.lineTo(lampX + 300, 1450); ctx.closePath(); ctx.fill();
   } else {
-    // Floor perspective
     ctx.fillStyle = "#111827";
     ctx.fillRect(-100, 1260, W + 200, 720);
     ctx.strokeStyle = "#1f2937"; ctx.lineWidth = 4;
@@ -103,7 +98,6 @@ function drawEnv(ctx, env, t, opts) {
       ctx.beginPath(); ctx.moveTo(540 + i * 90, 1260); ctx.lineTo(540 + i * 260, 1920); ctx.stroke();
     }
 
-    // Window with moonlight (left)
     ctx.fillStyle = "#071024";
     ctx.fillRect(90, 340, 260, 420);
     ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.strokeRect(90, 340, 260, 420);
@@ -115,11 +109,9 @@ function drawEnv(ctx, env, t, opts) {
     ctx.strokeStyle = INK; ctx.lineWidth = 6;
     ctx.beginPath(); ctx.moveTo(220, 340); ctx.lineTo(220, 760); ctx.moveTo(90, 550); ctx.lineTo(350, 550); ctx.stroke();
 
-    // Doorframe (right/center) with animated opening
     const dx = env === "doorway" ? 360 : 620, dy = 410, dw = 340, dh = 850;
     ctx.fillStyle = "#03050a";
     ctx.fillRect(dx, dy, dw, dh);
-    // Light spilling through crack
     if (doorOpen > 0.02) {
       const spill = ctx.createLinearGradient(dx, dy, dx - 240 * doorOpen, dy + dh);
       spill.addColorStop(0, accent);
@@ -129,7 +121,6 @@ function drawEnv(ctx, env, t, opts) {
       ctx.lineTo(dx + dw + 120, dy + dh); ctx.lineTo(dx - 180 * doorOpen, dy + dh); ctx.closePath(); ctx.fill();
       ctx.restore();
     }
-    // Door panel swinging
     const panelW = dw * (1 - 0.82 * doorOpen);
     ctx.fillStyle = "#1f2937";
     ctx.fillRect(dx, dy, panelW, dh);
@@ -142,7 +133,6 @@ function drawEnv(ctx, env, t, opts) {
     ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.strokeRect(dx, dy, dw, dh);
 
     if (env === "bedroom") {
-      // Bed foreground/midground
       ctx.fillStyle = "#1e293b"; ctx.fillRect(40, 1020, 520, 260);
       ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.strokeRect(40, 1020, 520, 260);
       ctx.fillStyle = "#334155"; ctx.fillRect(55, 960, 140, 70);
@@ -175,35 +165,29 @@ function drawChar(ctx, opts) {
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
 
-  // Ground shadow
   ctx.fillStyle = "rgba(0,0,0,0.45)";
   ctx.beginPath(); ctx.ellipse(0, 6, 85, 20, 0, 0, Math.PI * 2); ctx.fill();
 
-  // Legs
   ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.fillStyle = isShadow ? "#05070c" : "#0f172a";
   [-24, 24].forEach((lx, idx) => {
     const sw = idx === 0 ? legSwing : -legSwing;
     ctx.beginPath(); ctx.roundRect(lx - 18 + sw * 0.3, -170, 36, 170, 14); ctx.fill(); ctx.stroke();
   });
 
-  // Torso
   ctx.fillStyle = shirtCol;
   ctx.beginPath();
   ctx.roundRect(-58, -365 + breathe, 116, 205, 32);
   ctx.fill(); ctx.stroke();
 
-  // Back arm
   ctx.fillStyle = shirtCol;
   ctx.beginPath();
   ctx.roundRect(-78, -345 + breathe, 32, 145, 16);
   ctx.fill(); ctx.stroke();
 
-  // Head
   const headY = -445 + breathe * 1.3;
   ctx.fillStyle = skinCol;
   ctx.beginPath(); ctx.ellipse(0, headY, 68, 76, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-  // Hair
   ctx.fillStyle = hairCol;
   ctx.beginPath();
   ctx.arc(0, headY - 16, 72, Math.PI * 1.02, Math.PI * 1.98);
@@ -211,10 +195,8 @@ function drawChar(ctx, opts) {
   ctx.quadraticCurveTo(-45, headY - 52, -72, headY - 16);
   ctx.fill(); ctx.stroke();
 
-  // Eyes
   const blink = (t % 3.6) > 3.44;
   if (isShadow) {
-    // Glowing eerie eyes
     ctx.fillStyle = opts.eyeGlow || "#ef4444";
     ctx.beginPath(); ctx.ellipse(-18, headY - 4, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.ellipse(24, headY - 4, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
@@ -230,7 +212,6 @@ function drawChar(ctx, opts) {
       ctx.fillStyle = INK;
       ctx.beginPath(); ctx.arc(ex + 2, headY - 4, pupR, 0, Math.PI * 2); ctx.fill();
     });
-    // Eyebrows
     ctx.strokeStyle = INK; ctx.lineWidth = 6;
     const tilt = mood === "terrified" || mood === "worried" ? -7 : mood === "creepy" ? 7 : 0;
     ctx.beginPath();
@@ -239,7 +220,6 @@ function drawChar(ctx, opts) {
     ctx.stroke();
   }
 
-  // Mouth
   if (!isShadow) {
     ctx.strokeStyle = INK; ctx.lineWidth = 5;
     if (mood === "terrified") {
@@ -255,7 +235,6 @@ function drawChar(ctx, opts) {
     }
   }
 
-  // Front arm (poseable)
   ctx.save();
   ctx.translate(48, -335 + breathe);
   let ang = 0.08 + Math.sin(t * 2.2) * 0.05;
@@ -318,7 +297,6 @@ function drawAtmosphere(ctx, t, mode) {
 }
 
 function drawHUD(ctx, t, dur, headline, spoken) {
-  // Top progress bar
   ctx.fillStyle = "rgba(255,255,255,0.12)";
   ctx.fillRect(0, 0, 1080, 10);
   const grad = ctx.createLinearGradient(0, 0, 1080, 0);
@@ -326,7 +304,6 @@ function drawHUD(ctx, t, dur, headline, spoken) {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 1080 * clamp(t / Math.max(0.1, dur), 0, 1), 10);
 
-  // Headline (safe top zone)
   if (headline) {
     ctx.save();
     ctx.textAlign = "center";
@@ -338,7 +315,6 @@ function drawHUD(ctx, t, dur, headline, spoken) {
     ctx.restore();
   }
 
-  // Spoken caption (keep bottom 360px clear for YouTube Shorts UI)
   if (spoken) {
     ctx.save();
     ctx.textAlign = "center";
@@ -390,14 +366,11 @@ function updateBeanCharacter(sprite, t, mood) {
   ctx.save();
   ctx.translate(256, 560);
   ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.strokeStyle = "#1a1a1a"; ctx.lineWidth = 10;
-  // Legs
   ctx.fillStyle = "#1e293b";
   ctx.beginPath(); ctx.roundRect(-48, -140, 36, 130, 14); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.roundRect(12, -140, 36, 130, 14); ctx.fill(); ctx.stroke();
-  // Bean torso/head
   ctx.fillStyle = opts.color || "#fbbf24";
   ctx.beginPath(); ctx.roundRect(-82, -410, 164, 285, 78); ctx.fill(); ctx.stroke();
-  // Eyes
   const blink = (t % 3.2) > 3.05;
   if (blink) {
     ctx.beginPath(); ctx.moveTo(-42, -310); ctx.lineTo(-14, -310); ctx.moveTo(14, -310); ctx.lineTo(42, -310); ctx.stroke();
@@ -409,7 +382,6 @@ function updateBeanCharacter(sprite, t, mood) {
       ctx.beginPath(); ctx.arc(ex + 3, -310, mood === "shocked" ? 7 : 9, 0, Math.PI * 2); ctx.fill();
     });
   }
-  // Mouth
   ctx.fillStyle = "#450a0a";
   if (mood === "talking") {
     ctx.beginPath(); ctx.ellipse(0, -252, 16, 6 + Math.abs(Math.sin(t * 15)) * 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -431,10 +403,6 @@ function makePaintedBox(w, h, d, color) {
   return mesh;
 }
 """
-
-
-def _esc(s):
-    return (s or "").replace("&", "&").replace("<", "<").replace(">", ">")
 
 
 def _fetch_text(url, max_chars=4000):
@@ -657,5 +625,139 @@ STRICT TECHNICAL CONTRACT:
 3. Load Three.js r128 synchronously via:
    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 4. Include this exact helper block inside your `<script>` and USE `makeBeanCharacter`, `updateBeanCharacter`, and `makePaintedBox` so characters are clean, expressive, and never deformed:
-```js
+
+--- JS HELPER START ---
 {MROMIDEV_HELPER_JS}
+--- JS HELPER END ---
+
+5. Build a rich connected 3D world (ground, path, painted buildings/trees/lamps/props specific to this story) + 2-4 `makeBeanCharacter` characters that walk, turn, bob, and change expression (`"calm"`, `"talking"`, `"shocked"`).
+6. CONTINUOUS 30FPS `window.__setTime(t)` (NO requestAnimationFrame, NO Math.random inside `__setTime`):
+   - Smoothly interpolate camera `position` and `lookAt` across the 3D world using `t` and segment progress `p` (never hard-cut every 2 seconds unless switching location).
+   - Call `updateBeanCharacter(char, t, mood)` every frame so characters blink and talk continuously.
+   - Call `renderer.render(scene, camera)` and update `#progress-fill`, `#headline`, and `#caption` inside safe margins (`top: 160px..1540px`, bottom 360px clear).
+7. ZERO external images (`<img>` or external texture URLs)."""
+    else:
+        coder_prompt = f"""Write a complete, self-contained HTML5 Canvas 2D animation file (250-450 lines) for a 1080x1920 vertical YouTube Short in the `bxfmJLSHLCg` continuous 30fps storytelling style.
+
+DURATION: {duration:.2f} seconds
+TITLE: {plan.get('title', '')}
+TIMED SEGMENTS:
+{beats_json}
+{feedback_block}
+
+STRICT VISUAL & TECHNICAL CONTRACT:
+1. Output ONLY raw HTML starting with <!DOCTYPE html> and ending with </html>.
+2. Viewport 1080x1920 (`overflow: hidden; margin: 0;`). Include Google Fonts (`Anton` + `Poppins`):
+   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
+3. Use a single `<canvas id="stage" width="1080" height="1920"></canvas>` and include this exact 2D animation toolkit inside your `<script>`:
+
+--- JS HELPER START ---
+{CANVAS_2D_HELPER_JS}
+--- JS HELPER END ---
+
+4. Define a story-specific `SCENE_PLAN` array (1 entry per item in `BEATS`) specifying:
+   - `env`: `"bedroom"` | `"hallway"` | `"doorway"` | `"street"`
+   - `camX`, `camY`, `camZoom` (start/end targets so the camera glides continuously across the scene)
+   - `doorOpen` (0..1), `lightOn` (0..1), `rain` (`true`/`false`), `accent` hex color
+   - `hero`: `{{ x0, x1, y, scale, facing, mood, armPose, walk }}` (smoothly lerped from `x0` to `x1` by `p`!)
+   - `other`: optional second character or shadow intruder (`isShadow: true`, `eyeGlow`, `x0`, `x1`, `y`, `scale`, `facing`, `mood`, `armPose`)
+   - `phoneText`: optional `{{ sender, msg }}` shown via `drawPhonePopup` when a text/alert happens in the story
+5. Also write `drawCustomProps(ctx, t, idx, p)` to draw 2-3 story-specific animated details (e.g., clock hands spinning, flashlight beam sweeping, silhouette hand on glass, flickering hallway bulb).
+6. CONTINUOUS 30FPS `window.__setTime(t)` (NO requestAnimationFrame, NO Math.random inside `__setTime`):
+   - Compute active segment `idx` and smooth progress `p` (0..1).
+   - Apply smooth camera transform (`ctx.translate(540, 960); ctx.scale(zoom, zoom); ctx.translate(-540 + panX + shakeX, -960 + panY + shakeY)`).
+   - Call `drawEnv`, `drawChar` (hero + optional other/shadow), `drawCustomProps`, `drawPhonePopup` (if `phoneText`), `drawAtmosphere`, and `drawHUD`.
+7. ZERO external images (`<img>` with http URLs)."""
+
+    raw = call_gemini(coder_prompt, json_mode=False, temperature=0.35)
+    html = _clean_html(raw)
+    if "window.__setTime" not in html:
+        raise RuntimeError("Generated HTML missing window.__setTime")
+    return html
+
+
+def build_html(plan, timed_beats, words, duration, scene_code):
+    return scene_code
+
+
+def build_fallback_html(plan, timed_beats, duration, style):
+    beats_json = json.dumps(timed_beats)
+    dur_str = f"{duration:.2f}"
+    template = """<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; width: 1080px; height: 1920px; overflow: hidden; background: #070b14; }
+  canvas { display: block; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<canvas id="stage" width="1080" height="1920"></canvas>
+<script>
+__HELPER__
+const BEATS = __BEATS__;
+const DUR = __DUR__;
+const ctx = document.getElementById("stage").getContext("2d");
+
+window.__setTime = function(t) {
+  let idx = 0;
+  for (let i = 0; i < BEATS.length; i++) {
+    if (t >= BEATS[i].start) idx = i;
+  }
+  const b = BEATS[idx] || { start: 0, end: DUR, headline: "", spoken: "" };
+  const p = clamp((t - b.start) / Math.max(0.1, b.end - b.start), 0, 1);
+  const envs = ["bedroom", "hallway", "doorway"];
+  const env = envs[Math.min(envs.length - 1, Math.floor(idx / 4))];
+  const tension = idx / Math.max(1, BEATS.length - 1);
+
+  ctx.save();
+  const zoom = 1.0 + 0.08 * Math.sin(t * 0.4) + 0.06 * tension;
+  const panX = Math.sin(t * 0.5) * 24;
+  ctx.translate(540, 960);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-540 + panX, -960);
+
+  drawEnv(ctx, env, t, {
+    doorOpen: tension > 0.45 ? clamp((tension - 0.45) * 1.8, 0, 0.9) : 0,
+    lightOn: 0.7 - 0.4 * tension,
+    accent: tension > 0.65 ? "#ef4444" : "#38bdf8"
+  });
+
+  if (tension > 0.5) {
+    drawChar(ctx, {
+      x: lerp(820, 680, clamp((tension - 0.5) * 2, 0, 1)),
+      y: 1265,
+      scale: 0.92,
+      facing: -1,
+      t: t,
+      isShadow: true,
+      mood: "creepy",
+      armPose: "reach"
+    });
+  }
+
+  drawChar(ctx, {
+    x: lerp(340, 440, tension),
+    y: 1320,
+    scale: 1.08,
+    facing: 1,
+    t: t,
+    mood: tension > 0.6 ? "terrified" : (tension > 0.3 ? "worried" : "talking"),
+    armPose: tension < 0.4 ? "phone" : "idle",
+    walk: t * 0.35
+  });
+
+  ctx.restore();
+  drawAtmosphere(ctx, t, env === "street" ? "rain" : "dust");
+  drawHUD(ctx, t, DUR, b.headline || "", b.spoken || "");
+};
+</script>
+</body>
+</html>"""
+    return (
+        template.replace("__HELPER__", CANVAS_2D_HELPER_JS)
+        .replace("__BEATS__", beats_json)
+        .replace("__DUR__", dur_str)
+    )
