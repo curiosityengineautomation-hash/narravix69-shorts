@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import time
 import requests
@@ -69,7 +70,6 @@ function makeRobloxChar(opts) {
   const g = new THREE.Group();
   const mat = (col, em) => new THREE.MeshStandardMaterial({ color: col, roughness: 0.55, metalness: 0.1, emissive: em || '#000000', emissiveIntensity: em ? 1.4 : 0 });
 
-  // Legs (hip pivot at y=1.35)
   const lLegP = new THREE.Group(); lLegP.position.set(-0.32, 1.35, 0);
   const rLegP = new THREE.Group(); rLegP.position.set(0.32, 1.35, 0);
   const legGeo = new THREE.BoxGeometry(0.54, 1.25, 0.56);
@@ -80,11 +80,9 @@ function makeRobloxChar(opts) {
   const rShoe = new THREE.Mesh(shoeGeo, mat(shoes)); rShoe.position.set(0, -1.23, 0.05);
   lLegP.add(lLeg, lShoe); rLegP.add(rLeg, rShoe);
 
-  // Torso
   const torso = new THREE.Mesh(new THREE.BoxGeometry(1.24, 1.38, 0.66), mat(shirt));
   torso.position.y = 2.04; torso.castShadow = true;
 
-  // Arms (shoulder pivot at y=2.66)
   const lArmP = new THREE.Group(); lArmP.position.set(-0.92, 2.66, 0);
   const rArmP = new THREE.Group(); rArmP.position.set(0.92, 2.66, 0);
   const armGeo = new THREE.BoxGeometry(0.52, 1.08, 0.52);
@@ -95,7 +93,6 @@ function makeRobloxChar(opts) {
   const rHand = new THREE.Mesh(handGeo, mat(skin)); rHand.position.y = -1.16;
   lArmP.add(lArm, lHand); rArmP.add(rArm, rHand);
 
-  // Head + face + hair
   const headP = new THREE.Group(); headP.position.set(0, 3.22, 0);
   const skinMat = mat(skin);
   const faceMat = new THREE.MeshStandardMaterial({ map: _makeFaceTex(skin, mood), roughness: 0.5 });
@@ -106,7 +103,6 @@ function makeRobloxChar(opts) {
   headP.add(head, hairTop);
 
   if (isHero) {
-    // Locked Hero Drip: CURIOSITY pendant + chain + iced watches
     const chain = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.035, 6, 18, Math.PI), mat('#eef4ff', '#eef4ff'));
     chain.position.set(0, 2.52, 0.34); chain.rotation.z = Math.PI;
     const plate = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.24, 0.06), new THREE.MeshBasicMaterial({ map: _makePendantTex() }));
@@ -182,41 +178,106 @@ function animateRobloxChar(ch, action, t) {
 """
 
 
-def _call_gemini(prompt, temperature=0.4):
-    if not config.GEMINI_API_KEY:
-        raise RuntimeError("GEMINI_API_KEY is missing")
-    models = []
-    for m in (config.GEMINI_MODEL, "gemini-flash-latest", "gemini-3.8-flash", "gemini-3.5-flash-lite"):
-        if m and m not in models:
-            models.append(m)
-    body = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": temperature},
-    }
-    last_err = "unknown error"
-    for model in models:
+def _build_model_chain():
+    chain = []
+    seen = set()
+    for m in (config.GEMINI_MODEL, "gemini-flash-latest", "gemini-3.8-flash"):
+        if m and ("gemini", m) not in seen:
+            seen.add(("gemini", m))
+            chain.append(("gemini", m))
+    gh_token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if gh_token:
+        for m in ("openai/gpt-4.1", "deepseek/DeepSeek-V3-0324"):
+            if ("github", m) not in seen:
+                seen.add(("github", m))
+                chain.append(("github", m))
+    if ("gemini", "gemini-3.5-flash-lite") not in seen:
+        chain.append(("gemini", "gemini-3.5-flash-lite"))
+    return chain
+
+
+def _call_single_model(provider, model, prompt, temperature=0.4):
+    if provider == "gemini":
+        if not config.GEMINI_API_KEY:
+            return None, "GEMINI_API_KEY is missing", False, False
         url = (
             f"https://generativelanguage.googleapis.com/v1beta/models/"
             f"{model}:generateContent?key={config.GEMINI_API_KEY}"
         )
-        for wait in (5, 15, 30, 0):
+        body = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": temperature},
+        }
+        r = requests.post(url, json=body, timeout=120)
+        if r.ok:
+            cand = r.json()["candidates"][0]
+            txt = cand["content"]["parts"][0]["text"]
+            truncated = cand.get("finishReason") == "MAX_TOKENS"
+            return txt, None, False, truncated
+        retryable = r.status_code in (429, 500, 502, 503, 504)
+        return None, f"Gemini ({model}) {r.status_code}: {r.text[:250]}", retryable, False
+
+    gh_token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if not gh_token:
+        return None, "GITHUB_TOKEN is missing", False, False
+    url = "https://models.github.ai/inference/chat/completions"
+    headers = {
+        "Authorization": f"Bearer {gh_token}",
+        "Content-Type": "application/json",
+    }
+    body = {
+        "model": model,
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": temperature,
+    }
+    r = requests.post(url, headers=headers, json=body, timeout=120)
+    if r.ok:
+        choice = r.json()["choices"][0]
+        txt = choice["message"]["content"]
+        truncated = choice.get("finish_reason") == "length"
+        return txt, None, False, truncated
+    retryable = r.status_code in (429, 500, 502, 503, 504)
+    return None, f"GitHub Models ({model}) {r.status_code}: {r.text[:250]}", retryable, False
+
+
+def _call_gemini(prompt, temperature=0.4):
+    chain = _build_model_chain()
+    last_err = "No AI models available"
+    for provider, model in chain:
+        for attempt in range(2):
             try:
-                r = requests.post(url, json=body, timeout=120)
-                if r.ok:
-                    print(f"[3D-Custom] Gemini ok via {model}", flush=True)
-                    return r.json()["candidates"][0]["content"]["parts"][0]["text"]
-                last_err = f"Gemini ({model}) {r.status_code}: {r.text[:300]}"
-                if r.status_code not in (429, 500, 502, 503, 504):
+                txt, err, retryable, truncated = _call_single_model(
+                    provider, model, prompt, temperature=temperature
+                )
+                if txt is not None:
+                    print(f"[3D-Custom] AI ok via {provider}:{model} (truncated={truncated})", flush=True)
+                    if truncated:
+                        print(f"[3D-Custom] Partial output received from {model}; handing to next model to finish", flush=True)
+                        last_err = f"{model} truncated mid-output"
+                        prompt = (
+                            "The previous AI cut off halfway through generating this response. "
+                            "Complete and fix it cleanly without losing what was already written:\n\n"
+                            + txt
+                        )
+                        break
+                    return txt
+                last_err = err or last_err
+                print(f"[3D-Custom] {last_err}", flush=True)
+                if not retryable or attempt == 1:
                     break
+                wait_sec = 65 if "429" in last_err else 15
+                print(f"[3D-Custom] Waiting {wait_sec}s before retrying {model}...", flush=True)
+                time.sleep(wait_sec)
             except Exception as e:  # noqa: BLE001
-                last_err = f"Gemini ({model}) request error: {e}"
-            if wait:
-                time.sleep(wait)
+                last_err = f"{provider}:{model} request error: {e}"
+                print(f"[3D-Custom] {last_err}", flush=True)
+                if attempt == 0:
+                    time.sleep(15)
     raise RuntimeError(last_err)
 
 
 def _clean_html(raw):
-    m = re.search(r"```(?:html)?\s*(<!DOCTYPE[\s\S]*?</html>)\s*```", raw, re.I)
+    m = re.search(r"\x60\x60\x60(?:html)?\s*(<!DOCTYPE[\s\S]*?</html>)\s*\x60\x60\x60", raw, re.I)
     if m:
         return m.group(1).strip()
     m2 = re.search(r"(<!DOCTYPE[\s\S]*?</html>)", raw, re.I)
@@ -280,14 +341,14 @@ STRICT TECHNICAL CONTRACT:
 {ROBLOX_HELPER_JS}
 6. Build DISTINCT `THREE.Group` sets (`group.visible = (i === idx)`) so EVERY beat shows a **different custom 3D environment** matched to that exact sentence (bedroom, dark street with green streetlamp, schoolyard with bully aura, 4 glowing doors, meteor city, etc.) — NOT one static room!
 7. CONTINUOUS 30FPS `window.__setTime = function(t) {{ ... }}` (NO requestAnimationFrame loop, NO Math.random() inside `__setTime`):
-   - Embed `const BEATS = {beats_json}; const WORDS = {words_json}; const TITLE_LINES = {title_lines}; const DUR = {duration:.2f};`
-   - Find active beat `idx` and smooth progress `p` (0..1). Show only that beat's 3D scene group and update background sky & fog color.
-   - ALWAYS interpolate `camera.position` (smooth dolly push-in, orbit, or pan using `p` and `t`) and `camera.lookAt(...)` every single frame — NEVER leave the camera frozen during a beat.
-   - ALWAYS interpolate moving characters' `.position` (when walking/running/floating) and animate doors/props/lights smoothly from `p` and `t`, calling `animateRobloxChar(...)` on every character, then `renderer.render(scene, camera)`.
-   - Update HTML HUD overlay:
-     - `#title` showing `TITLE_LINES` during `t < 2.2`
-     - `#caption` showing the active word from `WORDS` in bold uppercase `Anton` (86px white with black outline, centered at `bottom: 420px`)
-     - `#end` showing `FOLLOW FOR PART 2` during `t > DUR - 2.0`
+- Embed `const BEATS = {beats_json}; const WORDS = {words_json}; const TITLE_LINES = {title_lines}; const DUR = {duration:.2f};`
+  - Find active beat `idx` and smooth progress `p` (0..1). Show only that beat's 3D scene group and update background sky & fog color.
+  - ALWAYS interpolate `camera.position` (smooth dolly push-in, orbit, or pan using `p` and `t`) and `camera.lookAt(...)` every single frame — NEVER leave the camera frozen during a beat.
+  - ALWAYS interpolate moving characters' `.position` (when walking/running/floating) and animate doors/props/lights smoothly from `p` and `t`, calling `animateRobloxChar(...)` on every character, then `renderer.render(scene, camera)`.
+  - Update HTML HUD overlay:
+    - `#title` showing `TITLE_LINES` during `t < 2.2`
+    - `#caption` showing the active word from `WORDS` in bold uppercase `Anton` (86px white with black outline, centered at `bottom: 420px`)
+    - `#end` showing `FOLLOW FOR PART 2` during `t > DUR - 2.0`
 8. ZERO external images (`<img>` or external textures)."""
 
     raw = _call_gemini(coder_prompt, temperature=0.35)
