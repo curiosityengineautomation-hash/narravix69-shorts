@@ -68,7 +68,6 @@ def mix_with_openverse(vwav, timed_beats, duration, out_wav, seed):
     impact = fetch_openverse_audio("boom impact", "sound_effect", sfx_dir / "impact.audio", 200, 3000)
     music = fetch_openverse_audio(mood_q, "music", sfx_dir / "music.audio", 15000, 300000)
 
-    # Always guarantee usable local WAVs for any Openverse miss
     if not whoosh:
         whoosh = sfx_dir / "whoosh_syn.wav"
         sound._write_wav(whoosh, sound.whoosh(rng))
@@ -90,13 +89,11 @@ def mix_with_openverse(vwav, timed_beats, duration, out_wav, seed):
     mix_labels = ["[v]", "[m]"]
     idx = 2
 
-    # Intro impact
     inputs += ["-i", str(impact)]
     filters.append(f"[{idx}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=mono,volume=0.35[s{idx}]")
     mix_labels.append(f"[s{idx}]")
     idx += 1
 
-    # Beat-synced SFX on every cut
     for b in timed_beats[1:16]:
         fx_tags = set(b.get("fx") or ["whoosh"])
         sfx_file = impact if "impact" in fx_tags else (pop if "pop" in fx_tags else whoosh)
@@ -155,18 +152,22 @@ def main():
         err_feedback = None
         for attempt in range(3):
             base_main.log(f"generating custom 2D scene code (attempt {attempt + 1}/3)")
-            js_code = generate2d.generate_scene_code(plan, timed_beats, duration, style, err_feedback)
-            html_path.write_text(generate2d.build_html(plan, timed_beats, words, duration, js_code))
-            chk = subprocess.run(
-                ["node", str(drive_js), "--validate", str(html_path), "unused.mp4", f"{duration:.2f}", str(config.FPS)],
-                capture_output=True, text=True,
-            )
-            if chk.returncode == 0:
-                break
-            err_feedback = (chk.stderr or chk.stdout)[-800:]
+            try:
+                js_code = generate2d.generate_scene_code(plan, timed_beats, duration, style, err_feedback)
+                html_path.write_text(generate2d.build_html(plan, timed_beats, words, duration, js_code))
+                chk = subprocess.run(
+                    ["node", str(drive_js), "--validate", str(html_path), "unused.mp4", f"{duration:.2f}", str(config.FPS)],
+                    capture_output=True, text=True,
+                )
+                if chk.returncode == 0:
+                    break
+                err_feedback = (chk.stderr or chk.stdout)[-800:]
+            except Exception as ex:  # noqa: BLE001
+                err_feedback = str(ex)[-800:]
             base_main.log(f"scene validation failed: {err_feedback}")
         else:
-            raise RuntimeError(f"2D scene failed validation after 3 attempts: {err_feedback}")
+            base_main.log("using guaranteed fallback HTML5/SVG template")
+            html_path.write_text(generate2d.build_fallback_html(plan, timed_beats, duration, style))
 
         silent = config.OUT / f"{name}_silent.mp4"
         base_main.log(f"rendering 2D video ({duration:.1f}s @ {config.FPS}fps)")
