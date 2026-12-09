@@ -1,6 +1,7 @@
 import argparse
 import datetime as dt
 import json
+import os
 import random
 import re
 import subprocess
@@ -62,6 +63,31 @@ def _next_story_id(history):
         if m:
             max_num = max(max_num, int(m.group(1)))
     return f"S-{max_num + 1:03d}"
+
+
+def _save_script_and_summary(plan, name):
+    (config.OUT / f"{name}.json").write_text(json.dumps(plan, indent=2))
+    script_text = (
+        f"Title: {plan.get('title', '')}\n"
+        f"Topic: {plan.get('topic', '')}\n"
+        f"Style: {plan.get('visual_style', '')}\n"
+        f"Hashtags: {' '.join(plan.get('hashtags', []))}\n\n"
+        f"--- SCRIPT ---\n{plan.get('script', '')}\n"
+    )
+    (config.OUT / f"{name}_script.txt").write_text(script_text)
+
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary_path:
+        try:
+            with open(summary_path, "a", encoding="utf-8") as f:
+                f.write(
+                    f"## {plan.get('title', '2D Short')}\n"
+                    f"- **Topic:** {plan.get('topic', '')}\n"
+                    f"- **Style:** `{plan.get('visual_style', '')}`\n\n"
+                    f"### Script\n~~~\n{plan.get('script', '')}\n~~~\n\n"
+                )
+        except Exception:  # noqa: BLE001
+            pass
 
 
 def _is_valid_audio(path):
@@ -194,6 +220,8 @@ def main():
         base_main.log(f"topic: {plan['topic']} | title: {plan['title']}")
 
         name = f"{dt.datetime.now(dt.timezone.utc):%Y%m%d_%H%M}_{base_main.slug(plan['title'])}_2d"
+        _save_script_and_summary(plan, name)
+
         vwav = config.OUT / f"{name}_voice.wav"
         base_main.log("recording voice")
         words, vdur = voice.narrate(plan["script"], vwav, fake=False)
@@ -244,7 +272,6 @@ def main():
         if problems:
             raise RuntimeError("quality check failed: " + "; ".join(problems))
 
-        (config.OUT / f"{name}.json").write_text(json.dumps(plan, indent=2))
         base_main.log(f"2D video ready: {final.name} ({dur:.1f}s)")
 
         privacy = "unlisted" if dry else "public"
