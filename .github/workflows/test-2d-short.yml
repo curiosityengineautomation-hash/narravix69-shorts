@@ -80,7 +80,7 @@ jobs:
         env:
           CUSTOM_TOPIC: ${{ github.event_name == 'workflow_dispatch' && inputs.topic || '' }}
           CONTINUE_STORY: ${{ github.event_name == 'workflow_dispatch' && inputs.continue_story || '' }}
-          STYLE_2D: ${{ github.event_name == 'workflow_dispatch' && inputs.style || 'auto' }}
+          STYLE_2D: ${{ github.event_name == 'workflow_dispatch' && inputs.style || (github.event.schedule == '18 3 * * *' && 'bxfmJLSHLCg' || 'mromidev') }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
