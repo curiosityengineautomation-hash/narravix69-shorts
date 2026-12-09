@@ -134,10 +134,11 @@ async function main() {
       if (!ffmpeg.stdin.write(buf)) {
         await new Promise((resolve) => ffmpeg.stdin.once("drain", resolve));
       }
-      if ((f + 1) % 100 === 0 || f + 1 === totalFrames) {
+      if (f + 1 === 25 || (f + 1) % 100 === 0 || f + 1 === totalFrames) {
         const elapsed = (Date.now() - t0) / 1000;
         const rate = (f + 1) / Math.max(0.1, elapsed);
-        console.log(`[drive3d] frame ${f + 1}/${totalFrames} (${rate.toFixed(2)} fps, ${elapsed.toFixed(0)}s elapsed)`);
+        const etaMin = ((totalFrames - (f + 1)) / Math.max(0.01, rate) / 60).toFixed(1);
+        console.log(`[drive3d] frame ${f + 1}/${totalFrames} (${rate.toFixed(2)} fps, ${elapsed.toFixed(0)}s elapsed, ~${etaMin}m left)`);
       }
     }
 
