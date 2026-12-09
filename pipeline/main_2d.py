@@ -168,13 +168,11 @@ def main():
         (config.OUT / f"{name}.json").write_text(json.dumps(plan, indent=2))
         base_main.log(f"2D video ready: {final.name} ({dur:.1f}s)")
 
-        if dry:
-            upload.notify(f"🧪 2D Test video ready (not posted): **{plan['title']}**")
-            return 0
-
-        res = upload.youtube(final, plan)
+        privacy = "unlisted" if dry else "public"
+        res = upload.youtube(final, plan, privacy=privacy)
         base_main.log(res["msg"])
-        upload.notify(f"🎬 2D Short: **{plan['title']}**\n{res['msg']} {res.get('url', '')}")
+        tag = "🧪 2D Unlisted" if dry else "🎬 2D Short"
+        upload.notify(f"{tag}: **{plan['title']}**\n{res['msg']} {res.get('url', '')}")
         return 0
     except Exception as e:  # noqa: BLE001
         traceback.print_exc()
