@@ -1,6 +1,9 @@
 name: Test 2D Short
 
 on:
+  schedule:
+    - cron: "18 3 * * *"
+    - cron: "18 9 * * *"
   workflow_dispatch:
     inputs:
       topic:
@@ -19,7 +22,7 @@ on:
           - neon_arcade
           - vox_papercut
       dry_run:
-        description: "Make the video only (don't post)"
+        description: "Upload to YouTube as Unlisted (instead of Public)"
         type: boolean
         default: true
 
@@ -29,6 +32,10 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+
+      - name: Random delay (so posts don't land at the exact same minute)
+        if: github.event_name == 'schedule'
+        run: sleep $(( RANDOM % 900 ))
 
       - uses: actions/setup-python@v5
         with:
@@ -68,9 +75,9 @@ jobs:
 
       - name: Make 2D short
         env:
-          CUSTOM_TOPIC: ${{ inputs.topic }}
-          STYLE_2D: ${{ inputs.style }}
-          DRY_RUN: ${{ inputs.dry_run }}
+          CUSTOM_TOPIC: ${{ github.event_name == 'workflow_dispatch' && inputs.topic || '' }}
+          STYLE_2D: ${{ github.event_name == 'workflow_dispatch' && inputs.style || 'claude_explainer' }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           VOICE: ${{ vars.VOICE }}
