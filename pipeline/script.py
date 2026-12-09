@@ -23,7 +23,16 @@ frozen_city (dark frozen city, snow), ring_sky (huge planetary ring arching over
 dark, no power), volcano (erupting supervolcano close up), deep_ocean (sinking into the dark deep sea with glowing
 creatures), whale (deep sea with a giant blue whale), earth_core (cut-away of Earth's layers, falling through the core),
 ocean_impact (asteroid impact ring spreading across the ocean), wasteland (dead trees, wilted flowers, piles of trash)."""
+
 TOPICS = [
+    ("In this town, everyone gets a superpower at thirteen",
+     "On your thirteenth birthday, a glowing number appears above your head—and everyone laughs when they see yours is zero.",
+     "schoolyard: the school bully unlocks blazing red fire aura and mocks you; alley: your tiny glitching spark suddenly turns into glowing cyan beams; climax: a meteor warning hits the town and only your hidden power can stop it.",
+     "bedroom, schoolyard, school_hall, city_day, meteor_city"),
+    ("In this town, never answer the third knock after midnight",
+     "Every door in this neighborhood locks at nine PM, and the rulebook on your table has three warnings.",
+     "RULE 1: keep your hallway light off; RULE 2: never look out the window when footsteps stop; RULE 3: if someone knocks three times using your voice, hide—because the town siren just went silent.",
+     "suburb_night, bedroom, livingroom, blackout_city, red_room"),
     ("Pick one of four worlds before the timer hits zero",
      "Four glowing portals open in your bedroom, and you only get ten seconds to see what is inside each one.",
      "WORLD 1: a bright festival where everyone is rich but nobody can leave; WORLD 2: a frozen city under a giant ringed sky; WORLD 3: deep ocean ruins with glowing whales; WORLD 4: a dark red room where someone is already waiting for you—comment which one you pick.",
@@ -32,10 +41,6 @@ TOPICS = [
      "Four colored buttons appear on your kitchen table, and pressing one deletes the other three forever.",
      "BUTTON 1: free cash rains from the sky, but every alarm in the city goes off; BUTTON 2: everyone forgets your mistakes; BUTTON 3: gravity turns off for ten minutes; BUTTON 4: a hidden door opens in the void—which button are you pressing?",
      "kitchen, city_day, suburb_day, space, void"),
-    ("POV: You broke the one rule in this town",
-     "Every house in this neighborhood locks its doors at nine PM, and tonight you stayed outside.",
-     "9:01 PM: streetlights flicker; 9:05 PM: a neighbor whispers from a window; 9:10 PM: the sky goes dead dark and footsteps echo down the empty highway.",
-     "suburb_night, blackout_city, highway, red_room"),
     ("In a town where everyone has a visible luck number",
      "You wake up with a zero floating above your head, and everyone on the street crosses to the other side.",
      "morning walk: people with ninety-nine get free coffee and VIP doors; school hall: security blocks you; twist: a meteor warning hits and suddenly zeros are the only ones who survive.",
@@ -52,27 +57,16 @@ TOPICS = [
      "Two doors appear in your living room, and you have ten seconds before both vanish forever.",
      "DOOR 1: instant cash rain and a new car, but time speeds up; DOOR 2: a quiet extra decade; twist: a third black door just cracked open behind you.",
      "livingroom, city_day, garage, red_room, void"),
-    ("In a city where sleep is illegal",
-     "The siren rings at midnight, and closing your eyes for three seconds sets off an alarm.",
-     "city night: bright cafes packed with exhausted people; shop: energy drinks cost a fortune; twist: one person finally falls asleep and discovers why the rule exists.",
-     "city_night, diner, shop, blackout_city"),
     ("Pick one superpower—each has a hidden catch",
      "You get to pick one power for the next twenty-four hours, but nobody told you the side effect.",
      "POWER 1: read minds in the cafeteria, but you cannot turn it off; POWER 2: pause time, but you still age; POWER 3: teleport anywhere, except you land fifty feet in the air.",
      "school_hall, cafeteria, city_day, space"),
-    ("What if every insect disappears overnight",
-     "You would be happy for exactly one week.",
-     "week 1: no mosquitoes, then birds starve; months: fruit, coffee and chocolate vanish; years: dead things stop rotting and the world piles up with waste.",
-     "suburb_day, shop, wasteland"),
     ("A coin-sized black hole appears on your desk",
      "It's tiny, it weighs as much as Earth, and it's hungry.",
      "desk, room, house pulled in and spaghettified; Earth crushed inward around a marble; twist: the Moon now orbits a black hole the size of a coin.",
      "bedroom, black_hole, space"),
-    ("The internet disappears forever",
-     "Day one is annoying. Day thirty is chaos.",
-     "day 1: no phones, banks freeze, GPS fails; week 1: supply chains collapse, stores empty; months: paper maps, landlines and letters come back.",
-     "city_night, blackout_city, shop, city_day"),
 ]
+
 OUTFITS = ["hero", "friend", "girl", "villain", "parent", "mom", "teacher", "grandma", "athlete", "worker", "cop", "kid", "astronaut", "ninja", "king", "cyborg"]
 ACTIONS = ["idle", "talk", "walk", "run", "point", "cheer", "shock", "scared", "think", "sad", "phone",
            "jump", "punch", "dance", "fall", "lie", "float", "wave", "sit"]
@@ -85,14 +79,14 @@ LOOKS = ["normal", "gray", "night", "red", "warm", "cold", "dream"]
 
 SYSTEM = f"""You write AND direct gripping, high-retention 45-90 second vertical 3D animated shorts
 for the channel Curiosity Engine, in a blocky game-style world. Rotate styles between:
-- "pick_one" ("Pick 1 of 4 worlds / doors / buttons / powers" — show each option one by one with a good, weird, scary, or twist outcome)
-- "world_twist" ("In a world/town where..." bizarre rule story)
-- "mystery_rules" ("POV: You broke the one rule..." creepy/suspense story)
-- "challenge" ("Survive 60 seconds..." / impossible dilemma)
+- "superpower_town" ("In this town, when you turn 13..." / underdog power reveal)
+- "mystery_rules" ("In this town, never..." / 3 survival rules)
+- "pick_one" ("Pick 1 of 4 worlds / doors / buttons / powers")
+- "world_twist" ("In a world where..." bizarre rule story)
 - "what_if" (mind-bending science & space scenarios)
 
 Return ONLY JSON matching this shape:
-{{"format": "pick_one"|"world_twist"|"mystery_rules"|"challenge"|"what_if",
+{{"format": "superpower_town"|"mystery_rules"|"pick_one"|"world_twist"|"what_if",
   "topic": "short topic label",
   "title": "under 60 characters, curiosity-driven, no hashtags",
   "title_lines": ["2 short lines for the on-screen hook title, max 18 characters each, UPPERCASE"],
@@ -100,66 +94,38 @@ Return ONLY JSON matching this shape:
   "script": "110-160 words, ONE paragraph, present tense, second person (You...)",
   "hashtags": ["6 to 10 hashtags without #, mix of broad (shorts, curiosity, whatif, storytime) and topic tags"],
   "keywords": ["4-8 single words from the script to highlight in the captions"],
-  "stamps": ["one short label per sentence with DIGITS, max 14 characters, e.g. WORLD 1, DOOR 2, 9:05 PM, DAY 3, -4000 M, or an empty string when unchanged"],
+  "stamps": ["one short label per sentence with DIGITS, max 14 characters, e.g. LEVEL 0, RULE 1, DOOR 2, 9:05 PM, or empty string"],
   "scenes": [{{"sentence": 0, "stage": one of {STAGES},
               "shots": [2 camera shots from {SHOTS}],
               "characters": [{{"role": "hero"|"other"|"crowd", "outfit": one of {OUTFITS},
                                "mood": one of {MOODS}, "action": one of {ACTIONS}}}],
               "fx": [0-2 effects from {FX}],
-              "look": one of {LOOKS} (colour grade; "normal" unless the story calls for it),
-              "props": [0-2 props from {PROPS}]}}]}}
+              "look": one of {LOOKS},
+              "props": [0-2 props from {PROPS}],
+              "custom_3d": [
+                optional 0-3 custom 3D objects built on the fly to match this exact sentence:
+                {{"type": "aura", "target": "hero"|"other", "color": "#rrggbb", "radius": 1.6}}
+                | {{"type": "doors_row", "colors": ["#ff3a4a", "#38bdf8", "#ffd24a", "#4ade80"], "open_idx": 0..3 or -1}}
+                | {{"type": "sign", "pos": [0, 4.8, -2.5], "text": "SHORT TEXT", "color": "#rrggbb"}}
+                | {{"type": "beams", "color": "#rrggbb", "count": 4..8}}
+                | {{"type": "box", "pos": [x, y, z], "size": [w, h, d], "color": "#rrggbb", "emit": 0..2.5, "spin": 0..90, "bob": true|false}}
+              ]}}]}}
 
 {WORLD_HELP}
 
-Story rules:
-- Quality gate: before writing, reject any idea that is generic, slow or obvious. Pick the most gripping,
-  most visual version. Every video needs an instant hook, escalating tension, and a memorable ending.
-- The FIRST sentence (first 3 seconds) drops the viewer straight into danger, a shocking fact, an impossible
-  choice or an absurd visual. Bad: "Today we look at what happens when...". Good: "Your pilot just collapsed,
-  the plane is diving, and you are the only one awake." No intro, no filler, no "in this video".
-- Present tense, second person, short rhythmic sentences (5-12 words). Every sentence must escalate: a new
-  danger, a hard number, a ticking deadline, a reversal. Concrete, vivid, physical details.
-- Follow the topic brief you are given: use its hook (you may sharpen it) and its beats, in order, as a ticking
-  timeline (seconds -> minutes -> days -> years, or a depth / distance counting down). Keep the science accurate
-  and explain cause and effect clearly so every sentence makes sense to a 13-year-old. One clear idea per sentence.
-- END ON A CLIFFHANGER: the LAST sentence leaves the viewer desperate to know what happens next. Build to the
-  biggest moment, then cut right before the answer: a new threat appears, a shocking reveal, or a question left
-  hanging ("But that's not even the worst part.", "And then the ground starts shaking."). Do NOT resolve it and
-  do NOT say "follow" or "part 2" in the script; the end screen says that.
-- Write numbers as words in the script (the voice reads them). Only stamps use digits. No real people, no brand names, no trademarked game names, no copyrighted characters.
-- Fast 3-beat pacing: keep the script to 11-14 punchy sentences (110-160 words total). Try to hit the first twist or danger by sentence 3, raise the stakes by sentence 7, and hit the climax in the final 2 sentences—zero slow middle padding.
-- Use "stamps" as visual chapter markers (e.g. WORLD 1, DOOR 2, RULE 3, 9:05 PM, 10 SEC) whenever a new option, rule, or time jump starts so viewers feel constant progression.
-- Make the ending snap: either cut on a sudden twist or flip the opening hook so viewers want to rewatch or comment their pick.
-
-Directing rules (you are the camera operator too):
-- Exactly one scene object per sentence of the script, in order, "sentence" = 0-based index. Count your sentences: the number of scenes MUST equal the number of sentences.
-- SHOW what the sentence says: pick the science stage that matches it (the Moon breaking -> moon_breaks, waves ->
-  tsunami_city, deep sea -> deep_ocean...). Use the stages suggested in the topic brief. Use city_day / city_night
-  only for normal everyday moments before or after the disaster.
-- The hero ("you") is a confident stylish guy who witnesses and survives it all; he reacts to what happens.
-- EVERY sentence gets its own NEW, exciting visual that shows exactly what that sentence describes. Change the
-  stage on (almost) every sentence: never the same stage more than twice in a row, and use at least 6 different
-  stages in the video. Never repeat a stage + shot combination. No filler shots of the hero just standing around.
-- Open on a "close" or "low" shot of the hero; use "event" to show the spectacle itself (the planet, the wave,
-  the volcano, the creatures) in at least half of the sentences, "reveal" when the scale of something is shown,
-  "drone" for big events, "dutch" for chaos, "ots"/"pov" only when another character is present, "wide" to set a place,
-  "ecu" (extreme close-up on the face) for big emotions and reactions.
-- Vary shots: never use the same shot twice in a row.
-- The hero (outfit "hero") appears in every scene. Up to 3 more characters; use "crowd" for groups.
-- Mood and action must match what the sentence says. Use "shake" for impacts and "fx" sparingly.
-- Use "look" to show the story visually: "gray" when colour is gone or for a sad memory, "night" for night-time,
-  "red" for danger or rage, "warm" for happy moments, "cold" for winter or loneliness, "dream" for dreams.
-- Try to keep the hero physically active: try to not use "idle" two scenes in a row, and only use "lie" if it matches the scene and ensure the character is in the right place. Match dynamic actions ("run", "jump", "scared", "shock", "point", "phone", "float", "talk") to the exact verb in the sentence.
-- Show the new world first: whenever the stage changes to a big new world (like portal_room, cyber_city, alien_planet, lava_cave, sky_island, space, or black_hole), open it with "reveal", "drone", or "event" before cutting to "ecu" or "close" on the hero's reaction.
-- Use matching props and outfits: include "props" ("portal", "chest", "crown", "robot", "car", "cash", "tv") and "other" character outfits ("astronaut", "ninja", "king", "cyborg", "cop", "villain") whenever the story mentions them so scenes feel alive instead of empty.
-"""
+Story & Directing rules:
+- Quality gate: instant 3-second hook, escalating tension, 11-14 punchy sentences (110-160 words), end on a cliffhanger.
+- Write numbers as words in the script; only stamps and custom_3d signs use digits.
+- Exactly one scene object per sentence of the script, in order ("sentence" = 0-based index).
+- Use "custom_3d" whenever the story needs specific objects not in PROPS: superpower auras ("aura" on hero/other), 4 glowing doors ("doors_row"), rule/level signs ("sign"), energy beams ("beams"), or custom props ("box").
+- Change stage often (at least 6 different stages), vary camera shots, and keep the hero active."""
 
 
 def _call_gemini(prompt):
     body = {"systemInstruction": {"parts": [{"text": SYSTEM}]},
             "contents": [{"role": "user", "parts": [{"text": prompt}]}],
             "generationConfig": {"responseMimeType": "application/json", "temperature": 1.0}}
-    models = [m for m in dict.fromkeys([config.GEMINI_MODEL, "gemini-flash-latest", "gemini-flash-lite-latest"]) if m]
+    models = [m for m in dict.fromkeys([config.GEMINI_MODEL, "gemini-flash-latest", "gemini-3.8-flash", "gemini-3.5-flash-lite"]) if m]
     last = None
     for attempt in range(4):
         for model in models:
@@ -192,7 +158,6 @@ _SHORT = {1000: "K", 1000000: "M", 1000000000: "B"}
 
 
 def digits(text):
-    """'ninety percent' -> '90%', 'one million' -> '1M', 'day one' -> 'DAY 1' (counter values must be short digits)."""
     out, num, cur, big = [], None, 0, 0
     def flush():
         nonlocal num, cur, big
@@ -227,6 +192,67 @@ def _pick(v, allowed, default):
     return v if v in allowed else default
 
 
+def _clean_hex(c, default="#00f5ff"):
+    s = str(c or "").strip()
+    return s if re.match(r"^#[0-9a-fA-F]{6}$", s) else default
+
+
+def _clamp(v, lo, hi, default):
+    try:
+        return max(lo, min(hi, float(v)))
+    except Exception:  # noqa: BLE001
+        return default
+
+
+def _clean_custom_3d(items):
+    cleaned = []
+    for it in (items or [])[:4]:
+        if not isinstance(it, dict):
+            continue
+        tp = it.get("type")
+        if tp == "aura":
+            cleaned.append({
+                "type": "aura",
+                "target": "other" if it.get("target") == "other" else "hero",
+                "color": _clean_hex(it.get("color"), "#00f5ff"),
+                "radius": _clamp(it.get("radius", 1.6), 0.9, 3.2, 1.6),
+            })
+        elif tp == "doors_row":
+            cols = [_clean_hex(c, "#38bdf8") for c in (it.get("colors") or ["#ff3a4a", "#38bdf8", "#ffd24a", "#4ade80"])[:4]]
+            cleaned.append({
+                "type": "doors_row",
+                "colors": cols,
+                "open_idx": int(_clamp(it.get("open_idx", -1), -1, len(cols) - 1, -1)),
+            })
+        elif tp == "sign":
+            pos = it.get("pos") if isinstance(it.get("pos"), list) and len(it["pos"]) >= 3 else [0, 4.8, -2.5]
+            cleaned.append({
+                "type": "sign",
+                "pos": [_clamp(pos[0], -8, 8, 0), _clamp(pos[1], 1.5, 8, 4.8), _clamp(pos[2], -8, 4, -2.5)],
+                "text": str(it.get("text", "RULE"))[:18],
+                "color": _clean_hex(it.get("color"), "#ffd24a"),
+            })
+        elif tp == "beams":
+            cleaned.append({
+                "type": "beams",
+                "color": _clean_hex(it.get("color"), "#a855f7"),
+                "count": int(_clamp(it.get("count", 5), 2, 8, 5)),
+            })
+        elif tp == "box":
+            pos = it.get("pos") if isinstance(it.get("pos"), list) and len(it["pos"]) >= 3 else [0, 1.5, -2.5]
+            size = it.get("size") if isinstance(it.get("size"), list) and len(it["size"]) >= 3 else [1.5, 1.5, 1.5]
+            cleaned.append({
+                "type": "box",
+                "pos": [_clamp(pos[0], -10, 10, 0), _clamp(pos[1], 0.2, 10, 1.5), _clamp(pos[2], -10, 6, -2.5)],
+                "size": [_clamp(size[0], 0.2, 10, 1.5), _clamp(size[1], 0.2, 10, 1.5), _clamp(size[2], 0.2, 10, 1.5)],
+                "color": _clean_hex(it.get("color"), "#38bdf8"),
+                "emit": _clamp(it.get("emit", 0.0), 0.0, 2.8, 0.0),
+                "spin": _clamp(it.get("spin", 0.0), -180.0, 180.0, 0.0),
+                "bob": bool(it.get("bob", False)),
+            })
+    return cleaned
+
+
 def _clean(plan):
     n = len(split_sentences(plan["script"]))
     scenes = {s.get("sentence", i): s for i, s in enumerate(plan.get("scenes", []))}
@@ -234,7 +260,7 @@ def _clean(plan):
     for i in range(n):
         if scenes.get(i):
             s = dict(scenes[i])
-        else:  # missing scene: reuse the last place but with a fresh camera and a standing hero
+        else:
             s = dict(last or {})
             s["shots"] = ["event", "close"] if i % 2 else ["close", "event"]
             s["characters"] = [dict(c, action="idle" if c.get("action") in ("lie", "fall") else c.get("action"))
@@ -257,6 +283,7 @@ def _clean(plan):
         s["fx"] = [x for x in (s.get("fx") or []) if x in FX][:2]
         s["props"] = [x for x in (s.get("props") or []) if x in PROPS][:2]
         s["look"] = _pick(s.get("look"), LOOKS, "normal")
+        s["custom_3d"] = _clean_custom_3d(s.get("custom_3d"))
         fixed.append(s)
         last = s
     plan["scenes"] = fixed
@@ -283,7 +310,7 @@ def write_plan(used_topics, fmt=None):
     if custom:
         prompt = (
             f"Topic / idea from creator: {custom}\n"
-            "Turn this into a gripping, visual 3D short using the available STAGES, PROPS, and FX. "
+            "Turn this into a gripping, visual 3D short using STAGES, PROPS, FX, and custom_3d objects. "
             "Give it a shocking 1-sentence hook, escalating beats, and a cliffhanger or viewer question at the end. "
             "Write the video now."
         )
@@ -294,9 +321,9 @@ def write_plan(used_topics, fmt=None):
     else:
         recent = "\n".join(f"- {x}" for x in used_topics[-200:])
         style = random.choice([
-            'a "Pick 1 of 4 worlds / doors / buttons / powers" video that visits each option one by one (one good, one weird, one scary, one twist)',
-            'an "In a world/town where..." bizarre rule story',
-            'a "POV: You broke the one rule" creepy/suspense story',
+            'an "In this town, when you turn 13 you get a superpower..." underdog/bully story using custom_3d auras & signs',
+            'a "Pick 1 of 4 worlds / doors / buttons / powers" video using custom_3d doors_row',
+            'an "In this town, never..." 3-rule horror/survival story using custom_3d signs',
             'an interactive "Survive 60 seconds / Impossible choice" challenge',
             'a mind-bending science or space "What if..." scenario',
         ])
@@ -327,6 +354,7 @@ def write_plan(used_topics, fmt=None):
             err = repr(e)
             time.sleep(5)
     raise RuntimeError(f"Could not get a valid script from Gemini: {err}")
+
 
 def sample_plan():
     import pathlib
