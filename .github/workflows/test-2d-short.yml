@@ -1,0 +1,93 @@
+name: Test 2D Short
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Custom topic or scene idea (leave blank for automatic)"
+        type: string
+        default: ""
+      style:
+        description: "Visual style"
+        type: choice
+        default: "claude_explainer"
+        options:
+          - claude_explainer
+          - whiteboard_sketch
+          - blueprint_cutaway
+          - retro_pixel
+          - neon_arcade
+          - vox_papercut
+      dry_run:
+        description: "Make the video only (don't post)"
+        type: boolean
+        default: true
+
+jobs:
+  make-2d-short:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: System packages and caption font
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng
+          mkdir -p assets
+          [ -f assets/ComicRelief-Bold.ttf ] || curl -sSL -o assets/ComicRelief-Bold.ttf https://github.com/google/fonts/raw/main/ofl/comicrelief/ComicRelief-Bold.ttf
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Cache headless browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-chromium-v1
+
+      - name: Install Playwright in engine2d
+        run: |
+          cd engine2d && npm init -y >/dev/null && npm install --silent playwright@1.63 && npx playwright install --with-deps chromium && cd ..
+
+      - name: Cache voice models
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-kokoro-v1
+
+      - name: Python packages
+        run: |
+          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet -r requirements.txt
+
+      - name: Make 2D short
+        env:
+          CUSTOM_TOPIC: ${{ inputs.topic }}
+          STYLE_2D: ${{ inputs.style }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          VOICE: ${{ vars.VOICE }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          NOTIFY_WEBHOOK: ${{ secrets.NOTIFY_WEBHOOK }}
+        run: python -m pipeline.main_2d
+
+      - name: Save 2D video artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: short-2d-test
+          path: |
+            out/*.mp4
+            out/*.json
+            out/*.html
+          retention-days: 7
+          if-no-files-found: ignore
