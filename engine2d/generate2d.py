@@ -72,7 +72,7 @@ def call_gemini(prompt, json_mode=False, temperature=0.8):
     if not config.GEMINI_API_KEY:
         raise RuntimeError("GEMINI_API_KEY is missing")
     models = []
-    for m in (config.GEMINI_MODEL, "gemini-2.5-flash", "gemini-2.5-flash-lite"):
+    for m in (config.GEMINI_MODEL, "gemini-3.8-flash", "gemini-3.5-flash-lite"):
         if m and m not in models:
             models.append(m)
     body = {
