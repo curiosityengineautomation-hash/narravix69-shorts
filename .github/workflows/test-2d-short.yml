@@ -10,17 +10,18 @@ on:
         description: "Custom topic or scene idea (leave blank for automatic)"
         type: string
         default: ""
+      continue_story:
+        description: "Continue a story (paste YouTube Shorts URL or Story ID like S-001)"
+        type: string
+        default: ""
       style:
         description: "Visual style"
         type: choice
-        default: "claude_explainer"
+        default: "auto"
         options:
-          - claude_explainer
-          - whiteboard_sketch
-          - blueprint_cutaway
-          - retro_pixel
-          - neon_arcade
-          - vox_papercut
+          - auto
+          - bxfmJLSHLCg
+          - mromidev
       dry_run:
         description: "Upload to YouTube as Unlisted (instead of Public)"
         type: boolean
@@ -30,6 +31,8 @@ jobs:
   make-2d-short:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -76,7 +79,8 @@ jobs:
       - name: Make 2D short
         env:
           CUSTOM_TOPIC: ${{ github.event_name == 'workflow_dispatch' && inputs.topic || '' }}
-          STYLE_2D: ${{ github.event_name == 'workflow_dispatch' && inputs.style || 'claude_explainer' }}
+          CONTINUE_STORY: ${{ github.event_name == 'workflow_dispatch' && inputs.continue_story || '' }}
+          STYLE_2D: ${{ github.event_name == 'workflow_dispatch' && inputs.style || 'auto' }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
@@ -86,6 +90,18 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           NOTIFY_WEBHOOK: ${{ secrets.NOTIFY_WEBHOOK }}
         run: python -m pipeline.main_2d
+
+      - name: Save story history
+        if: success()
+        run: |
+          if [ -f story_history.json ] && [ -n "$(git status --porcelain story_history.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add story_history.json
+            git commit -m "chore: update story_history.json"
+            git pull --rebase || true
+            git push || true
+          fi
 
       - name: Save 2D video artifact
         if: always()
