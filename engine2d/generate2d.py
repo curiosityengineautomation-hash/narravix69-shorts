@@ -83,7 +83,7 @@ Visual style: {style} ({STYLES.get(style, STYLES['claude_explainer'])})
 {hooks_block}
 
 Script rules:
-- 105 to 140 words total. Short, punchy spoken sentences. No stage directions in the script.
+- 115 to 145 words total. Short, punchy spoken sentences. No stage directions in the script.
 - Escalating 3-beat payoff with a twist.
 - NEVER copy the user's prompt instructions word-for-word; write natural spoken dialogue that executes the idea.
 
@@ -104,7 +104,7 @@ Return ONLY valid JSON with this exact schema:
   ]
 }}
 Rules for beats:
-- Join all beats[i].sentence with spaces to form the full 105-140 word script.
+- Join all beats[i].sentence with spaces to form the full 115-145 word script.
 - Every beat must have a distinct, concrete visual matched directly to what is being spoken.
 - Keep title_lines to 2 short uppercase lines (max 14 chars each).
 """
@@ -114,32 +114,30 @@ Rules for beats:
     return plan
 
 
-def group_word_timings(words, beats):
-    """Map each beat's sentence to exact start/end seconds from Kokoro word timings."""
-    timed = []
-    wi = 0
+def group_word_timings(words, beats, duration):
+    """Map each beat's sentence proportionally to exact start/end seconds from Kokoro."""
+    counts = [max(1, len(b["sentence"].split())) for b in beats]
+    total = max(1, sum(counts))
     n = len(words)
+    starts, cum = [], 0
+    for c in counts:
+        i = min(n - 1, int(round(cum * n / total))) if n else 0
+        starts.append(max(0.0, words[i]["start"] - 0.1) if n else cum / total * duration)
+        cum += c
+    if starts:
+        starts[0] = 0.0
+    timed = []
     for idx, b in enumerate(beats):
-        wcount = max(1, len(b["sentence"].split()))
-        start_i = min(wi, n - 1) if n else 0
-        end_i = min(wi + wcount - 1, n - 1) if n else 0
-        st = words[start_i]["start"] if n else idx * 4.0
-        en = words[end_i]["end"] if n else (idx + 1) * 4.0
-        if idx == 0:
-            st = 0.0
+        st = starts[idx]
+        en = starts[idx + 1] if idx + 1 < len(starts) else duration
         timed.append({
             "idx": idx,
             "start": round(st, 3),
-            "end": round(max(en, st + 0.4), 3),
+            "end": round(max(en, st + 0.35), 3),
             "sentence": b["sentence"],
             "visual": b["visual"],
             "fx": b.get("fx", ["whoosh"]),
         })
-        wi += wcount
-    if timed and words:
-        for i in range(len(timed) - 1):
-            timed[i]["end"] = timed[i + 1]["start"]
-        timed[-1]["end"] = round(words[-1]["end"] + 1.8, 3)
     return timed
 
 
@@ -174,10 +172,11 @@ Available helpers on `h`:
 
 STRICT VISUAL RULES:
 1. Keep the bottom zone `y > 1420` clean (captions render at `y = 1560`) and top `y < 140` clean (watermark).
-2. Draw EVERY beat specifically for what `sentence` & `visual` describe—custom props, icons, stick figures, arrows, counters, split-screens, creatures, portals, meters, etc.
-3. Add smooth entrances (`h.easeOut` / `h.spring`) at each beat's `start` so cuts feel snappy and alive.
-4. NEVER use external images or `fetch()`. Pure Canvas 2D drawing only. Must run error-free for any `t` from `0` to `{duration:.2f}`.
-5. Output ONLY valid JavaScript defining `function drawScene(ctx, t, W, H, h) {{ ... }}` (no HTML tags, no markdown explanation).
+2. Always fill the full background (`ctx.fillRect(0, 0, W, H)`) in your style's palette at the start of `drawScene`.
+3. Draw EVERY beat specifically for what `sentence` & `visual` describe—custom props, icons, stick figures, arrows, counters, split-screens, creatures, portals, meters, etc.
+4. Add smooth entrances (`h.easeOut` / `h.spring`) at each beat's `start` so cuts feel snappy and alive.
+5. NEVER use external images or `fetch()`. Pure Canvas 2D drawing only. Must run error-free for any `t` from `0` to `{duration:.2f}`.
+6. Output ONLY valid JavaScript defining `function drawScene(ctx, t, W, H, h) {{ ... }}` (no HTML tags, no markdown explanation).
 """
     raw = call_gemini(prompt, json_mode=False, temperature=0.4)
     return _strip_fences(raw)
@@ -376,7 +375,8 @@ function drawEndCard(t) {{
 }}
 
 window.renderFrame = function(t) {{
-  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#0d1117';
+  ctx.fillRect(0, 0, W, H);
   drawScene(ctx, t, W, H, h);
   drawWatermark();
   drawCaptions(t);
