@@ -242,6 +242,13 @@ def main():
                     capture_output=True, text=True,
                 )
                 if chk.returncode == 0:
+                    if attempt < 2:
+                        val_frames = [config.OUT / f"val_{i}.jpg" for i in range(4)]
+                        critique = generate2d.review_frames_visually(plan, val_frames)
+                        if critique:
+                            base_main.log(f"visual review requested fixes: {critique[:300]}")
+                            err_feedback = critique
+                            continue
                     break
                 err_feedback = (chk.stderr or chk.stdout)[-800:]
             except Exception as ex:  # noqa: BLE001
