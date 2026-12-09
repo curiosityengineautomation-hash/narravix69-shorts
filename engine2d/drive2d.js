@@ -4,64 +4,29 @@ const { spawn } = require("child_process");
 const { chromium } = require("playwright");
 
 function parseArgs(argv) {
-  const args = {
-    scene: "",
-    duration: 30,
-    out: "out_2d.mp4",
-    fps: 30,
+  let validate = false;
+  const pos = [];
+  for (let i = 2; i < argv.length; i++) {
+    if (argv[i] === "--validate") validate = true;
+    else pos.push(argv[i]);
+  }
+  if (pos.length < 3) {
+    throw new Error("Usage: node drive2d.js [--validate] <html_path> <out_mp4> <duration> [fps]");
+  }
+  return {
+    validate,
+    scene: pos[0],
+    out: pos[1],
+    duration: parseFloat(pos[2]),
+    fps: parseInt(pos[3] || "30", 10),
     width: 1080,
     height: 1920,
-    validate: false,
   };
-  for (let i = 2; i < argv.length; i++) {
-    const a = argv[i];
-    if (a === "--validate") args.validate = true;
-    else if (a === "--scene") args.scene = argv[++i];
-    else if (a === "--duration") args.duration = parseFloat(argv[++i]);
-    else if (a === "--out") args.out = argv[++i];
-    else if (a === "--fps") args.fps = parseInt(argv[++i], 10);
-    else if (a === "--width") args.width = parseInt(argv[++i], 10);
-    else if (a === "--height") args.height = parseInt(argv[++i], 10);
-  }
-  if (!args.scene) throw new Error("Missing --scene <path>");
-  return args;
-}
-
-function isHtmlScene(source) {
-  const head = source.trim().slice(0, 64).toLowerCase();
-  return head.startsWith("<!doctype") || head.startsWith("<html");
-}
-
-function wrapLegacyJsAsHtml(jsSource, width, height) {
-  return `<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8" />
-<style>
-  html, body { margin: 0; padding: 0; width: ${width}px; height: ${height}px; overflow: hidden; background: #0d1117; }
-  canvas { display: block; width: ${width}px; height: ${height}px; }
-</style>
-</head>
-<body>
-<canvas id="c" width="${width}" height="${height}"></canvas>
-<script>
-const canvas = document.getElementById("c");
-const ctx = canvas.getContext("2d");
-${jsSource}
-window.__setTime = function(t) {
-  if (typeof draw === "function") draw(ctx, t);
-};
-</script>
-</body>
-</html>`;
 }
 
 async function main() {
   const args = parseArgs(process.argv);
-  const rawSource = fs.readFileSync(args.scene, "utf8");
-  const html = isHtmlScene(rawSource)
-    ? rawSource
-    : wrapLegacyJsAsHtml(rawSource, args.width, args.height);
+  const html = fs.readFileSync(args.scene, "utf8");
 
   const browser = await chromium.launch({
     headless: true,
