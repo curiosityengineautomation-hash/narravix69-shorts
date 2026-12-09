@@ -1,4 +1,5 @@
 import json
+import os
 import random
 import re
 import time
@@ -415,39 +416,105 @@ def _fetch_text(url, max_chars=4000):
     return ""
 
 
-def call_gemini(prompt, json_mode=False, temperature=0.8):
-    if not config.GEMINI_API_KEY:
-        raise RuntimeError("GEMINI_API_KEY is missing")
-    models = []
-    for m in (config.GEMINI_MODEL, "gemini-flash-latest", "gemini-3.8-flash", "gemini-3.5-flash-lite"):
-        if m and m not in models:
-            models.append(m)
-    body = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": temperature},
-    }
-    if json_mode:
-        body["generationConfig"]["responseMimeType"] = "application/json"
+def _build_model_chain():
+    chain = []
+    seen = set()
+    for m in (config.GEMINI_MODEL, "gemini-flash-latest", "gemini-3.8-flash"):
+        if m and ("gemini", m) not in seen:
+            seen.add(("gemini", m))
+            chain.append(("gemini", m))
+    gh_token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if gh_token:
+        for m in ("openai/gpt-4.1", "deepseek/DeepSeek-V3-0324"):
+            if ("github", m) not in seen:
+                seen.add(("github", m))
+                chain.append(("github", m))
+    if ("gemini", "gemini-3.5-flash-lite") not in seen:
+        chain.append(("gemini", "gemini-3.5-flash-lite"))
+    return chain
 
-    last_err = "unknown error"
-    for model in models:
+
+def _call_single_model(provider, model, prompt, json_mode=False, temperature=0.8):
+    if provider == "gemini":
+        if not config.GEMINI_API_KEY:
+            return None, "GEMINI_API_KEY is missing", False, False
         url = (
             f"https://generativelanguage.googleapis.com/v1beta/models/"
             f"{model}:generateContent?key={config.GEMINI_API_KEY}"
         )
-        for wait in (5, 15, 30, 0):
+        body = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": temperature},
+        }
+        if json_mode:
+            body["generationConfig"]["responseMimeType"] = "application/json"
+        r = requests.post(url, json=body, timeout=120)
+        if r.ok:
+            cand = r.json()["candidates"][0]
+            txt = cand["content"]["parts"][0]["text"]
+            truncated = cand.get("finishReason") == "MAX_TOKENS"
+            return txt, None, False, truncated
+        retryable = r.status_code in (429, 500, 502, 503, 504)
+        return None, f"Gemini ({model}) {r.status_code}: {r.text[:250]}", retryable, False
+
+    gh_token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if not gh_token:
+        return None, "GITHUB_TOKEN is missing", False, False
+    url = "https://models.github.ai/inference/chat/completions"
+    headers = {
+        "Authorization": f"Bearer {gh_token}",
+        "Content-Type": "application/json",
+    }
+    body = {
+        "model": model,
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": temperature,
+    }
+    if json_mode:
+        body["response_format"] = {"type": "json_object"}
+    r = requests.post(url, headers=headers, json=body, timeout=120)
+    if r.ok:
+        choice = r.json()["choices"][0]
+        txt = choice["message"]["content"]
+        truncated = choice.get("finish_reason") == "length"
+        return txt, None, False, truncated
+    retryable = r.status_code in (429, 500, 502, 503, 504)
+    return None, f"GitHub Models ({model}) {r.status_code}: {r.text[:250]}", retryable, False
+
+
+def call_gemini(prompt, json_mode=False, temperature=0.8):
+    chain = _build_model_chain()
+    last_err = "No AI models available"
+    for provider, model in chain:
+        for attempt in range(2):
             try:
-                r = requests.post(url, json=body, timeout=120)
-                if r.ok:
-                    print(f"[2D] Gemini ok via {model}", flush=True)
-                    return r.json()["candidates"][0]["content"]["parts"][0]["text"]
-                last_err = f"Gemini ({model}) {r.status_code}: {r.text[:300]}"
-                if r.status_code not in (429, 500, 502, 503, 504):
+                txt, err, retryable, truncated = _call_single_model(
+                    provider, model, prompt, json_mode=json_mode, temperature=temperature
+                )
+                if txt is not None:
+                    print(f"[2D] AI ok via {provider}:{model} (truncated={truncated})", flush=True)
+                    if truncated:
+                        print(f"[2D] Partial output received from {model}; handing to next model to finish", flush=True)
+                        last_err = f"{model} truncated mid-output"
+                        prompt = (
+                            "The previous AI cut off halfway through generating this response. "
+                            "Complete and fix it cleanly without losing what was already written:\n\n"
+                            + txt
+                        )
+                        break
+                    return txt
+                last_err = err or last_err
+                print(f"[2D] {last_err}", flush=True)
+                if not retryable or attempt == 1:
                     break
+                wait_sec = 65 if "429" in last_err else 15
+                print(f"[2D] Waiting {wait_sec}s before retrying {model}...", flush=True)
+                time.sleep(wait_sec)
             except Exception as e:  # noqa: BLE001
-                last_err = f"Gemini ({model}) request error: {e}"
-            if wait:
-                time.sleep(wait)
+                last_err = f"{provider}:{model} request error: {e}"
+                print(f"[2D] {last_err}", flush=True)
+                if attempt == 0:
+                    time.sleep(15)
     raise RuntimeError(last_err)
 
 
@@ -582,7 +649,7 @@ def group_word_timings(word_timings, beats, duration):
 
 
 def _clean_html(raw):
-    m = re.search(r"```(?:html)?\s*(<!DOCTYPE[\s\S]*?</html>)\s*```", raw, re.I)
+    m = re.search(r"\x60\x60\x60(?:html)?\s*(<!DOCTYPE[\s\S]*?</html>)\s*\x60\x60\x60", raw, re.I)
     if m:
         return m.group(1).strip()
     m2 = re.search(r"(<!DOCTYPE[\s\S]*?</html>)", raw, re.I)
@@ -630,11 +697,11 @@ STRICT TECHNICAL CONTRACT:
 {MROMIDEV_HELPER_JS}
 --- JS HELPER END ---
 
-5. Build a rich connected 3D world (ground, path, painted buildings/trees/lamps/props specific to this story) + 2-4 `makeBeanCharacter` characters that walk, turn, bob, and change expression (`"calm"`, `"talking"`, `"shocked"`).
+5. Build a rich connected 3D world (ground, path, painted buildings/trees/props specific to this story) + 2-4 `makeBeanCharacter` characters that walk, turn, bob, and change expression (`"calm"`, `"talking"`, `"shocked"`).
 6. CONTINUOUS 30FPS `window.__setTime(t)` (NO requestAnimationFrame, NO Math.random inside `__setTime`):
-   - Smoothly interpolate camera `position` and `lookAt` across the 3D world using `t` and segment progress `p` (never hard-cut every 2 seconds unless switching location).
-   - Call `updateBeanCharacter(char, t, mood)` every frame so characters blink and talk continuously.
-   - Call `renderer.render(scene, camera)` and update `#progress-fill`, `#headline`, and `#caption` inside safe margins (`top: 160px..1540px`, bottom 360px clear).
+- Smoothly interpolate camera `position` and `lookAt` across the 3D world using `t` and segment progress `p` (never hard-cut every 2 seconds unless switching location).
+  - Call `updateBeanCharacter(char, t, mood)` every frame so characters blink and talk continuously.
+  - Call `renderer.render(scene, camera)` and update `#progress-fill`, `#headline`, and `#caption` inside safe margins (`top: 160px..1540px`, bottom 360px clear).
 7. ZERO external images (`<img>` or external texture URLs)."""
     else:
         coder_prompt = f"""Write a complete, self-contained HTML5 Canvas 2D animation file (250-450 lines) for a 1080x1920 vertical YouTube Short in the `bxfmJLSHLCg` continuous 30fps storytelling style.
@@ -656,17 +723,17 @@ STRICT VISUAL & TECHNICAL CONTRACT:
 --- JS HELPER END ---
 
 4. Define a story-specific `SCENE_PLAN` array (1 entry per item in `BEATS`) specifying:
-   - `env`: `"bedroom"` | `"hallway"` | `"doorway"` | `"street"`
-   - `camX`, `camY`, `camZoom` (start/end targets so the camera glides continuously across the scene)
-   - `doorOpen` (0..1), `lightOn` (0..1), `rain` (`true`/`false`), `accent` hex color
-   - `hero`: `{{ x0, x1, y, scale, facing, mood, armPose, walk }}` (smoothly lerped from `x0` to `x1` by `p`!)
-   - `other`: optional second character or shadow intruder (`isShadow: true`, `eyeGlow`, `x0`, `x1`, `y`, `scale`, `facing`, `mood`, `armPose`)
-   - `phoneText`: optional `{{ sender, msg }}` shown via `drawPhonePopup` when a text/alert happens in the story
+- `env`: `"bedroom"` | `"hallway"` | `"doorway"` | `"street"`
+  - `camX`, `camY`, `camZoom` (start/end targets so the camera glides continuously across the scene)
+  - `doorOpen` (0..1), `lightOn` (0..1), `rain` (`true`/`false`), `accent` hex color
+  - `hero`: `{{ x0, x1, y, scale, facing, mood, armPose, walk }}` (smoothly lerped from `x0` to `x1` by `p`!)
+  - `other`: optional second character or shadow intruder (`isShadow: true`, `eyeGlow`, `x0`, `x1`, `y`, `scale`, `facing`, `mood`, `armPose`)
+  - `phoneText`: optional `{{ sender, msg }}` shown via `drawPhonePopup` when a text/alert happens in the story
 5. Also write `drawCustomProps(ctx, t, idx, p)` to draw 2-3 story-specific animated details (e.g., clock hands spinning, flashlight beam sweeping, silhouette hand on glass, flickering hallway bulb).
 6. CONTINUOUS 30FPS `window.__setTime(t)` (NO requestAnimationFrame, NO Math.random inside `__setTime`):
-   - Compute active segment `idx` and smooth progress `p` (0..1).
-   - Apply smooth camera transform (`ctx.translate(540, 960); ctx.scale(zoom, zoom); ctx.translate(-540 + panX + shakeX, -960 + panY + shakeY)`).
-   - Call `drawEnv`, `drawChar` (hero + optional other/shadow), `drawCustomProps`, `drawPhonePopup` (if `phoneText`), `drawAtmosphere`, and `drawHUD`.
+- Compute active segment `idx` and smooth progress `p` (0..1).
+  - Apply smooth camera transform (`ctx.translate(540, 960); ctx.scale(zoom, zoom); ctx.translate(-540 + panX + shakeX, -960 + panY + shakeY)`).
+  - Call `drawEnv`, `drawChar` (hero + optional other/shadow), `drawCustomProps`, `drawPhonePopup` (if `phoneText`), `drawAtmosphere`, and `drawHUD`.
 7. ZERO external images (`<img>` with http URLs)."""
 
     raw = call_gemini(coder_prompt, json_mode=False, temperature=0.35)
