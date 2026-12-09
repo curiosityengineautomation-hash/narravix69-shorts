@@ -4,15 +4,19 @@ on:
   schedule:
     # 3 posts a day (UTC) = 7:48 AM, 1:48 PM, and 7:48 PM Adelaide (ACDT)
     - cron: "18 21 * * *"
-  
+
   workflow_dispatch:
     inputs:
       topic:
         description: "Custom topic (leave blank for automatic)"
         type: string
         default: ""
+      continue_story:
+        description: "Continue a story (paste YouTube Shorts URL or Story ID like S-001)"
+        type: string
+        default: ""
       dry_run:
-        description: "Make the video but don't post it"
+        description: "Upload to YouTube as Unlisted (instead of Public)"
         type: boolean
         default: true
 
@@ -85,6 +89,7 @@ jobs:
       - name: Make (and post) one short
         env:
           CUSTOM_TOPIC: ${{ github.event_name == 'workflow_dispatch' && inputs.topic || '' }}
+          CONTINUE_STORY: ${{ github.event_name == 'workflow_dispatch' && inputs.continue_story || '' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           VOICE: ${{ vars.VOICE }}
@@ -123,5 +128,7 @@ jobs:
           git config user.name "curiosity-engine-bot"
           git config user.email "curiosity-engine-bot@users.noreply.github.com"
           git add data/
+          [ -f story_history.json ] && git add story_history.json
           git diff --cached --quiet || git commit -m "Log posted short [skip ci]"
+          git pull --rebase || true
           git push || true
