@@ -1,3 +1,4 @@
+import base64
 import json
 import os
 import random
@@ -342,69 +343,6 @@ function drawHUD(ctx, t, dur, headline, spoken) {
 }
 """
 
-MROMIDEV_HELPER_JS = r"""
-function makeBeanCharacter(opts) {
-  opts = opts || {};
-  const c = document.createElement("canvas");
-  c.width = 512; c.height = 640;
-  const tex = new THREE.CanvasTexture(c);
-  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
-  const sprite = new THREE.Sprite(mat);
-  sprite.scale.set(opts.scale || 2.2, (opts.scale || 2.2) * 1.25, 1);
-  sprite.userData = { canvas: c, tex: tex, opts: opts, lastFrame: -1 };
-  updateBeanCharacter(sprite, 0, opts.mood || "calm");
-  return sprite;
-}
-
-function updateBeanCharacter(sprite, t, mood) {
-  const ud = sprite.userData;
-  const q = Math.floor(t * 15);
-  if (ud.lastFrame === q && ud.lastMood === mood) return;
-  ud.lastFrame = q; ud.lastMood = mood;
-  const ctx = ud.canvas.getContext("2d");
-  const opts = ud.opts;
-  ctx.clearRect(0, 0, 512, 640);
-  ctx.save();
-  ctx.translate(256, 560);
-  ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.strokeStyle = "#1a1a1a"; ctx.lineWidth = 10;
-  ctx.fillStyle = "#1e293b";
-  ctx.beginPath(); ctx.roundRect(-48, -140, 36, 130, 14); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.roundRect(12, -140, 36, 130, 14); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = opts.color || "#fbbf24";
-  ctx.beginPath(); ctx.roundRect(-82, -410, 164, 285, 78); ctx.fill(); ctx.stroke();
-  const blink = (t % 3.2) > 3.05;
-  if (blink) {
-    ctx.beginPath(); ctx.moveTo(-42, -310); ctx.lineTo(-14, -310); ctx.moveTo(14, -310); ctx.lineTo(42, -310); ctx.stroke();
-  } else {
-    [-28, 28].forEach((ex) => {
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.arc(ex, -310, mood === "shocked" ? 20 : 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#1a1a1a";
-      ctx.beginPath(); ctx.arc(ex + 3, -310, mood === "shocked" ? 7 : 9, 0, Math.PI * 2); ctx.fill();
-    });
-  }
-  ctx.fillStyle = "#450a0a";
-  if (mood === "talking") {
-    ctx.beginPath(); ctx.ellipse(0, -252, 16, 6 + Math.abs(Math.sin(t * 15)) * 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  } else if (mood === "shocked") {
-    ctx.beginPath(); ctx.ellipse(0, -250, 18, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  } else {
-    ctx.beginPath(); ctx.moveTo(-18, -252); ctx.lineTo(18, -252); ctx.stroke();
-  }
-  ctx.restore();
-  ud.tex.needsUpdate = true;
-}
-
-function makePaintedBox(w, h, d, color) {
-  const geo = new THREE.BoxGeometry(w, h, d);
-  const mat = new THREE.MeshLambertMaterial({ color: color });
-  const mesh = new THREE.Mesh(geo, mat);
-  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0x1a1a1a }));
-  mesh.add(edges);
-  return mesh;
-}
-"""
-
 
 def _fetch_text(url, max_chars=4000):
     try:
@@ -434,7 +372,7 @@ def _build_model_chain():
     return chain
 
 
-def _call_single_model(provider, model, prompt, json_mode=False, temperature=0.8):
+def _call_single_model(provider, model, prompt, json_mode=False, temperature=0.8, image_paths=None):
     if provider == "gemini":
         if not config.GEMINI_API_KEY:
             return None, "GEMINI_API_KEY is missing", False, False
@@ -442,8 +380,18 @@ def _call_single_model(provider, model, prompt, json_mode=False, temperature=0.8
             f"https://generativelanguage.googleapis.com/v1beta/models/"
             f"{model}:generateContent?key={config.GEMINI_API_KEY}"
         )
+        parts = [{"text": prompt}]
+        for ip in (image_paths or []):
+            if os.path.exists(ip):
+                with open(ip, "rb") as imgf:
+                    parts.append({
+                        "inlineData": {
+                            "mimeType": "image/jpeg",
+                            "data": base64.b64encode(imgf.read()).decode("ascii"),
+                        }
+                    })
         body = {
-            "contents": [{"parts": [{"text": prompt}]}],
+            "contents": [{"parts": parts}],
             "generationConfig": {"temperature": temperature},
         }
         if json_mode:
@@ -465,9 +413,18 @@ def _call_single_model(provider, model, prompt, json_mode=False, temperature=0.8
         "Authorization": f"Bearer {gh_token}",
         "Content-Type": "application/json",
     }
+    if image_paths:
+        content = [{"type": "text", "text": prompt}]
+        for ip in image_paths:
+            if os.path.exists(ip):
+                with open(ip, "rb") as imgf:
+                    b64 = base64.b64encode(imgf.read()).decode("ascii")
+                content.append({"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}})
+    else:
+        content = prompt
     body = {
         "model": model,
-        "messages": [{"role": "user", "content": prompt}],
+        "messages": [{"role": "user", "content": content}],
         "temperature": temperature,
     }
     if json_mode:
@@ -482,14 +439,14 @@ def _call_single_model(provider, model, prompt, json_mode=False, temperature=0.8
     return None, f"GitHub Models ({model}) {r.status_code}: {r.text[:250]}", retryable, False
 
 
-def call_gemini(prompt, json_mode=False, temperature=0.8):
+def call_gemini(prompt, json_mode=False, temperature=0.8, image_paths=None):
     chain = _build_model_chain()
     last_err = "No AI models available"
     for provider, model in chain:
         for attempt in range(2):
             try:
                 txt, err, retryable, truncated = _call_single_model(
-                    provider, model, prompt, json_mode=json_mode, temperature=temperature
+                    provider, model, prompt, json_mode=json_mode, temperature=temperature, image_paths=image_paths
                 )
                 if txt is not None:
                     print(f"[2D] AI ok via {provider}:{model} (truncated={truncated})", flush=True)
@@ -658,31 +615,82 @@ def _clean_html(raw):
     return raw.strip()
 
 
+def review_frames_visually(plan, frame_paths):
+    existing = [str(p) for p in frame_paths if os.path.exists(p)]
+    if not existing:
+        return None
+    prompt = f"""You are a senior animation director visually inspecting 4 rendered frames from a 1080x1920 YouTube Short.
+TITLE: {plan.get('title', '')}
+TOPIC: {plan.get('topic', '')}
+STYLE: {plan.get('visual_style', '')}
+
+Inspect these 4 screenshots critically:
+1. Are the environments rich, recognizable, and specific to the story (NOT bare floating boxes or empty voids)?
+2. Are the characters well-proportioned and expressive (NOT ugly deformed ovals or broken shapes)?
+3. Is the text/HUD legible and inside safe margins without overlapping?
+
+If the visuals look genuinely good and story-accurate, reply with EXACTLY:
+LOOKS_GOOD
+
+Otherwise, start with NEEDS_FIX and list 3-5 concrete JavaScript/Three.js/Canvas fixes to make it look like a polished animated cartoon."""
+    try:
+        res = call_gemini(prompt, json_mode=False, temperature=0.2, image_paths=existing).strip()
+        if res.upper().startswith("LOOKS_GOOD"):
+            return None
+        return res[-1200:]
+    except Exception as e:  # noqa: BLE001
+        print(f"[2D] Visual review skipped: {e}", flush=True)
+        return None
+
+
 def generate_scene_code(plan, timed_beats, duration, style, err_feedback=None):
     visual_style = plan.get("visual_style") or _resolve_style(style, "bxfmJLSHLCg")
     beats_json = json.dumps(timed_beats, indent=2)
 
     mromidev_notes = ""
     if visual_style == "mromidev":
-        mromidev_notes = _fetch_text(MROMIDEV_STYLE_URL) or _fetch_text(MROMIDEV_SKILL_URL)
-        print(f"[2D] mromidev STYLE_BIBLE loaded: {bool(mromidev_notes)}", flush=True)
+        style_bible = _fetch_text(MROMIDEV_STYLE_URL, max_chars=16000)
+        skill_doc = _fetch_text(MROMIDEV_SKILL_URL, max_chars=12000)
+        mromidev_notes = f"{style_bible}\n\n{skill_doc}".strip()
+        print(f"[2D] mromidev docs loaded: {len(mromidev_notes)} chars", flush=True)
+
+    director_plan = ""
+    if not err_feedback:
+        dir_prompt = f"""You are an animation director planning every visual detail for a {duration:.1f}s vertical YouTube Short.
+Title: {plan.get('title', '')}
+Style: {visual_style} ({STYLES[visual_style]})
+Beats:
+{beats_json}
+
+For each beat, specify concrete multi-part visual geometry/art (NOT plain single boxes):
+- Detailed story-specific props & architecture (e.g. for a ship: curved hull, smokestacks, railings, portholes, ocean waves, fog; for a room: furniture, windows, moonlight, lamps, clutter).
+- Expressive characters with limbs, clothes, hair, and continuous pose/facial changes.
+- Continuous camera path (dolly, orbit, pan, tilt) and lighting/atmosphere shifts.
+Keep it concrete and under 500 words."""
+        try:
+            director_plan = call_gemini(dir_prompt, json_mode=False, temperature=0.7)
+        except Exception as e:  # noqa: BLE001
+            print(f"[2D] Director pass skipped: {e}", flush=True)
 
     feedback_block = (
-        f"\nPREVIOUS ATTEMPT FAILED VALIDATION WITH THIS ERROR — FIX IT:\n{err_feedback}\n"
+        f"\nPREVIOUS ATTEMPT HAD THESE ISSUES — FIX ALL OF THEM:\n{err_feedback}\n"
         if err_feedback
         else ""
     )
 
     if visual_style == "mromidev":
-        coder_prompt = f"""Write a complete, self-contained HTML5 + Three.js (r128) file (350-600 lines) for a 1080x1920 vertical YouTube Short in the continuous 30fps "2D ink-outline characters in a colourful painted 3D world" style.
+        coder_prompt = f"""Write a complete, self-contained HTML5 + Three.js (r128) file (800-1400 lines) for a 1080x1920 vertical YouTube Short following the full mromidev animated shorts style below.
 
 DURATION: {duration:.2f} seconds
 TITLE: {plan.get('title', '')}
 TIMED SEGMENTS:
 {beats_json}
 
-STYLE BIBLE NOTES:
-{mromidev_notes[:1800] if mromidev_notes else "Flat bean-head 2D cartoon characters inside a colourful painted 3D Three.js world with dark ink outlines, saturated sky, exponential distance fog, and smooth gliding 3D camera."}
+DIRECTOR SCENE PLAN:
+{director_plan or "Build rich multi-part 3D environments and expressive animated characters for every beat."}
+
+FULL MROMIDEV STYLE BIBLE & SKILL:
+{mromidev_notes or "Cartoon characters inside a colourful painted 3D Three.js world with dark ink outlines, saturated sky, exponential distance fog, procedural canvas textures, and smooth gliding 3D camera."}
 {feedback_block}
 
 STRICT TECHNICAL CONTRACT:
@@ -691,50 +699,38 @@ STRICT TECHNICAL CONTRACT:
    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
 3. Load Three.js r128 synchronously via:
    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-4. Include this exact helper block inside your `<script>` and USE `makeBeanCharacter`, `updateBeanCharacter`, and `makePaintedBox` so characters are clean, expressive, and never deformed:
-
---- JS HELPER START ---
-{MROMIDEV_HELPER_JS}
---- JS HELPER END ---
-
-5. Build a rich connected 3D world (ground, path, painted buildings/trees/props specific to this story) + 2-4 `makeBeanCharacter` characters that walk, turn, bob, and change expression (`"calm"`, `"talking"`, `"shocked"`).
+4. DO NOT use plain bare cubes! Build detailed multi-part 3D objects (using Cylinders, Spheres, Cones, Extrude/Lathe/Plane geometries, EdgesGeometry ink outlines, and procedural CanvasTexture details like windows, waves, wood planks, signs, faces, clothes).
+5. Build articulated multi-part characters (head, hair, eyes that blink/widen, talking mouth, torso, arms, legs) that walk, gesture, turn, and react continuously.
 6. CONTINUOUS 30FPS `window.__setTime(t)` (NO requestAnimationFrame, NO Math.random inside `__setTime`):
-- Smoothly interpolate camera `position` and `lookAt` across the 3D world using `t` and segment progress `p` (never hard-cut every 2 seconds unless switching location).
-  - Call `updateBeanCharacter(char, t, mood)` every frame so characters blink and talk continuously.
-  - Call `renderer.render(scene, camera)` and update `#progress-fill`, `#headline`, and `#caption` inside safe margins (`top: 160px..1540px`, bottom 360px clear).
+   - Smoothly interpolate camera `position` and `lookAt` across the 3D world using `t` and segment progress `p`.
+   - Animate characters, waves, lights, particles, and props every frame.
+   - Call `renderer.render(scene, camera)` and update `#progress-fill`, `#headline`, and `#caption` inside safe margins (`top: 160px..1540px`, bottom 360px clear).
 7. ZERO external images (`<img>` or external texture URLs)."""
     else:
-        coder_prompt = f"""Write a complete, self-contained HTML5 Canvas 2D animation file (250-450 lines) for a 1080x1920 vertical YouTube Short in the `bxfmJLSHLCg` continuous 30fps storytelling style.
+        coder_prompt = f"""Write a complete, self-contained HTML5 Canvas 2D animation file (500-900 lines) for a 1080x1920 vertical YouTube Short in the `bxfmJLSHLCg` continuous 30fps cartoon storytelling style.
 
 DURATION: {duration:.2f} seconds
 TITLE: {plan.get('title', '')}
 TIMED SEGMENTS:
 {beats_json}
+
+DIRECTOR SCENE PLAN:
+{director_plan or "Build rich painted 2D cartoon scenes and expressive characters for every beat."}
 {feedback_block}
 
 STRICT VISUAL & TECHNICAL CONTRACT:
 1. Output ONLY raw HTML starting with <!DOCTYPE html> and ending with </html>.
 2. Viewport 1080x1920 (`overflow: hidden; margin: 0;`). Include Google Fonts (`Anton` + `Poppins`):
    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
-3. Use a single `<canvas id="stage" width="1080" height="1920"></canvas>` and include this exact 2D animation toolkit inside your `<script>`:
+3. Use a single `<canvas id="stage" width="1080" height="1920"></canvas>` and include this 2D animation toolkit inside your `<script>` (plus add rich custom scene-drawing functions for this specific story):
 
 --- JS HELPER START ---
 {CANVAS_2D_HELPER_JS}
 --- JS HELPER END ---
 
-4. Define a story-specific `SCENE_PLAN` array (1 entry per item in `BEATS`) specifying:
-- `env`: `"bedroom"` | `"hallway"` | `"doorway"` | `"street"`
-  - `camX`, `camY`, `camZoom` (start/end targets so the camera glides continuously across the scene)
-  - `doorOpen` (0..1), `lightOn` (0..1), `rain` (`true`/`false`), `accent` hex color
-  - `hero`: `{{ x0, x1, y, scale, facing, mood, armPose, walk }}` (smoothly lerped from `x0` to `x1` by `p`!)
-  - `other`: optional second character or shadow intruder (`isShadow: true`, `eyeGlow`, `x0`, `x1`, `y`, `scale`, `facing`, `mood`, `armPose`)
-  - `phoneText`: optional `{{ sender, msg }}` shown via `drawPhonePopup` when a text/alert happens in the story
-5. Also write `drawCustomProps(ctx, t, idx, p)` to draw 2-3 story-specific animated details (e.g., clock hands spinning, flashlight beam sweeping, silhouette hand on glass, flickering hallway bulb).
-6. CONTINUOUS 30FPS `window.__setTime(t)` (NO requestAnimationFrame, NO Math.random inside `__setTime`):
-- Compute active segment `idx` and smooth progress `p` (0..1).
-  - Apply smooth camera transform (`ctx.translate(540, 960); ctx.scale(zoom, zoom); ctx.translate(-540 + panX + shakeX, -960 + panY + shakeY)`).
-  - Call `drawEnv`, `drawChar` (hero + optional other/shadow), `drawCustomProps`, `drawPhonePopup` (if `phoneText`), `drawAtmosphere`, and `drawHUD`.
-7. ZERO external images (`<img>` with http URLs)."""
+4. Define a story-specific `SCENE_PLAN` array (1 entry per item in `BEATS`) and rich `drawCustomProps(ctx, t, idx, p)` so every beat has detailed story-specific painted cartoon visuals, expressive characters, lighting, and smooth camera pan/zoom/shake.
+5. CONTINUOUS 30FPS `window.__setTime(t)` (NO requestAnimationFrame, NO Math.random inside `__setTime`).
+6. ZERO external images (`<img>` with http URLs)."""
 
     raw = call_gemini(coder_prompt, json_mode=False, temperature=0.35)
     html = _clean_html(raw)
