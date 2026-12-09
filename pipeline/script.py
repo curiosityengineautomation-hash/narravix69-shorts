@@ -304,10 +304,22 @@ def next_topic(used_topics):
     return random.choice(unused) if unused else None
 
 
-def write_plan(used_topics, fmt=None):
+def write_plan(used_topics, fmt=None, series_chain=None):
     custom = config.env("CUSTOM_TOPIC")
-    t = None if custom else next_topic(used_topics)
-    if custom:
+    t = None if (custom or series_chain) else next_topic(used_topics)
+    if series_chain:
+        next_part = max(p.get("part", 1) for p in series_chain) + 1
+        recap = "\n\n".join(
+            f"PART {p.get('part', 1)} ({p.get('title', '')}):\n{p.get('script', '')}"
+            for p in series_chain
+        )
+        prompt = (
+            f"Continue this 3D story series as PART {next_part}:\n{recap}\n\n"
+            + (f"Creator direction for Part {next_part}: {custom}\n" if custom else "")
+            + f"Keep the exact same characters, world, and rules. Pick up immediately from where Part {next_part - 1} left off, "
+            f"escalate with STAGES, PROPS, FX, and custom_3d objects, and include '(Part {next_part})' in the title."
+        )
+    elif custom:
         prompt = (
             f"Topic / idea from creator: {custom}\n"
             "Turn this into a gripping, visual 3D short using STAGES, PROPS, FX, and custom_3d objects. "
