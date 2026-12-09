@@ -130,35 +130,46 @@ function makeRobloxChar(opts) {
   }
 
   g.add(lLegP, rLegP, torso, lArmP, rArmP, headP);
-  g.userData = { lLegP, rLegP, lArmP, rArmP, headP, aura, auraColor: o.auraColor || null };
+  g.userData = { lLegP, rLegP, lArmP, rArmP, headP, torso, aura, auraColor: o.auraColor || null };
   return g;
 }
 
 function animateRobloxChar(ch, action, t) {
   if (!ch || !ch.userData) return;
-  const { lLegP, rLegP, lArmP, rArmP, headP, aura } = ch.userData;
+  const { lLegP, rLegP, lArmP, rArmP, headP, torso, aura } = ch.userData;
+  const breathe = Math.sin(t * 2.8) * 0.025;
   lLegP.rotation.set(0, 0, 0); rLegP.rotation.set(0, 0, 0);
   lArmP.rotation.set(0, 0, 0); rArmP.rotation.set(0, 0, 0);
-  headP.rotation.set(0, 0, 0);
+  headP.rotation.set(breathe * 1.2, Math.sin(t * 1.5) * 0.14, 0);
+  if (torso) torso.scale.y = 1 + breathe * 0.5;
+
   if (action === 'walk' || action === 'run') {
     const sp = action === 'run' ? 10 : 6;
     const amp = action === 'run' ? 0.75 : 0.45;
     const s = Math.sin(t * sp) * amp;
     lLegP.rotation.x = s; rLegP.rotation.x = -s;
     lArmP.rotation.x = -s; rArmP.rotation.x = s;
+    headP.position.y = 3.22 + Math.abs(Math.sin(t * sp)) * 0.08;
   } else if (action === 'shock' || action === 'scared' || action === 'cheer') {
-    lArmP.rotation.x = -2.3; rArmP.rotation.x = -2.3;
-    lArmP.rotation.z = 0.25; rArmP.rotation.z = -0.25;
+    const sh = Math.sin(t * 18) * 0.08;
+    lArmP.rotation.x = -2.2 + sh; rArmP.rotation.x = -2.2 - sh;
+    lArmP.rotation.z = 0.25 + Math.sin(t * 6) * 0.08; rArmP.rotation.z = -0.25 - Math.sin(t * 6) * 0.08;
+    headP.rotation.y = Math.sin(t * 12) * 0.18;
   } else if (action === 'point') {
-    rArmP.rotation.x = -1.55;
+    rArmP.rotation.x = -1.55 + Math.sin(t * 4) * 0.08;
+    lArmP.rotation.z = 0.12 + breathe;
   } else if (action === 'talk') {
     rArmP.rotation.x = -0.6 - 0.35 * Math.abs(Math.sin(t * 4));
+    lArmP.rotation.x = -0.3 - 0.25 * Math.abs(Math.cos(t * 3.5));
+    headP.rotation.x = Math.sin(t * 5) * 0.09;
   } else if (action === 'float') {
     lArmP.rotation.z = 0.5 + 0.15 * Math.sin(t * 3);
     rArmP.rotation.z = -0.5 - 0.15 * Math.sin(t * 3);
+    lLegP.rotation.x = 0.15 * Math.sin(t * 2.5);
+    rLegP.rotation.x = -0.15 * Math.sin(t * 2.5);
   } else {
-    lArmP.rotation.z = 0.08 + 0.04 * Math.sin(t * 2);
-    rArmP.rotation.z = -0.08 - 0.04 * Math.sin(t * 2);
+    lArmP.rotation.z = 0.08 + 0.05 * Math.sin(t * 2.2);
+    rArmP.rotation.z = -0.08 - 0.05 * Math.sin(t * 2.2);
   }
   if (aura) {
     aura.children.forEach((c, i) => {
@@ -229,9 +240,9 @@ Beats:
 
 For each beat (0 to {len(timed_beats)-1}), specify:
 1. Unique 3D environment built for THAT exact sentence (sky/fog color, floor, walls/buildings/trees/portals/streetlamps/desks/meteors).
-2. Roblox characters present (hero with `role: 'hero'`, plus extras/bullies), positions, and actions (walk, run, shock, point, float, cheer, talk).
+2. Roblox characters present (hero with `role: 'hero'`, plus extras/bullies), start -> end positions (`x0 -> x1`, `z0 -> z1`), and actions (walk, run, shock, point, float, cheer, talk).
 3. Specific 3D props/effects (superpower auraColor, 4 colored doors, 3D signs with text, meteor rocks, cars, lasers).
-4. Camera angle & glide (low angle, orbit, push-in, over-shoulder, drone pull-back).
+4. Continuous 30fps camera movement (`startPos -> endPos` + `lookAt` orbit/dolly push-in/tracking shot — NEVER a static camera).
 
 Keep it concrete and under 500 words."""
         try:
@@ -268,13 +279,15 @@ STRICT TECHNICAL CONTRACT:
 5. INCLUDE THIS EXACT LOCKED ROBLOX CHARACTER HELPER IN YOUR `<script>` (do NOT rewrite it—use `makeRobloxChar({{ role: 'hero', ... }})` for the hero and extras, and call `animateRobloxChar(ch, action, t)` inside `window.__setTime(t)`):
 {ROBLOX_HELPER_JS}
 6. Build DISTINCT `THREE.Group` sets (`group.visible = (i === idx)`) so EVERY beat shows a **different custom 3D environment** matched to that exact sentence (bedroom, dark street with green streetlamp, schoolyard with bully aura, 4 glowing doors, meteor city, etc.) — NOT one static room!
-7. DETERMINISTIC `window.__setTime = function(t) {{ ... }}` (NO requestAnimationFrame loop, NO Math.random() inside `__setTime`):
+7. CONTINUOUS 30FPS `window.__setTime = function(t) {{ ... }}` (NO requestAnimationFrame loop, NO Math.random() inside `__setTime`):
    - Embed `const BEATS = {beats_json}; const WORDS = {words_json}; const TITLE_LINES = {title_lines}; const DUR = {duration:.2f};`
-   - Find active beat `idx` and progress `p` (0..1). Show only that beat's 3D scene group, update background sky & fog color, call `animateRobloxChar(...)`, animate props/doors/lights smoothly from `p` and `t`, glide `camera.position` and `camera.lookAt(...)`, and call `renderer.render(scene, camera)`.
+   - Find active beat `idx` and smooth progress `p` (0..1). Show only that beat's 3D scene group and update background sky & fog color.
+   - ALWAYS interpolate `camera.position` (smooth dolly push-in, orbit, or pan using `p` and `t`) and `camera.lookAt(...)` every single frame — NEVER leave the camera frozen during a beat.
+   - ALWAYS interpolate moving characters' `.position` (when walking/running/floating) and animate doors/props/lights smoothly from `p` and `t`, calling `animateRobloxChar(...)` on every character, then `renderer.render(scene, camera)`.
    - Update HTML HUD overlay:
-     * `#title` showing `TITLE_LINES` during `t < 2.2`
-     * `#caption` showing the active word from `WORDS` in bold uppercase `Anton` (86px white with black outline, centered at `bottom: 420px`)
-     * `#end` showing `FOLLOW FOR PART 2` during `t > DUR - 2.0`
+     - `#title` showing `TITLE_LINES` during `t < 2.2`
+     - `#caption` showing the active word from `WORDS` in bold uppercase `Anton` (86px white with black outline, centered at `bottom: 420px`)
+     - `#end` showing `FOLLOW FOR PART 2` during `t > DUR - 2.0`
 8. ZERO external images (`<img>` or external textures)."""
 
     raw = _call_gemini(coder_prompt, temperature=0.35)
