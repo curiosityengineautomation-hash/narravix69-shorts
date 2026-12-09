@@ -5,60 +5,45 @@ import time
 import requests
 from pipeline import config
 
-DIRECTOR_URL = "https://raw.githubusercontent.com/lemomo-ai/lemo-opuscar/main/DIRECTOR.md"
+MROMIDEV_STYLE_URL = "https://raw.githubusercontent.com/mromidev/claude-animated-shorts/main/STYLE_BIBLE.md"
+MROMIDEV_SKILL_URL = "https://raw.githubusercontent.com/mromidev/claude-animated-shorts/main/SKILL.md"
 
 STYLES = {
-    "claude_explainer": (
-        "Dark obsidian background (#0b0f17), luminous neon cyan/amber/rose SVG vector art, "
-        "glowing radial gradients, bold Anton kinetic headlines, Poppins UI badges, and spring transitions."
+    "bxfmJLSHLCg": (
+        "Full-screen 2D animated cartoon storytelling: rich painted environments (bedrooms, dark hallways, "
+        "rainy streets, glowing phone screens, doorways), expressive 2D characters with bold #1a1a1a ink outlines, "
+        "colored shadows, parallax depth layers, and dramatic lighting."
     ),
-    "whiteboard_sketch": (
-        "Warm cream paper (#faf7f0) with subtle grid, hand-drawn SVG ink paths (#1e1e1e), "
-        "highlighter yellow/coral/cyan accents, sketchy arrows, and bold marker labels."
-    ),
-    "blueprint_cutaway": (
-        "Deep blueprint navy (#0a192f) with coordinate grid, glowing cyan/white technical SVG line-art, "
-        "callout leader lines, cross-section cutaways, and monospace spec readouts."
-    ),
-    "retro_pixel": (
-        "Deep midnight arcade (#0d081d), crisp 16-bit blocky SVG shapes, health/mana bars, "
-        "pixel hearts/coins, RPG dialogue boxes, and vibrant neon highlights."
-    ),
-    "neon_arcade": (
-        "Pure black & synthwave purple (#090414), glowing neon cyan/magenta/gold SVG strokes, "
-        "perspective grid floor, HUD counters, and energetic kinetic bursts."
-    ),
-    "vox_papercut": (
-        "Textured warm editorial paper tones (#f4efe6 & #1a1a1a), bold layered SVG paper-cut silhouettes "
-        "with drop shadows, red string/arrow connectors, and punchy sans titles."
+    "mromidev": (
+        "2D ink-outline bean-head cartoon characters inside a colourful painted 3D Three.js world: "
+        "saturated sky, painted 3D buildings/trees/props with dark outlines, gliding 3D camera, "
+        "depth fog, and colored shadows."
     ),
 }
 
-# Weighted mix: ~65% fictional scenarios/stories, ~25% real-world mysteries, ~10% weird facts
+# ~65% fleshed-out POV horror/scenarios (bxfmJLSHLCg), ~35% historical/true-crime/mysteries (mromidev)
 ARCHETYPES = [
-    ("scenario", "A strange fictional town with 3 survival rules ('In this town, never...') and a twist on rule #3"),
-    ("scenario", "A 5-second survival choice between 4 doors/worlds in a 2x2 grid, visiting each catch and rewarding the best pick"),
-    ("scenario", "A first-person sci-fi/time-loop scenario ('You wake up and...') with escalating stakes"),
-    ("scenario", "A mysterious button, deal, or object dilemma where the catch changes everything at the end"),
-    ("scenario", "A creepy late-night job/shift with bizarre instructions and an unexpected payoff"),
-    ("scenario", "A '100 people trapped in a...' survival scenario testing who figures out the hidden rule"),
-    ("mystery", "An eerie real-world unsolved mystery, strange historical disappearance, or unexplained signal/phenomenon"),
-    ("mystery", "A bizarre real-world historical case or strange documented event that still baffles investigators"),
-    ("mystery", "A real-world location or artifact with a disturbing documented backstory"),
-    ("fact", "A mind-bending, slightly creepy real-world science, space, or nature fact"),
+    ("scenario", "bxfmJLSHLCg", "First-person POV doppelganger/imposter horror (e.g. someone is in your room, then your phone buzzes with a text from them saying they are outside)"),
+    ("scenario", "bxfmJLSHLCg", "Apartment blackout POV horror: all lights die at 2 AM, an emergency alert tells you not to open your door, then you hear a slow knock"),
+    ("scenario", "bxfmJLSHLCg", "Creepy late-night shift or house-sitting POV with bizarre escalating rules and a chilling cliffhanger twist"),
+    ("scenario", "bxfmJLSHLCg", "First-person sci-fi/time-loop scenario ('You wake up and one detail in your room is wrong') with escalating dread"),
+    ("scenario", "bxfmJLSHLCg", "A high-stakes survival dilemma or mysterious midnight visitor where every choice has a hidden catch"),
+    ("scenario", "bxfmJLSHLCg", "A '100 people trapped' or survival-rule thriller built so it can continue into Part 2"),
+    ("mystery", "mromidev", "An eerie real-world unsolved historical mystery, strange disappearance, or unexplained event"),
+    ("mystery", "mromidev", "A bizarre real-world true-crime case or documented phenomenon that still baffles investigators"),
+    ("mystery", "mromidev", "A real-world town, ship, or landmark with a disturbing documented historical backstory"),
 ]
 
 SHORTS_HOOKS = """
-SHORTS-NATIVE HOOKS (pick ONE that fits—first sentence MUST hook in under 1.5 seconds):
-- Mid-action rule: "Whatever you do, don't open your eyes if the streetlights turn green."
-- Instant countdown: "You have five seconds to pick one of these four doors before the floor drops."
-- Immediate contradiction: "Everyone in this town smiles at 3 AM—and that's how you know you're in danger."
-- Mystery cold-open: "In 1977, a radio telescope caught a signal that nobody has explained since."
+SHORTS-NATIVE HOOKS (first sentence MUST hook in under 1.5 seconds):
+- POV contradiction: "My girlfriend was asleep right next to me—until my phone buzzed with a text from her saying she's locked outside."
+- Instant dread: "Every light in my apartment died at 2:17 AM, and then something knocked from inside the hallway."
+- Mystery cold-open: "In 1959, nine hikers cut their own tent open from the inside and ran into freezing darkness."
 NEVER start with "Did you know", "In this video", or "Have you ever wondered".
 """
 
 
-def _fetch_text(url, max_chars=4500):
+def _fetch_text(url, max_chars=4000):
     try:
         r = requests.get(url, timeout=15)
         if r.ok and r.text.strip():
@@ -104,33 +89,61 @@ def call_gemini(prompt, json_mode=False, temperature=0.8):
     raise RuntimeError(last_err)
 
 
-def build_plan(custom_topic, style):
-    if custom_topic:
+def _resolve_style(requested_style, default_style):
+    if requested_style in ("mromidev", "bxfmJLSHLCg"):
+        return requested_style
+    return default_style
+
+
+def build_plan(custom_topic, style, series_chain=None):
+    continuation_block = ""
+    if series_chain:
+        kind = "continuation"
+        next_part = max(p.get("part", 1) for p in series_chain) + 1
+        visual_style = _resolve_style(style, series_chain[0].get("visual_style", "bxfmJLSHLCg"))
+        recap = "\n\n".join(
+            f"PART {p.get('part', 1)} ({p.get('title', '')}):\n{p.get('script', '')}"
+            for p in series_chain
+        )
+        topic_line = f"CONTINUE THIS SERIES AS PART {next_part}:\n{recap}"
+        if custom_topic:
+            topic_line += f"\n\nUSER DIRECTION FOR PART {next_part}: {custom_topic}"
+        continuation_block = f"""
+CONTINUATION RULES:
+- This is PART {next_part} of the series above. Keep the EXACT same characters, setting, and rules.
+- Pick up immediately from where Part {next_part - 1} left off (hook in under 1.5s without wasting time recapping).
+- Escalate the stakes, reveal a new layer or twist, and include "(Part {next_part})" in the title."""
+    elif custom_topic:
         kind = "custom"
+        is_hist = any(k in custom_topic.lower() for k in ("history", "mystery", "crime", "true", "19", "18", "case", "disappear"))
+        visual_style = _resolve_style(style, "mromidev" if is_hist else "bxfmJLSHLCg")
         topic_line = f"USER TOPIC / CONCEPT: {custom_topic}"
     else:
-        kind, desc = random.choice(ARCHETYPES)
+        kind, default_vs, desc = random.choice(ARCHETYPES)
+        visual_style = _resolve_style(style, default_vs)
         topic_line = f"CATEGORY: {kind.upper()} -> {desc}"
-    print(f"[2D] Story mode: {kind}", flush=True)
+
+    print(f"[2D] Story mode: {kind} | Visual style: {visual_style}", flush=True)
 
     prompt = f"""You are directing a viral, high-retention YouTube Short for "Curiosity Engine".
 {topic_line}
-Visual style: {style} ({STYLES.get(style, STYLES['claude_explainer'])})
+Visual style: {visual_style} ({STYLES[visual_style]})
+{continuation_block}
 
 {SHORTS_HOOKS}
 
 SCRIPT & SUSPENSE RULES:
-- 115 to 145 words total. Short, punchy spoken sentences. Zero stage directions.
+- 115 to 145 words total. Short, punchy, cinematic spoken sentences. Zero stage directions.
 - Mandatory tension curve:
-  1. Beats 0-1 (0-3s): Instant cold-open hook with immediate stakes.
-  2. Beats 2-8: Escalating danger, rules, or choices—raise the stakes every 2 seconds.
-  3. Beats 9-11: The fake-out or hidden catch ("You think you survived—until...").
-  4. Beats 12-14: Jaw-drop twist payoff whose final line loops cleanly back into Beat 0.
+  1. Beats 0-1 (0-3s): Instant cold-open hook in the middle of the action.
+  2. Beats 2-8: Fleshed-out, escalating scene progression (specific details: glowing phone text, hallway shadow, footsteps, breathing, clue).
+  3. Beats 9-11: The fake-out ("I thought I was safe—until...").
+  4. Beats 12-14: Chilling twist or cliffhanger payoff that leaves room for a next part.
 - NEVER copy prompt instructions word-for-word; write an original, gripping story.
-- Split the narration into 12 to 15 rapid-fire visual beats ("beats", ~2-3.5 seconds each) so the screen NEVER sits still:
-  - "spoken": exact substring of the script in order (joining all "spoken" must reconstruct the full script cleanly).
-  - "headline": 2 to 4 punchy uppercase words for screen display (e.g. "RULE #1: DON'T BLINK", "DOOR 3: THE TRAP").
-  - "visual": concrete custom SVG scene (e.g. "4 glowing numbered portals with pulsing red countdown", "emerald streetlamp casting long shadow over silhouetted watcher").
+- Split the narration into 12 to 15 rapid-fire visual beats ("beats", ~2-3.5 seconds each):
+  - "spoken": exact substring of the script in order (joining all "spoken" reconstructs the full script).
+  - "headline": 2 to 4 punchy uppercase words for screen display (e.g. "2:17 AM", "DON'T LOOK BACK").
+  - "visual": concrete full-screen animated scene with environment + character action.
   - "fx": list with 1 sound cue from ["whoosh", "impact", "pop"].
 
 Return strict JSON:
@@ -150,6 +163,7 @@ Return strict JSON:
         raise RuntimeError("Gemini returned empty beats")
     if not plan.get("script"):
         plan["script"] = " ".join(b["spoken"] for b in plan["beats"])
+    plan["visual_style"] = visual_style
     return plan
 
 
@@ -213,31 +227,13 @@ def _clean_html(raw):
 
 
 def generate_scene_code(plan, timed_beats, duration, style, err_feedback=None):
-    director_notes = _fetch_text(DIRECTOR_URL)
-    print(f"[2D] Lemo-Opuscar DIRECTOR.md loaded: {bool(director_notes)}", flush=True)
-
-    style_desc = STYLES.get(style, STYLES["claude_explainer"])
+    visual_style = plan.get("visual_style") or _resolve_style(style, "bxfmJLSHLCg")
     beats_json = json.dumps(timed_beats, indent=2)
 
-    storyboard = ""
-    if not err_feedback:
-        sb_prompt = f"""You are a motion graphics director designing a viral 1080x1920 HTML5/SVG Short.
-Topic: {plan.get('title', '')}
-Style: {style} ({style_desc})
-Beats ({len(timed_beats)} rapid cuts):
-{beats_json}
-
-For each beat (0 to {len(timed_beats)-1}), specify:
-1. Background atmosphere & accent color shift (radial gradients, grids, stars, scanlines—no flat black voids).
-2. Bespoke multi-layered inline SVG illustration (exact shapes, portals, figures, dials, maps, rays—NO plain rounded-rectangle cards or stick figures).
-3. Continuous motion inside the beat (SVG stroke-dashoffset line drawing, pulsing rings, swinging doors, rising gauges, countdowns).
-4. Camera & transition (slide-up, iris-zoom, wipe-left, impact shake).
-
-Keep it dense and concrete (under 500 words)."""
-        try:
-            storyboard = call_gemini(sb_prompt, json_mode=False, temperature=0.7)
-        except Exception as e:  # noqa: BLE001
-            print(f"[2D] Storyboard pass skipped: {e}", flush=True)
+    mromidev_notes = ""
+    if visual_style == "mromidev":
+        mromidev_notes = _fetch_text(MROMIDEV_STYLE_URL) or _fetch_text(MROMIDEV_SKILL_URL)
+        print(f"[2D] mromidev STYLE_BIBLE loaded: {bool(mromidev_notes)}", flush=True)
 
     feedback_block = (
         f"\nPREVIOUS ATTEMPT FAILED VALIDATION WITH THIS ERROR — FIX IT:\n{err_feedback}\n"
@@ -245,38 +241,61 @@ Keep it dense and concrete (under 500 words)."""
         else ""
     )
 
-    coder_prompt = f"""Write a complete, self-contained HTML5 + inline SVG + CSS animation file (500-800 lines) for a 1080x1920 vertical YouTube Short.
+    if visual_style == "mromidev":
+        coder_prompt = f"""Write a complete, self-contained HTML5 + Three.js (r128) file (450-750 lines) for a 1080x1920 vertical YouTube Short in the exact "2D ink-outline characters in a colourful painted 3D world" style.
 
-STYLE: {style} — {style_desc}
 DURATION: {duration:.2f} seconds
+TITLE: {plan.get('title', '')}
 TIMED BEATS:
 {beats_json}
 
-VISUAL STORYBOARD:
-{storyboard or "Use rich, bespoke multi-layer SVG illustrations per beat with glowing gradients, atmospheric backgrounds, and kinetic typography."}
-
-DIRECTOR NOTES:
-{director_notes[:1600] if director_notes else "Use strong visual hierarchy, focal contrast, spring easing, and clear breathing room."}
+STYLE BIBLE NOTES:
+{mromidev_notes[:2200] if mromidev_notes else "Flat bean-head 2D cartoon characters drawn on CanvasTexture billboards with bold #1a1a1a ink outlines, inside a colourful painted 3D Three.js world (buildings, trees, ground, props), saturated sky gradient, exponential distance fog, colored shadows, and smooth gliding 3D camera."}
 {feedback_block}
 
-STRICT TECHNICAL & QUALITY CONTRACT:
-1. Output ONLY raw HTML starting with <!DOCTYPE html> and ending with </html>. No markdown fences or commentary.
-2. Viewport is 1080x1920 (`overflow: hidden; margin: 0;`). Include Google Fonts:
-   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@500;700;800&display=swap" rel="stylesheet">
-   Use 'Anton', Impact, sans-serif for headlines (78-110px uppercase, tight tracking, text-shadow) and 'Poppins', system-ui, sans-serif for badges/captions.
-3. SVG DETAIL FLOOR (CRITICAL):
-   - Every `<section class="beat" data-idx="...">` MUST contain a bespoke `<svg viewBox="0 0 900 900">` (at least 760x760px centered) with AT LEAST 12 layered SVG elements (`<defs>` gradients/glow filters, background grid/halo, midground props/architecture/silhouettes, foreground hero object, and `data-anim="..."` parts that move/draw/pulse with `p`).
-   - BANNED: plain rounded-rectangle cards (`<rect>` boxes with text inside) and basic stick figures. Draw real silhouettes, doors with light spills, radar sweeps, clocks, eyes, maps, gauges, lightning, etc.
-4. DETERMINISTIC `window.__setTime(t)` ENGINE (follow this exact pattern—no CSS @keyframes, no requestAnimationFrame, no Math.random()):
+STRICT TECHNICAL CONTRACT:
+1. Output ONLY raw HTML starting with <!DOCTYPE html> and ending with </html>.
+2. Viewport 1080x1920 (`overflow: hidden; margin: 0;`). Include Google Fonts (`Anton` + `Poppins`):
+   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
+3. Load Three.js r128 synchronously via:
+   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+4. Build a rich 3D world (`THREE.Scene`, `THREE.FogExp2`, sky dome/gradient, textured/painted 3D buildings, ground path, lamps, props) + 2D cartoon character cards (`THREE.Sprite` or `PlaneGeometry` using `CanvasTexture` with bold `#1a1a1a` ink outlines, expressive eyes/mouth/poses).
+5. DETERMINISTIC `window.__setTime(t)` (NO requestAnimationFrame loop, NO Math.random() inside `__setTime`):
    - Embed `const BEATS = {beats_json};`
    - Inside `window.__setTime = function(t) {{ ... }}`:
-     * Find active beat `idx` (`t >= b.start && t <= b.end`, fallback to nearest) and normalized progress `p = Math.max(0, Math.min(1, (t - b.start) / Math.max(0.1, b.end - b.start)))`.
-     * Update `#progress-fill` width to `(t / {duration:.2f} * 100) + '%'`.
-     * Drive `#camera` transform: continuous zoom `1 + 0.06 * p`, micro-pan `Math.sin(t * 1.4) * 10`, and impact shake for `p < 0.15` when `b.fx` contains `"impact"`.
-     * Smoothly cross-transition `.beat` elements (active beat scales from `0.94 -> 1.0` & slides up `40px -> 0` with spring ease; previous beat fades/slides out; all others `opacity: 0; pointer-events: none`).
-     * Animate each beat's `[data-anim]` SVG elements purely from `p` (e.g., `strokeDashoffset`, `transform: rotate(...)`, `scale(...)`, pulsing glow opacity, rising bar heights).
-5. ZERO external images (`<img>` with http URLs).
-6. SAFE MARGINS: Keep all text and focal SVG graphics inside `x: 90..990, y: 180..1580` (bottom 340px reserved for YouTube Shorts UI)."""
+     * Glide camera position & lookAt smoothly across the 3D scene per active beat `idx` and progress `p` (0..1).
+     * Animate character bobbing/turning/entering, flickering lights, and call `renderer.render(scene, camera)`.
+     * Update HUD overlay: top `#progress-fill`, bold `Anton` `#headline` and `#caption` inside safe margins (`top: 160px..1540px`, bottom 360px clear).
+6. ZERO external images (`<img>` or external texture URLs)."""
+    else:
+        coder_prompt = f"""Write a complete, self-contained HTML5 + full-bleed inline SVG cartoon storytelling file (550-850 lines) for a 1080x1920 vertical YouTube Short in the `bxfmJLSHLCg` full-scene 2D animation style.
+
+DURATION: {duration:.2f} seconds
+TITLE: {plan.get('title', '')}
+TIMED BEATS:
+{beats_json}
+{feedback_block}
+
+STRICT VISUAL & TECHNICAL CONTRACT:
+1. Output ONLY raw HTML starting with <!DOCTYPE html> and ending with </html>.
+2. Viewport 1080x1920 (`overflow: hidden; margin: 0;`). Include Google Fonts (`Anton` + `Poppins`):
+   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
+3. FULL-SCENE 2D CARTOON ART (CRITICAL — ZERO UI BOXES, ZERO INFOGRAPHIC CHARTS, ZERO STICK FIGURES):
+   - Every `<section class="beat" data-idx="...">` MUST be a **full-bleed 1080x1920 `<svg viewBox="0 0 1080 1920">`** illustrating the actual story scene in full detail:
+     * Background environment (room walls, bed, window with moonlight, hallway door, rainy street, phone screen glow, shadows).
+     * Expressive 2D cartoon characters with bold `#1a1a1a` ink outlines (`stroke-width="6"`), layered hair/clothes/hands, eyes that widen/blink, and colored shadows.
+     * Foreground depth elements (doorframe, bedsheets, curtains, silhouette edge) that parallax-shift with `p`.
+     * At least 15+ layered SVG shapes/paths per beat + `<defs>` gradients/glows.
+4. DETERMINISTIC `window.__setTime(t)` (NO CSS @keyframes, NO requestAnimationFrame, NO Math.random() inside `__setTime`):
+   - Embed `const BEATS = {beats_json};`
+   - Inside `window.__setTime = function(t) {{ ... }}`:
+     * Find active beat `idx` and local progress `p` (0..1).
+     * Update `#progress-fill` width `(t / {duration:.2f} * 100) + '%'`.
+     * Drive `#camera` zoom/pan + subtle horror shake on `"impact"` beats.
+     * Cross-fade/slide `.beat` sections cleanly so only active + outgoing beat are visible.
+     * Animate `[data-par]` parallax layers, character breathing/turning, glowing phone/lamp opacity, and doors opening smoothly from `p`.
+     * Display bold `Anton` headline + `Poppins` spoken caption in safe margins (`y: 160..1540`, keeping bottom 360px clear for YouTube Shorts UI).
+5. ZERO external images (`<img>` with http URLs)."""
 
     raw = call_gemini(coder_prompt, json_mode=False, temperature=0.35)
     html = _clean_html(raw)
@@ -299,19 +318,20 @@ def build_fallback_html(plan, timed_beats, duration, style):
         spoken = (b.get("spoken") or "").replace("&", "&").replace("<", "<").replace(">", ">")
         sections.append(
             f'<section class="beat" data-idx="{idx}">'
-            f'<svg class="art" viewBox="0 0 900 900">'
-            f'<defs><radialGradient id="g{idx}" cx="50%" cy="50%" r="50%">'
-            f'<stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/>'
+            f'<svg class="art" viewBox="0 0 1080 1920">'
+            f'<defs><radialGradient id="g{idx}" cx="50%" cy="42%" r="55%">'
+            f'<stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"/>'
             f'<stop offset="100%" stop-color="#0b0f17" stop-opacity="0"/></radialGradient></defs>'
-            f'<circle cx="450" cy="450" r="360" fill="url(#g{idx})"/>'
-            f'<circle cx="450" cy="450" r="240" fill="none" stroke="#1e293b" stroke-width="14"/>'
-            f'<circle class="ring" cx="450" cy="450" r="240" fill="none" stroke="#38bdf8" stroke-width="14" '
-            f'stroke-dasharray="1508" stroke-dashoffset="1508" stroke-linecap="round" transform="rotate(-90 450 450)"/>'
-            f'<polygon class="diamond" points="450,270 590,450 450,630 310,450" fill="none" stroke="#f59e0b" stroke-width="8"/>'
+            f'<rect width="1080" height="1920" fill="#0b0f17"/>'
+            f'<rect width="1080" height="1920" fill="url(#g{idx})"/>'
+            f'<rect x="340" y="380" width="400" height="680" rx="18" fill="#111827" stroke="#1e293b" stroke-width="10"/>'
+            f'<circle class="ring" cx="540" cy="720" r="140" fill="none" stroke="#38bdf8" stroke-width="10" '
+            f'stroke-dasharray="880" stroke-dashoffset="880" transform="rotate(-90 540 720)"/>'
             f'</svg>'
-            f'<div class="badge">BEAT {idx + 1} / {len(timed_beats)}</div>'
+            f'<div class="overlay">'
             f'<h1>{headline}</h1>'
             f'<p>{spoken}</p>'
+            f'</div>'
             f'</section>'
         )
 
@@ -319,24 +339,22 @@ def build_fallback_html(plan, timed_beats, duration, style):
 <html>
 <head>
 <meta charset="utf-8" />
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
 <style>
   html, body { margin: 0; padding: 0; width: 1080px; height: 1920px; overflow: hidden; background: #0b0f17; color: #f8fafc; font-family: 'Poppins', system-ui, sans-serif; }
   #progress { position: absolute; top: 0; left: 0; width: 1080px; height: 10px; background: rgba(255,255,255,0.08); z-index: 20; }
   #progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #f59e0b); }
   #camera { position: absolute; inset: 0; transform-origin: 540px 960px; }
-  .beat { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 180px 90px 340px; box-sizing: border-box; text-align: center; opacity: 0; }
-  .art { width: 720px; height: 720px; margin-bottom: 24px; }
-  .badge { font-size: 26px; font-weight: 800; letter-spacing: 3px; color: #38bdf8; margin-bottom: 18px; }
-  h1 { font-family: 'Anton', Impact, sans-serif; font-size: 92px; line-height: 1.02; margin: 0 0 24px; letter-spacing: 2px; text-transform: uppercase; text-shadow: 0 8px 30px rgba(0,0,0,0.7); }
-  p { font-size: 36px; line-height: 1.35; font-weight: 600; color: #cbd5e1; margin: 0; max-width: 860px; }
-  #vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, transparent 52%, rgba(0,0,0,0.65) 100%); z-index: 15; }
+  .beat { position: absolute; inset: 0; opacity: 0; }
+  .art { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+  .overlay { position: absolute; left: 90px; right: 90px; bottom: 380px; text-align: center; }
+  h1 { font-family: 'Anton', Impact, sans-serif; font-size: 92px; line-height: 1.02; margin: 0 0 20px; letter-spacing: 2px; text-transform: uppercase; text-shadow: 0 8px 30px rgba(0,0,0,0.85); }
+  p { font-size: 38px; line-height: 1.35; font-weight: 700; color: #e2e8f0; margin: 0; text-shadow: 0 4px 18px rgba(0,0,0,0.9); }
 </style>
 </head>
 <body>
 <div id="progress"><div id="progress-fill"></div></div>
 <div id="camera">__SECTIONS__</div>
-<div id="vignette"></div>
 <script>
 const BEATS = __BEATS__;
 const DUR = __DUR__;
@@ -351,18 +369,12 @@ window.__setTime = function(t) {
   }
   const b = BEATS[idx] || { start: 0, end: DUR };
   const p = Math.min(1, Math.max(0, (t - b.start) / Math.max(0.1, b.end - b.start)));
-  const zoom = 1 + 0.06 * p;
-  const panX = Math.sin(t * 1.4) * 10;
-  cam.style.transform = "translateX(" + panX.toFixed(1) + "px) scale(" + zoom.toFixed(4) + ")";
+  cam.style.transform = "scale(" + (1 + 0.05 * p).toFixed(4) + ")";
   els.forEach((el, i) => {
     if (i === idx) {
-      const enter = Math.min(1, p / 0.18);
-      el.style.opacity = enter.toFixed(3);
-      el.style.transform = "translateY(" + ((1 - enter) * 36).toFixed(1) + "px) scale(" + (0.95 + 0.05 * enter).toFixed(4) + ")";
+      el.style.opacity = Math.min(1, p / 0.15).toFixed(3);
       const ring = el.querySelector(".ring");
-      if (ring) ring.style.strokeDashoffset = (1508 * (1 - p)).toFixed(1);
-      const dia = el.querySelector(".diamond");
-      if (dia) dia.setAttribute("transform", "rotate(" + (p * 90).toFixed(1) + " 450 450)");
+      if (ring) ring.style.strokeDashoffset = (880 * (1 - p)).toFixed(1);
     } else {
       el.style.opacity = "0";
     }
