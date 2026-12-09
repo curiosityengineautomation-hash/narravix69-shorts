@@ -1,32 +1,114 @@
-"""3D render step: scene plan + word timings -> 1080x1920 silent mp4 (WebGL engine, headless Chromium)."""
+"""3D render step: custom Three.js per-script 3D scenes with automatic director.py fallback."""
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 
 import numpy as np
 
+from engine3d import generate3d
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ENGINE = ROOT / "engine3d"
+
+
+def _build_timed_beats(plan, words, duration):
+    sents = [p for p in re.split(r"(?<=[.!?])\s+", plan["script"].strip()) if p.strip()]
+    scenes = plan.get("scenes") or []
+    counts = [max(1, len(s.split())) for s in sents] or [1]
+    total = sum(counts)
+    n_words = len(words)
+    timed = []
+    cur_w = 0
+    t_cur = 0.0
+    for i, sent in enumerate(sents):
+        sc = scenes[i] if i < len(scenes) else (scenes[-1] if scenes else {})
+        if n_words >= len(sents):
+            end_w = n_words - 1 if i == len(sents) - 1 else min(n_words - (len(sents) - i), cur_w + max(1, round(n_words * counts[i] / total)) - 1)
+            st = float(words[cur_w]["start"])
+            en = float(words[end_w]["end"])
+            cur_w = end_w + 1
+        else:
+            seg = duration * (counts[i] / total)
+            st = t_cur
+            en = duration if i == len(sents) - 1 else t_cur + seg
+            t_cur = en
+        timed.append({
+            "idx": i,
+            "start": round(st, 3),
+            "end": round(max(en, st + 0.4), 3),
+            "text": sent,
+            "stage": sc.get("stage", "city_day"),
+            "shots": sc.get("shots", ["medium"]),
+            "characters": sc.get("characters", []),
+            "props": sc.get("props", []),
+            "fx": sc.get("fx", []),
+            "custom_3d": sc.get("custom_3d", []),
+        })
+    return timed
+
+
+def _sample_frames(out_mp4, duration):
+    samples = {}
+    for t in (1.0, duration / 2, max(1.5, duration - 1.0)):
+        raw = subprocess.run(
+            ["ffmpeg", "-v", "error", "-ss", f"{t:.2f}", "-i", str(out_mp4), "-frames:v", "1",
+             "-vf", "scale=108:192", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+            capture_output=True, check=True,
+        ).stdout
+        samples[round(t, 1)] = np.frombuffer(raw, np.uint8)
+    return samples
 
 
 def render_video(plan, words, duration, out_mp4, seed=0, progress=print, workdir=None):
     work = pathlib.Path(workdir or (ROOT / "out" / "work3d"))
     if work.exists():
         shutil.rmtree(work)
-    (work / "tex").mkdir(parents=True)
+    work.mkdir(parents=True)
+
+    timed_beats = _build_timed_beats(plan, words, duration)
+    html_path = work / "custom3d.html"
+    driver = ENGINE / "drive_custom3d.js"
+
+    err_feedback = None
+    for attempt in range(3):
+        progress(f"generating custom 3D scene code (attempt {attempt + 1}/3)")
+        try:
+            html = generate3d.generate_3d_html(plan, timed_beats, words, duration, err_feedback)
+            html_path.write_text(html)
+            chk = subprocess.run(
+                ["node", str(driver), "--validate", str(html_path), "unused.mp4", f"{duration:.2f}", "30"],
+                capture_output=True, text=True,
+            )
+            if chk.returncode == 0:
+                progress(f"rendering custom 3D scenes ({duration:.1f}s @ 30fps)")
+                subprocess.run(
+                    ["node", str(driver), str(html_path), str(out_mp4), f"{duration:.2f}", "30"],
+                    check=True,
+                )
+                samples = _sample_frames(out_mp4, duration)
+                scenes = [{"start": b["start"], "idx": b["idx"], "fx": b.get("fx", [])} for b in timed_beats]
+                return scenes, samples
+            err_feedback = (chk.stderr or chk.stdout)[-800:]
+        except Exception as ex:  # noqa: BLE001
+            err_feedback = str(ex)[-800:]
+        progress(f"custom 3D validation failed: {err_feedback}")
+
+    progress("falling back to classic 3D director")
+    (work / "tex").mkdir(parents=True, exist_ok=True)
     os.environ["TEX_DIR"] = str(work / "tex")
-    from engine3d import director  # imported late so TEX_DIR is set first
+    from engine3d import director
     director.engine.TEXDIR = str(work / "tex")
 
-    hud = None  # no corner overlays
-    progress("exporting 3D shots")
-    names, shots = director.export_all(plan, words, duration, str(work / "data"), seed=seed, hud=hud,
-                                       title_lines=plan.get("title_lines"), end_text="FOLLOW FOR PART 2")
+    names, shots = director.export_all(
+        plan, words, duration, str(work / "data"), seed=seed, hud=None,
+        title_lines=plan.get("title_lines"), end_text="FOLLOW FOR PART 2",
+    )
     w, h = int(os.environ.get("RENDER_W", 720)), int(os.environ.get("RENDER_H", 1280))
     nproc = max(1, min(3, (os.cpu_count() or 2) // 2))
     groups = [names[i::nproc] for i in range(nproc)]
-    progress(f"rendering {len(names)} shots at {w}x{h} with {nproc} worker(s)")
+    progress(f"rendering {len(names)} fallback shots at {w}x{h} with {nproc} worker(s)")
     procs = [subprocess.Popen(["node", str(ENGINE / "drive.js"), str(work), ",".join(g), "--w", str(w), "--h", str(h)])
              for g in groups if g]
     for p in procs:
@@ -37,18 +119,14 @@ def render_video(plan, words, duration, out_mp4, seed=0, progress=print, workdir
     joined = work / "joined.mp4"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(joined)], check=True)
     tmp = pathlib.Path(str(out_mp4) + ".tmp.mp4")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(joined), "-vf", "scale=1080:1920:flags=lanczos",
-                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-r", "30",
-                    str(tmp)], check=True)
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-i", str(joined), "-vf", "scale=1080:1920:flags=lanczos",
+         "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-r", "30", str(tmp)],
+        check=True,
+    )
     tmp.rename(out_mp4)
 
-    samples = {}
-    for t in (1.0, duration / 2, duration - 1.0):
-        raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.2f}", "-i", str(out_mp4), "-frames:v", "1",
-                              "-vf", "scale=108:192", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
-                             capture_output=True, check=True).stdout
-        samples[round(t, 1)] = np.frombuffer(raw, np.uint8)
-    # cut points for sound effects: one whoosh per sentence change (not every camera cut)
+    samples = _sample_frames(out_mp4, duration)
     scenes, seen = [], set()
     for s in shots:
         if s["sentence"] not in seen:
