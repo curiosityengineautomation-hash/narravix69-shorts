@@ -2,6 +2,7 @@
 import argparse
 import datetime as dt
 import json
+import os
 import random
 import re
 import subprocess
@@ -63,6 +64,31 @@ def _next_story_id(history):
         if m:
             max_num = max(max_num, int(m.group(1)))
     return f"S-{max_num + 1:03d}"
+
+
+def _save_script_and_summary(plan, name):
+    (config.OUT / f"{name}.json").write_text(json.dumps(plan, indent=2))
+    script_text = (
+        f"Title: {plan.get('title', '')}\n"
+        f"Topic: {plan.get('topic', '')}\n"
+        f"Format: {plan.get('format', '')}\n"
+        f"Hashtags: {' '.join(plan.get('hashtags', []))}\n\n"
+        f"--- SCRIPT ---\n{plan.get('script', '')}\n"
+    )
+    (config.OUT / f"{name}_script.txt").write_text(script_text)
+
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary_path:
+        try:
+            with open(summary_path, "a", encoding="utf-8") as f:
+                f.write(
+                    f"## {plan.get('title', '3D Short')}\n"
+                    f"- **Topic:** {plan.get('topic', '')}\n"
+                    f"- **Format:** `{plan.get('format', '')}`\n\n"
+                    f"### Script\n~~~\n{plan.get('script', '')}\n~~~\n\n"
+                )
+        except Exception:  # noqa: BLE001
+            pass
 
 
 def _record_history(history, series_chain, plan, yt_url):
@@ -149,6 +175,7 @@ def main():
             [u["topic"] if isinstance(u, dict) else u for u in used], fmt, series_chain=series_chain)
         log(f"topic: {plan['topic']} | title: {plan['title']}")
         name = f"{dt.datetime.now(dt.timezone.utc):%Y%m%d_%H%M}_{slug(plan['title'])}"
+        _save_script_and_summary(plan, name)
         vwav = config.OUT / f"{name}_voice.wav"
         log("recording voice")
         words, vdur = voice.narrate(plan["script"], vwav, fake=a.fake_voice)
@@ -167,7 +194,6 @@ def main():
         if problems:
             raise RuntimeError("quality check failed: " + "; ".join(problems))
         log(f"video ready: {final.name} ({dur:.1f}s)")
-        (config.OUT / f"{name}.json").write_text(json.dumps(plan, indent=2))
 
         if dry:
             res = upload.youtube(final, plan, privacy="unlisted")
