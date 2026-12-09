@@ -128,16 +128,16 @@ def drip(out, base, hm, arms):
 
 
 NICE = [  # extras dress sharp and never like the hero (no all-black)
-    dict(design='collar', shirt='#f4f4f4', arms='#1f2f5a', pants='#1f2f5a', shoes='#5a3420'),          # navy suit
-    dict(design='collar', shirt='#f4f4f4', arms='#6a1f2a', pants='#6a1f2a', shoes='#2a1a12'),          # burgundy suit
-    dict(design='collar', shirt='#2a2a30', arms='#e8dcc0', pants='#e8dcc0', shoes='#f4f4f4'),          # cream suit
-    dict(design='collar', shirt='#f4f4f4', arms='#1f5a46', pants='#1f5a46', shoes='#3a2418'),          # emerald suit
-    dict(design='tee_logo', shirt='#f4efe4', arms='#f4efe4', pants='#c8a87a', shoes='#f4f4f4'),         # cream tee, khakis
-    dict(design='collar', shirt='#ffffff', arms='#6a4228', pants='#2a3348', shoes='#6a4228'),          # leather jacket
-    dict(design='tee', shirt='#ff8fb0', arms='#ff8fb0', pants='#f4f4f4', shoes='#ffd24a'),             # pastel fit
-    dict(design='collar', shirt='#f4f4f4', arms='#8a8f98', pants='#8a8f98', shoes='#1a1a1e'),          # grey suit
-    dict(design='jersey', shirt='#2a6ad8', pants='#f4f4f4', shoes='#d42a3a'),                          # jersey + whites
-    dict(design='tee_logo', shirt='#7ac8ff', arms='#7ac8ff', pants='#3a4a6a', shoes='#f4f4f4'),         # sky blue fit
+    dict(design='collar', shirt='#f4f4f4', arms='#1f2f5a', pants='#1f2f5a', shoes='#5a3420'),
+    dict(design='collar', shirt='#f4f4f4', arms='#6a1f2a', pants='#6a1f2a', shoes='#2a1a12'),
+    dict(design='collar', shirt='#2a2a30', arms='#e8dcc0', pants='#e8dcc0', shoes='#f4f4f4'),
+    dict(design='collar', shirt='#f4f4f4', arms='#1f5a46', pants='#1f5a46', shoes='#3a2418'),
+    dict(design='tee_logo', shirt='#f4efe4', arms='#f4efe4', pants='#c8a87a', shoes='#f4f4f4'),
+    dict(design='collar', shirt='#ffffff', arms='#6a4228', pants='#2a3348', shoes='#6a4228'),
+    dict(design='tee', shirt='#ff8fb0', arms='#ff8fb0', pants='#f4f4f4', shoes='#ffd24a'),
+    dict(design='collar', shirt='#f4f4f4', arms='#8a8f98', pants='#8a8f98', shoes='#1a1a1e'),
+    dict(design='jersey', shirt='#2a6ad8', pants='#f4f4f4', shoes='#d42a3a'),
+    dict(design='tee_logo', shirt='#7ac8ff', arms='#7ac8ff', pants='#3a4a6a', shoes='#f4f4f4'),
 ]
 NICE_DRESS = ['#c84a7a', '#e8c24a', '#4a8ae8', '#e85a3a', '#8a5ad8', '#f4f4f4', '#3ab89a']
 SKINS = ['#f0c8a0', '#c98a5a', '#8a5a3a', '#e8b890', '#a8704a', '#f4d0b0']
@@ -314,6 +314,84 @@ def apply_props(sc, props, H, t, syaw=0):
                    box((rx, ry + 2.5, rz), (1.0, 0.8, 0.8), '#d8e0ec', rl=2),
                    box((rx, ry + 2.5, rz + 0.42), (0.7, 0.25, 0.05), '#00f5ff', emit=2.2, shade=False))
 
+
+_SIGNS = {}
+def _sign_img(text, color='#ffd24a'):
+    key = (text[:24], color)
+    if key not in _SIGNS:
+        from PIL import Image, ImageDraw
+        W, H = 512, 160
+        im = Image.new('RGBA', (W, H), (16, 18, 26, 245))
+        d = ImageDraw.Draw(im)
+        d.rounded_rectangle((6, 6, W - 7, H - 7), 18, outline=color, width=8)
+        f = engine.font(68, engine.FONT_ANTON)
+        txt = str(text).upper()[:18]
+        tw = d.textlength(txt, font=f)
+        d.text((max(12, (W - tw) / 2), (H - 84) / 2), txt, font=f, fill=(250, 252, 255, 255))
+        _SIGNS[key] = im
+    return _SIGNS[key]
+
+
+def _safe_hex(c, default='#00f5ff'):
+    s = str(c or '').strip()
+    return s if re.match(r'^#[0-9a-fA-F]{6}$', s) else default
+
+
+def apply_custom_3d(sc, items, H, t, syaw=0, target_other=None):
+    def R(x, y, z):
+        return tuple(_rot_about((x, y, z), H, syaw))
+    for k, it in enumerate((items or [])[:6]):
+        if not isinstance(it, dict):
+            continue
+        tp = it.get('type', '')
+        col = _safe_hex(it.get('color'), '#00f5ff')
+        if tp == 'aura':
+            center = target_other if (it.get('target') == 'other' and target_other is not None) else H
+            n = 10
+            rad = float(min(3.5, max(0.8, it.get('radius', 1.6))))
+            for j in range(n):
+                ang = t * 2.8 + j * (6.283 / n)
+                hy = 1.4 + 2.6 * ((j % 4) / 3.0) + 0.35 * math.sin(t * 4 + j)
+                px = center[0] + math.cos(ang) * rad
+                pz = center[2] + math.sin(ang) * rad
+                sc.add(box((px, center[1] + hy, pz), (0.28, 0.28, 0.28), col, emit=2.4, shade=False, nocast=True,
+                           R=rot(t * 120 + j * 30, t * 90, 0), rl=2))
+            sc.lights.append(dict(pos=(center[0], center[1] + 2.5, center[2]), col=col, I=1.8, r=7))
+        elif tp == 'doors_row':
+            cols = [_safe_hex(c, '#38bdf8') for c in (it.get('colors') or ['#ff3a4a', '#38bdf8', '#ffd24a', '#4ade80'])[:4]]
+            open_idx = int(it.get('open_idx', -1))
+            start_x = -((len(cols) - 1) * 2.6) / 2.0
+            for j, dc in enumerate(cols):
+                dx = start_x + j * 2.6
+                dz = -4.2
+                sc.add(box(R(H[0] + dx, 2.3, H[2] + dz), (2.0, 4.6, 0.32), '#1e222e', rl=1))
+                yaw_open = 55 if j == open_idx else 0
+                sc.add(box(R(H[0] + dx, 2.3, H[2] + dz + 0.14), (1.6, 4.0, 0.14), dc,
+                           emit=2.2 if j == open_idx else 1.1, shade=False, R=rot(0, syaw + yaw_open, 0), rl=2))
+        elif tp == 'sign':
+            px, py, pz = it.get('pos', [0, 4.8, -2.5])[:3]
+            pl = box(R(H[0] + float(px), float(py), H[2] + float(pz)), (3.4, 1.05, 0.16), '#10121a',
+                     emit=0.25, R=rot(0, syaw, 0), rl=2)
+            pl.tex['pz'] = (_sign_img(it.get('text', 'RULE #1'), col), True)
+            sc.add(pl)
+        elif tp == 'beams':
+            cnt = min(8, max(2, int(it.get('count', 5))))
+            for j in range(cnt):
+                ang = j * (6.283 / cnt) + t * 0.3
+                bx = H[0] + math.cos(ang) * 5.2
+                bz = H[2] + math.sin(ang) * 5.2
+                sc.add(box((bx, 6.0, bz), (0.45, 12.0, 0.45), col, emit=2.0, shade=False, nocast=True, rl=2))
+        elif tp == 'box':
+            px, py, pz = it.get('pos', [0, 1.5, -2.5])[:3]
+            sx, sy, sz = it.get('size', [1.5, 1.5, 1.5])[:3]
+            bob = 0.25 * math.sin(t * 2.5 + k) if it.get('bob') else 0.0
+            spin = float(it.get('spin', 0.0)) * t
+            emit = float(min(3.0, max(0.0, it.get('emit', 0.0))))
+            sc.add(box(R(H[0] + float(px), float(py) + bob, H[2] + float(pz)),
+                       (float(sx), float(sy), float(sz)), col, emit=emit, shade=(emit == 0),
+                       R=rot(0, syaw + spin, 0), rl=2))
+
+
 # ------------------------------------------------------------------------- cameras
 def clamp_cam(p, bounds):
     if not bounds:
@@ -342,10 +420,10 @@ def camera(kind, H, lt, dur, seed, bounds, other=None, hero_scale=1.0):
         return (hx + side * 0.7 * s, hy + 4.9 * s, hz + d), head, 34, 0
     if kind == 'low':
         return lerp((hx + side * 1.6 * s, hy + 0.9, hz + 5.8 * s), (hx + side * 1.2 * s, hy + 0.8, hz + 5.0 * s), p), head + (0, 0.4 * s, 0), 60, side * 4
-    if kind == 'ecu':  # extreme close-up: the face fills the frame
+    if kind == 'ecu':
         d = lerp(4.7 * s, 4.0 * s, p)
         return (hx + side * 1.0 * s, hy + 4.7 * s, hz + d), head + (0, -0.15 * s, 0), 36, 0
-    if kind == 'detail':  # drip shot: chains and watch, slow orbit
+    if kind == 'detail':
         ang = math.radians(side * (25 - 30 * p))
         d = 4.2 * s
         return (hx + math.sin(ang) * d, hy + 3.4 * s, hz + math.cos(ang) * d), np.array([hx, hy + 3.15 * s, hz]), 34, side * 3
@@ -357,14 +435,12 @@ def camera(kind, H, lt, dur, seed, bounds, other=None, hero_scale=1.0):
         x = lerp(hx - side * 5 * s, hx + side * 1.0 * s, p)
         return (x, hy + 3.8 * s, hz + 7.5 * s), chest + (side * 1.2 * p, 0.5, 0), 50, 0
     if kind == 'reveal':
-        # starts tight on the hero, pulls back fast to show the whole world
         d = lerp(4.5 * s, 18 * s, eout(lt / max(dur, 0.01)))
         return (hx + side * 0.5 * d * 0.25, hy + 4.4 * s + d * 0.25, hz + d), chest + (0, 0.3 * s, -d * 0.12), 52, 0
     if kind in ('ots', 'pov') and other is not None:
         ox, oy, oz = other
-        if kind == 'ots':  # over the other character's shoulder, looking at the hero
+        if kind == 'ots':
             return lerp((ox + 3.0, oy + 5.6, oz + 4.4), (ox + 2.7, oy + 5.5, oz + 3.9), p), head, 44, 0
-        # pov: from the hero's eyes looking at the other character
         return (hx, hy + 4.7 * s, hz + 0.9 * s) + shake(lt, 0.03, seed=seed), np.array([ox, oy + 4.3, oz]), 64, 0
     return camera('medium', H, lt, dur, seed, bounds, other, hero_scale)
 
@@ -445,11 +521,11 @@ def build_frame(shot, lt, gt):
     st_name = shot['stage'] if shot['stage'] in STAGES else 'city_day'
     builder, H, bounds, syaw = stage_info(st_name)
     sc = engine.Scene()
-    wsets.LT[0] = shot.get('st_off', 0.0) + lt  # big events keep moving forward across shots, never restart
+    wsets.LT[0] = shot.get('st_off', 0.0) + lt
     builder(sc, gt)
     decorate(sc, st_name, gt)
     obs = _obstacles([b for b in sc.boxes if not (b.size[1] < 0.3 and b.M[1, 3] < 0.4)]) if bounds else None
-    if st_name in ('void', 'red_room'):  # these sets are moody; keep the hero readable
+    if st_name in ('void', 'red_room'):
         sc.ambient = np.maximum(np.array(sc.ambient, float), 0.22)
         sc.lights.append(dict(pos=(H[0] + 2.5, H[1] + 7, H[2] + 5), col='#ffffff', I=2.2, r=12))
     scale = float(shot.get('hero_scale', 1.0) or 1.0)
@@ -480,11 +556,15 @@ def build_frame(shot, lt, gt):
         put_character(sc, c, pos, yaw, gt, lt, j + 1)
         k += 1
     apply_props(sc, shot.get('props'), H, gt, syaw)
+    first_other_pos = other_pos if face_pair else (
+        tuple(_rot_about((H[0] + spots[0][0], H[1], H[2] + spots[0][1]), H, syaw)) if others else None
+    )
+    apply_custom_3d(sc, shot.get('custom_3d'), H, gt, syaw, first_other_pos)
     apply_fx(sc, shot.get('fx'), H, gt)
     act = (hero or {}).get('action', 'idle')
     yo = {'float': 2.2 + 0.4 * math.sin(gt * 1.8), 'jump': 1.0, 'fall': -3.4, 'lie': -3.6, 'sit': -0.6}.get(act, 0.0)
     camH = (H[0], H[1] + yo * scale, H[2])
-    if act in ('walk', 'run'):  # the camera follows a moving hero instead of letting him walk into the lens
+    if act in ('walk', 'run'):
         sp = 2.6 if act == 'run' else 1.2
         a = math.radians(syaw)
         camH = (camH[0] + math.sin(a) * sp * (lt - 1.0), camH[1], camH[2] + math.cos(a) * sp * (lt - 1.0))
@@ -507,7 +587,6 @@ def build_frame(shot, lt, gt):
             cam_pos = unblock(cam_pos, target, obs, bounds)
     if 'shake' in (shot.get('fx') or []):
         cam_pos = cam_pos + shake(lt, 0.09, seed=shot['seed'])
-    # living handheld drift
     dp = np.array([math.sin(gt * 0.6) * 0.03, math.sin(gt * 0.75 + 2) * 0.02, 0])
     sc.cam = dict(pos=cam_pos + dp, target=np.array(target, float) + dp * 0.6, fov=fov, roll=roll)
     return sc
@@ -539,7 +618,7 @@ def plan_shots(plan, words, duration, seed=1):
         seg = (en - st) / pieces
         for j in range(pieces):
             kind = wanted[j % len(wanted)]
-            if kind == last and kind != 'event':  # never repeat the same framing back to back (event shots vary their angle)
+            if kind == last and kind != 'event':
                 kind = rr.choice([s for s in ('medium', 'close', 'low', 'wide', 'dutch') if s != last])
             if k == 0 and j == 0:
                 kind = wanted[0] if wanted[0] in ('close', 'low', 'dutch', 'pov') else 'close'
