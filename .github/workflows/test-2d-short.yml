@@ -30,7 +30,7 @@ on:
 jobs:
   make-2d-short:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 360
     permissions:
       contents: write
     steps:
@@ -103,7 +103,7 @@ jobs:
             git push || true
           fi
 
-      - name: Save 2D video artifact
+      - name: Save 2D video and script artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -111,6 +111,16 @@ jobs:
           path: |
             out/*.mp4
             out/*.json
+            out/*.txt
             out/*.html
           retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Preserve rendered frames on failure or cancel
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: short-2d-frames-backup
+          path: out/frames/**
+          retention-days: 3
           if-no-files-found: ignore
