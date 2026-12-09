@@ -248,6 +248,7 @@ def main():
         base_main.log(f"2D video ready: {final.name} ({dur:.1f}s)")
 
         privacy = "unlisted" if dry else "public"
+        plan.setdefault("hashtags", ["shorts", "curiosity", "storytime"])
         res = upload.youtube(final, plan, privacy=privacy)
         base_main.log(res["msg"])
 
