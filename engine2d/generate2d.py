@@ -1,11 +1,11 @@
 import json
+import random
 import re
 import time
 import requests
 from pipeline import config
 
 DIRECTOR_URL = "https://raw.githubusercontent.com/lemomo-ai/lemo-opuscar/main/DIRECTOR.md"
-HOOKS_URL = "https://raw.githubusercontent.com/Jakeschincariol/youtube-agent-skill/main/skills/yt-script/hooks.json"
 
 STYLES = {
     "claude_explainer": (
@@ -34,8 +34,31 @@ STYLES = {
     ),
 }
 
+# Weighted mix: ~65% fictional scenarios/stories, ~25% real-world mysteries, ~10% weird facts
+ARCHETYPES = [
+    ("scenario", "A strange fictional town with 3 survival rules ('In this town, never...') and a twist on rule #3"),
+    ("scenario", "A 5-second survival choice between 4 doors/worlds in a 2x2 grid, visiting each catch and rewarding the best pick"),
+    ("scenario", "A first-person sci-fi/time-loop scenario ('You wake up and...') with escalating stakes"),
+    ("scenario", "A mysterious button, deal, or object dilemma where the catch changes everything at the end"),
+    ("scenario", "A creepy late-night job/shift with bizarre instructions and an unexpected payoff"),
+    ("scenario", "A '100 people trapped in a...' survival scenario testing who figures out the hidden rule"),
+    ("mystery", "An eerie real-world unsolved mystery, strange historical disappearance, or unexplained signal/phenomenon"),
+    ("mystery", "A bizarre real-world historical case or strange documented event that still baffles investigators"),
+    ("mystery", "A real-world location or artifact with a disturbing documented backstory"),
+    ("fact", "A mind-bending, slightly creepy real-world science, space, or nature fact"),
+]
 
-def _fetch_text(url, max_chars=6000):
+SHORTS_HOOKS = """
+SHORTS-NATIVE HOOKS (pick ONE that fits—first sentence MUST hook in under 1.5 seconds):
+- Mid-action rule: "Whatever you do, don't open your eyes if the streetlights turn green."
+- Instant countdown: "You have five seconds to pick one of these four doors before the floor drops."
+- Immediate contradiction: "Everyone in this town smiles at 3 AM—and that's how you know you're in danger."
+- Mystery cold-open: "In 1977, a radio telescope caught a signal that nobody has explained since."
+NEVER start with "Did you know", "In this video", or "Have you ever wondered".
+"""
+
+
+def _fetch_text(url, max_chars=5500):
     try:
         r = requests.get(url, timeout=15)
         if r.ok and r.text.strip():
@@ -69,6 +92,7 @@ def call_gemini(prompt, json_mode=False, temperature=0.8):
             try:
                 r = requests.post(url, json=body, timeout=120)
                 if r.ok:
+                    print(f"[2D] Gemini ok via {model}", flush=True)
                     return r.json()["candidates"][0]["content"]["parts"][0]["text"]
                 last_err = f"Gemini ({model}) {r.status_code}: {r.text[:300]}"
                 if r.status_code not in (429, 500, 502, 503, 504):
@@ -81,27 +105,24 @@ def call_gemini(prompt, json_mode=False, temperature=0.8):
 
 
 def build_plan(custom_topic, style):
-    hooks_raw = _fetch_text(HOOKS_URL, max_chars=8000)
-    hooks_block = (
-        f"YOUTUBE AGENT SKILL HOOK FORMULAS (pick the strongest formula for the opening line):\n{hooks_raw}"
-        if hooks_raw
-        else "Use a pattern-interrupt hook in the first 1.5 seconds (never 'Did you know')."
-    )
-    topic_line = (
-        f"USER TOPIC / CONCEPT: {custom_topic}"
-        if custom_topic
-        else "Pick an original, mind-bending survival/scifi/psychology/thought-experiment Short topic."
-    )
+    if custom_topic:
+        kind = "custom"
+        topic_line = f"USER TOPIC / CONCEPT: {custom_topic}"
+    else:
+        kind, desc = random.choice(ARCHETYPES)
+        topic_line = f"CATEGORY: {kind.upper()} -> {desc}"
+    print(f"[2D] Story mode: {kind}", flush=True)
+
     prompt = f"""You are directing a viral YouTube Short for "Curiosity Engine".
 {topic_line}
 Visual style: {style} ({STYLES.get(style, STYLES['claude_explainer'])})
 
-{hooks_block}
+{SHORTS_HOOKS}
 
 Script rules:
 - 115 to 145 words total. Short, punchy spoken sentences. No stage directions in the script.
-- Escalating 3-beat payoff with a twist.
-- NEVER copy the user's prompt instructions word-for-word; write natural spoken dialogue that executes the idea.
+- Vary your pacing and structure to match the story—do not sound like a generic essay.
+- NEVER copy prompt instructions word-for-word; write natural spoken dialogue.
 
 Return ONLY valid JSON with this exact schema:
 {{
@@ -110,7 +131,7 @@ Return ONLY valid JSON with this exact schema:
   "title": "punchy YouTube Shorts title under 60 chars",
   "title_lines": ["LINE 1", "LINE 2"],
   "description": "1-2 engaging sentences for YouTube description",
-  "hashtags": ["shorts", "curiosity", "animation"],
+  "hashtags": ["shorts", "curiosity", "storytime"],
   "beats": [
     {{
       "sentence": "Exact spoken sentence for this beat.",
@@ -122,9 +143,10 @@ Return ONLY valid JSON with this exact schema:
 Rules for beats:
 - Join all beats[i].sentence with spaces to form the full 115-145 word script.
 - Every beat must have a distinct, concrete visual matched directly to what is being spoken.
+- For each beat's "fx", choose ["whoosh"], ["pop"], or ["impact"] to match the beat's energy.
 - Keep title_lines to 2 short uppercase lines (max 14 chars each).
 """
-    raw = call_gemini(prompt, json_mode=True, temperature=0.85)
+    raw = call_gemini(prompt, json_mode=True, temperature=0.9)
     plan = json.loads(raw)
     plan["script"] = " ".join(b["sentence"].strip() for b in plan["beats"])
     return plan
@@ -164,6 +186,7 @@ def _strip_fences(txt):
 
 def generate_scene_code(plan, timed_beats, duration, style, error_feedback=None):
     director_guide = _fetch_text(DIRECTOR_URL, max_chars=5500)
+    print(f"[2D] Lemo-Opuscar DIRECTOR.md loaded: {bool(director_guide)}", flush=True)
     beats_json = json.dumps(timed_beats, indent=2)
     err_block = f"\nPREVIOUS ATTEMPT FAILED WITH JS ERROR:\n{error_feedback}\nFix it completely.\n" if error_feedback else ""
     dir_block = f"\nLEMO-OPUSCAR DIRECTING RULES:\n{director_guide}\n" if director_guide else ""
@@ -186,15 +209,14 @@ Available helpers on `h`:
 - `h.text(ctx, str, x, y, size, color, align, weight, maxW)` -> crisp text
 - `h.particles(ctx, t, count, color, speed)` -> ambient floating particles
 
-STRICT VISUAL RULES:
-1. Keep the bottom zone `y > 1420` clean (captions render at `y = 1560`) and top `y < 140` clean (watermark).
-2. Always fill the full background (`ctx.fillRect(0, 0, W, H)`) in your style's palette at the start of `drawScene`.
-3. Draw EVERY beat specifically for what `sentence` & `visual` describe—custom props, icons, stick figures, arrows, counters, split-screens, creatures, portals, meters, etc.
-4. Add smooth entrances (`h.easeOut` / `h.spring`) at each beat's `start` so cuts feel snappy and alive.
-5. NEVER use external images or `fetch()`. Pure Canvas 2D drawing only. Must run error-free for any `t` from `0` to `{duration:.2f}`.
-6. Output ONLY valid JavaScript defining `function drawScene(ctx, t, W, H, h) {{ ... }}` (no HTML tags, no markdown explanation).
+STRICT LAYOUT & SYNC RULES (CRITICAL):
+1. Start `drawScene` by painting the full background (`ctx.fillRect(0, 0, W, H)`), then call `const b = h.beatInfo(t);` and use `switch (b.idx)` so ONLY ONE beat's scene renders at a time (NEVER overlap elements from different beats).
+2. Keep ALL visuals inside `y: 180` to `y: 1360` and `x: 60` to `x: 1020`. Leave `y < 150` (watermark) and `y > 1400` (captions) completely empty.
+3. NEVER stack two text labels or a timer on top of a card/character—leave at least 60px vertical spacing between elements.
+4. TIMERS: If a beat mentions a countdown (like 5 seconds), drive `h.timer` using `5 * (1 - b.p)` so the countdown finishes at 0 right when that beat ends.
+5. NEVER use external images or `fetch()`. Pure Canvas 2D drawing only. Output ONLY `function drawScene(ctx, t, W, H, h) {{ ... }}`.
 """
-    raw = call_gemini(prompt, json_mode=False, temperature=0.4)
+    raw = call_gemini(prompt, json_mode=False, temperature=0.35)
     return _strip_fences(raw)
 
 
