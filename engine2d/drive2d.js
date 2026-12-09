@@ -1,75 +1,181 @@
 const fs = require("fs");
+const path = require("path");
 const { spawn } = require("child_process");
 const { chromium } = require("playwright");
 
+function parseArgs(argv) {
+  const args = {
+    scene: "",
+    duration: 30,
+    out: "out_2d.mp4",
+    fps: 30,
+    width: 1080,
+    height: 1920,
+    validate: false,
+  };
+  for (let i = 2; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === "--validate") args.validate = true;
+    else if (a === "--scene") args.scene = argv[++i];
+    else if (a === "--duration") args.duration = parseFloat(argv[++i]);
+    else if (a === "--out") args.out = argv[++i];
+    else if (a === "--fps") args.fps = parseInt(argv[++i], 10);
+    else if (a === "--width") args.width = parseInt(argv[++i], 10);
+    else if (a === "--height") args.height = parseInt(argv[++i], 10);
+  }
+  if (!args.scene) throw new Error("Missing --scene <path>");
+  return args;
+}
+
+function isHtmlScene(source) {
+  const head = source.trim().slice(0, 64).toLowerCase();
+  return head.startsWith("<!doctype") || head.startsWith("<html");
+}
+
+function wrapLegacyJsAsHtml(jsSource, width, height) {
+  return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  html, body { margin: 0; padding: 0; width: ${width}px; height: ${height}px; overflow: hidden; background: #0d1117; }
+  canvas { display: block; width: ${width}px; height: ${height}px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="${width}" height="${height}"></canvas>
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+${jsSource}
+window.__setTime = function(t) {
+  if (typeof draw === "function") draw(ctx, t);
+};
+</script>
+</body>
+</html>`;
+}
+
 async function main() {
-  const args = process.argv.slice(2);
-  const validateOnly = args.includes("--validate");
-  const pos = args.filter((a) => a !== "--validate");
-  const [htmlPath, outMp4, durStr, fpsStr] = pos;
-  const duration = parseFloat(durStr || "30");
-  const fps = parseInt(fpsStr || "30", 10);
+  const args = parseArgs(process.argv);
+  const rawSource = fs.readFileSync(args.scene, "utf8");
+  const html = isHtmlScene(rawSource)
+    ? rawSource
+    : wrapLegacyJsAsHtml(rawSource, args.width, args.height);
 
   const browser = await chromium.launch({
     headless: true,
-    args: ["--no-sandbox", "--disable-dev-shm-usage"],
+    args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"],
   });
 
+  const errors = [];
   try {
-    const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
-    const errors = [];
-    page.on("pageerror", (e) => errors.push(e.message));
-    page.on("console", (msg) => {
-      if (msg.type() === "error") errors.push(msg.text());
+    const page = await browser.newPage({
+      viewport: { width: args.width, height: args.height },
+      deviceScaleFactor: 1,
     });
 
-    await page.goto("file://" + fs.realpathSync(htmlPath), { waitUntil: "load" });
-    await page.evaluate(() => document.fonts && document.fonts.ready);
+    page.on("pageerror", (err) => errors.push(`PageError: ${err.message}`));
+    page.on("console", (msg) => {
+      if (msg.type() === "error") errors.push(`ConsoleError: ${msg.text()}`);
+    });
 
-    if (validateOnly) {
-      const checks = [0.2, duration * 0.25, duration * 0.5, duration * 0.75, Math.max(0.5, duration - 0.5)];
-      for (const t of checks) {
-        await page.evaluate((time) => window.renderFrame(time), t);
+    await page.setContent(html, { waitUntil: "load", timeout: 30000 });
+    await page.evaluate(() =>
+      Promise.race([
+        document.fonts ? document.fonts.ready : Promise.resolve(),
+        new Promise((r) => setTimeout(r, 2500)),
+      ])
+    );
+
+    const hasSetTime = await page.evaluate(() => typeof window.__setTime === "function");
+    if (!hasSetTime) {
+      throw new Error("Scene is missing window.__setTime(t) function");
+    }
+
+    if (args.validate) {
+      const sampleTimes = [
+        0.2,
+        Math.max(0.5, args.duration * 0.25),
+        Math.max(1.0, args.duration * 0.55),
+        Math.max(1.2, args.duration - 0.5),
+      ];
+      for (const t of sampleTimes) {
+        await page.evaluate((time) => {
+          window.__setTime(time);
+        }, t);
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(r)));
+
+        const check = await page.evaluate(() => {
+          const textLen = (document.body.innerText || "").trim().length;
+          const svgCount = document.querySelectorAll("svg").length;
+          const canvasCount = document.querySelectorAll("canvas").length;
+          return { textLen, svgCount, canvasCount, htmlLen: document.body.innerHTML.length };
+        });
+
+        if (errors.length > 0) {
+          throw new Error(errors.join(" | "));
+        }
+        if (check.htmlLen < 120 || (check.svgCount === 0 && check.canvasCount === 0 && check.textLen === 0)) {
+          throw new Error(`Blank or empty frame at t=${t.toFixed(2)}s`);
+        }
       }
-      if (errors.length) {
-        console.error("JS_ERRORS:" + errors.join(" | "));
-        process.exit(1);
-      }
-      console.log("VALID_OK");
+      console.log("VALIDATION_OK");
       return;
     }
 
-    const ff = spawn("ffmpeg", [
-      "-y", "-loglevel", "error",
-      "-f", "image2pipe", "-vcodec", "mjpeg", "-r", String(fps), "-i", "-",
-      "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p",
-      outMp4,
-    ]);
+    const totalFrames = Math.max(1, Math.ceil(args.duration * args.fps));
+    fs.mkdirSync(path.dirname(path.resolve(args.out)), { recursive: true });
 
-    let ffErr = "";
-    ff.stderr.on("data", (d) => (ffErr += d.toString()));
-    const ffDone = new Promise((res, rej) => {
-      ff.on("close", (code) => (code === 0 ? res() : rej(new Error(ffErr || `ffmpeg exit ${code}`))));
+    const ffmpeg = spawn(
+      "ffmpeg",
+      [
+        "-y",
+        "-f", "image2pipe",
+        "-vcodec", "mjpeg",
+        "-r", String(args.fps),
+        "-i", "-",
+        "-c:v", "libx264",
+        "-preset", "fast",
+        "-crf", "18",
+        "-pix_fmt", "yuv420p",
+        "-movflags", "+faststart",
+        args.out,
+      ],
+      { stdio: ["pipe", "inherit", "inherit"] }
+    );
+
+    const ffmpegDone = new Promise((resolve, reject) => {
+      ffmpeg.on("error", reject);
+      ffmpeg.on("close", (code) => {
+        if (code === 0) resolve();
+        else reject(new Error(`ffmpeg exited with code ${code}`));
+      });
     });
 
-    const total = Math.ceil(duration * fps);
-    for (let i = 0; i < total; i++) {
-      const t = i / fps;
-      await page.evaluate((time) => window.renderFrame(time), t);
+    for (let f = 0; f < totalFrames; f++) {
+      const t = f / args.fps;
+      await page.evaluate((time) => {
+        window.__setTime(time);
+      }, t);
       const buf = await page.screenshot({ type: "jpeg", quality: 92 });
-      if (!ff.stdin.write(buf)) {
-        await new Promise((r) => ff.stdin.once("drain", r));
+      if (!ffmpeg.stdin.write(buf)) {
+        await new Promise((resolve) => ffmpeg.stdin.once("drain", resolve));
       }
-      if (i % 150 === 0) console.log(`frame ${i}/${total}`);
     }
-    ff.stdin.end();
-    await ffDone;
+
+    ffmpeg.stdin.end();
+    await ffmpegDone;
+
+    if (errors.length > 0) {
+      throw new Error(errors.join(" | "));
+    }
   } finally {
     await browser.close();
   }
 }
 
-main().catch((e) => {
-  console.error(e);
+main().catch((err) => {
+  console.error(err.stack || err.message || String(err));
   process.exit(1);
 });
