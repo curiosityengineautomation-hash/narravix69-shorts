@@ -130,7 +130,8 @@ SCRIPT & SUSPENSE RULES:
 - Split the narration into 12 to 15 rapid-fire visual beats ("beats", ~2-3.5 seconds each) so the screen NEVER sits still:
   - "spoken": exact substring of the script in order (joining all "spoken" must reconstruct the full script cleanly).
   - "headline": 2 to 4 punchy uppercase words for screen display (e.g. "RULE #1: DON'T BLINK", "DOOR 3: THE TRAP").
-  - "visual": concrete custom SVG scene (e.g. "4 glowing numbered portals with pulsing red countdown", "emerald streetlamp casting long shadow over silhouetted watcher", "radar sweep locking onto fast-approaching red blip").
+  - "visual": concrete custom SVG scene (e.g. "4 glowing numbered portals with pulsing red countdown", "emerald streetlamp casting long shadow over silhouetted watcher").
+  - "fx": list with 1 sound cue from ["whoosh", "impact", "pop"].
 
 Return strict JSON:
 {{
@@ -139,7 +140,7 @@ Return strict JSON:
   "description": "1-2 sentence YouTube description + 3 hashtags",
   "script": "full spoken script",
   "beats": [
-    {{"spoken": "...", "headline": "...", "visual": "..."}}
+    {{"spoken": "...", "headline": "...", "visual": "...", "fx": ["whoosh"]}}
   ]
 }}"""
 
@@ -152,8 +153,7 @@ Return strict JSON:
     return plan
 
 
-def group_word_timings(plan, word_timings, duration):
-    beats = plan.get("beats", [])
+def group_word_timings(word_timings, beats, duration):
     n_beats = len(beats)
     if n_beats == 0:
         return []
@@ -180,6 +180,7 @@ def group_word_timings(plan, word_timings, duration):
                 "headline": b.get("headline", ""),
                 "spoken": b.get("spoken", ""),
                 "visual": b.get("visual", ""),
+                "fx": b.get("fx", ["whoosh"]),
             })
             cursor = end_idx + 1
     else:
@@ -195,6 +196,7 @@ def group_word_timings(plan, word_timings, duration):
                 "headline": b.get("headline", ""),
                 "spoken": b.get("spoken", ""),
                 "visual": b.get("visual", ""),
+                "fx": b.get("fx", ["whoosh"]),
             })
             t_cur = en
     return timed
@@ -210,7 +212,7 @@ def _clean_html(raw):
     return raw.strip()
 
 
-def generate_scene_code(plan, timed_beats, duration, style, err_feedback=""):
+def generate_scene_code(plan, timed_beats, duration, style, err_feedback=None):
     director_notes = _fetch_text(DIRECTOR_URL)
     print(f"[2D] Lemo-Opuscar DIRECTOR.md loaded: {bool(director_notes)}", flush=True)
 
@@ -280,3 +282,7 @@ STRICT TECHNICAL CONTRACT (MUST FOLLOW):
     if "window.__setTime" not in html:
         raise RuntimeError("Generated HTML missing window.__setTime")
     return html
+
+
+def build_html(plan, timed_beats, words, duration, scene_code):
+    return scene_code
