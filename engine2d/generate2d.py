@@ -3,6 +3,9 @@ import re
 import requests
 from pipeline import config
 
+DIRECTOR_URL = "https://raw.githubusercontent.com/lemomo-ai/lemo-opuscar/main/DIRECTOR.md"
+HOOKS_URL = "https://raw.githubusercontent.com/Jakeschincariol/youtube-agent-skill/main/skills/yt-script/hooks.json"
+
 STYLES = {
     "claude_explainer": (
         "Dark slate/charcoal background (#0d1117), crisp vector geometry, glowing accent cards, "
@@ -30,14 +33,15 @@ STYLES = {
     ),
 }
 
-HOOK_RULES = """
-Use high-retention Shorts hooks (never start with "Did you know" or "In this video"):
-- Pattern interrupt / bold choice ("You have 5 seconds to pick..." / "99% of people pick the wrong...")
-- Immediate stakes or contradiction in the first 1.5 seconds
-- Escalating 3-beat payoff with a twist or "you've chosen perfectly" style reveal
-- 105 to 140 words total. Short, punchy spoken sentences. No stage directions in the script.
-- NEVER copy the user's prompt instructions word-for-word; write natural spoken dialogue that executes the idea.
-"""
+
+def _fetch_text(url, max_chars=6000):
+    try:
+        r = requests.get(url, timeout=15)
+        if r.ok and r.text.strip():
+            return r.text[:max_chars]
+    except Exception:  # noqa: BLE001
+        pass
+    return ""
 
 
 def call_gemini(prompt, json_mode=False, temperature=0.8):
@@ -61,6 +65,12 @@ def call_gemini(prompt, json_mode=False, temperature=0.8):
 
 
 def build_plan(custom_topic, style):
+    hooks_raw = _fetch_text(HOOKS_URL, max_chars=8000)
+    hooks_block = (
+        f"YOUTUBE AGENT SKILL HOOK FORMULAS (pick the strongest formula for the opening line):\n{hooks_raw}"
+        if hooks_raw
+        else "Use a pattern-interrupt hook in the first 1.5 seconds (never 'Did you know')."
+    )
     topic_line = (
         f"USER TOPIC / CONCEPT: {custom_topic}"
         if custom_topic
@@ -70,7 +80,12 @@ def build_plan(custom_topic, style):
 {topic_line}
 Visual style: {style} ({STYLES.get(style, STYLES['claude_explainer'])})
 
-{HOOK_RULES}
+{hooks_block}
+
+Script rules:
+- 105 to 140 words total. Short, punchy spoken sentences. No stage directions in the script.
+- Escalating 3-beat payoff with a twist.
+- NEVER copy the user's prompt instructions word-for-word; write natural spoken dialogue that executes the idea.
 
 Return ONLY valid JSON with this exact schema:
 {{
@@ -134,12 +149,15 @@ def _strip_fences(txt):
 
 
 def generate_scene_code(plan, timed_beats, duration, style, error_feedback=None):
+    director_guide = _fetch_text(DIRECTOR_URL, max_chars=5500)
     beats_json = json.dumps(timed_beats, indent=2)
     err_block = f"\nPREVIOUS ATTEMPT FAILED WITH JS ERROR:\n{error_feedback}\nFix it completely.\n" if error_feedback else ""
+    dir_block = f"\nLEMO-OPUSCAR DIRECTING RULES:\n{director_guide}\n" if director_guide else ""
+
     prompt = f"""Write ONLY the JavaScript function `drawScene(ctx, t, W, H, h)` for a 1080x1920 vertical HTML5 Canvas animation.
 Duration: {duration:.2f} seconds. Style: {style} -> {STYLES.get(style, STYLES['claude_explainer'])}.
 Title: {plan['title']}
-{err_block}
+{dir_block}{err_block}
 EXACT TIMED BEATS (sync every visual change to these exact `start` and `end` seconds):
 {beats_json}
 
@@ -151,7 +169,7 @@ Available helpers on `h`:
 - `h.meter(ctx, x, y, w, h, pct, label, fillColor)` -> animated progress/survival bar (pct 0..1)
 - `h.timer(ctx, x, y, r, secsLeft, maxSecs, color)` -> circular countdown ring + big number
 - `h.grid2x2(ctx, y, w, h, items, activeIdx, zoomProgress)` -> draws 4 labeled/colored world boxes `{{title, color, drawIcon(cx, cy, size)}}` and smoothly zooms `activeIdx` if >= 0
-- `h.text(ctx, str, x, y, size, color, align, weight, maxW)` -> crisp Poppins/Anton text
+- `h.text(ctx, str, x, y, size, color, align, weight, maxW)` -> crisp text
 - `h.particles(ctx, t, count, color, speed)` -> ambient floating particles
 
 STRICT VISUAL RULES:
@@ -175,7 +193,6 @@ def build_html(plan, timed_beats, words, duration, draw_scene_js):
 <head>
 <meta charset="utf-8">
 <style>
-  @font-face {{ font-family: 'Anton'; src: url('file://{config.ROOT}/assets/ComicRelief-Bold.ttf'); }}
   html, body {{ margin: 0; padding: 0; background: #000; overflow: hidden; }}
   canvas {{ display: block; width: 1080px; height: 1920px; }}
 </style>
@@ -257,12 +274,9 @@ const h = {{
     ctx.lineJoin = 'round';
     const bob = pose === 'walk' ? Math.abs(Math.sin(t * 10)) * 12 : Math.sin(t * 3) * 4;
     const armSwing = pose === 'walk' ? Math.sin(t * 10) * 35 : 0;
-    // Head
     ctx.beginPath(); ctx.arc(0, -140 - bob, 32, 0, Math.PI*2);
     ctx.fillStyle = accent; ctx.fill(); ctx.stroke();
-    // Torso
     ctx.beginPath(); ctx.moveTo(0, -108 - bob); ctx.lineTo(0, -20 - bob); ctx.stroke();
-    // Arms
     ctx.beginPath();
     if (pose === 'panic' || pose === 'celebrate') {{
       const wave = Math.sin(t * 16) * 18;
@@ -276,7 +290,6 @@ const h = {{
       ctx.moveTo(0, -90 - bob); ctx.lineTo(42 + armSwing*0.5, -35 - bob);
     }}
     ctx.stroke();
-    // Legs
     ctx.beginPath();
     ctx.moveTo(0, -20 - bob); ctx.lineTo(-32 + armSwing*0.6, 55);
     ctx.moveTo(0, -20 - bob); ctx.lineTo(32 - armSwing*0.6, 55);
