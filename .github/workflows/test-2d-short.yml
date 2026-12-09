@@ -33,6 +33,7 @@ jobs:
     timeout-minutes: 360
     permissions:
       contents: write
+      models: read
     steps:
       - uses: actions/checkout@v4
 
@@ -89,6 +90,7 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           NOTIFY_WEBHOOK: ${{ secrets.NOTIFY_WEBHOOK }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python -m pipeline.main_2d
 
       - name: Save story history
