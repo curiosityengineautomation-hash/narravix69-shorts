@@ -22,6 +22,7 @@ on:
 
 permissions:
   contents: write
+  models: read
 
 concurrency:
   group: post-short
@@ -62,7 +63,7 @@ jobs:
       - name: 3D renderer (headless Chromium) and fonts
         run: |
           cd engine3d && npm init -y >/dev/null && npm install --silent playwright@1.63 && npx playwright install --with-deps chromium && cd ..
-          F=$HOME/fonts; mkdir -p $F/anton$F/cardo
+          F=$HOME/fonts; mkdir -p $F/anton $F/cardo
           G=https://github.com/google/fonts/raw/main/ofl
           curl -sSL -o $F/anton/Anton-Regular.ttf $G/anton/Anton-Regular.ttf
           curl -sSL -o $F/cardo/Cardo-Italic.ttf $G/cardo/Cardo-Italic.ttf
@@ -104,6 +105,7 @@ jobs:
           TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
           NOTIFY_WEBHOOK: ${{ secrets.NOTIFY_WEBHOOK }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ "${{ github.event_name }}" = "schedule" ]; then
             python -m pipeline.main --scheduled
