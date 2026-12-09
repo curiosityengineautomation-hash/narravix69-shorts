@@ -64,11 +64,19 @@ jobs:
         run: |
           cd engine3d && npm init -y >/dev/null && npm install --silent playwright@1.63 && npx playwright install --with-deps chromium && cd ..
           F=$HOME/fonts; mkdir -p $F/anton $F/cardo
-          G=https://github.com/google/fonts/raw/main/ofl
-          curl -sSL -o $F/anton/Anton-Regular.ttf $G/anton/Anton-Regular.ttf
-          curl -sSL -o $F/cardo/Cardo-Italic.ttf $G/cardo/Cardo-Italic.ttf
-          curl -sSL -o $F/cardo/Cardo-Bold.ttf $G/cardo/Cardo-Bold.ttf
-          curl -sSL -o $F/Poppins-Bold.ttf $G/poppins/Poppins-Bold.ttf
+          python3 - << 'EOF'
+          import os, urllib.request
+          F = os.path.expanduser("~/fonts")
+          G = "https://github.com/google/fonts/raw/main/ofl"
+          files = {
+              f"{F}/anton/Anton-Regular.ttf": f"{G}/anton/Anton-Regular.ttf",
+              f"{F}/cardo/Cardo-Italic.ttf": f"{G}/cardo/Cardo-Italic.ttf",
+              f"{F}/cardo/Cardo-Bold.ttf": f"{G}/cardo/Cardo-Bold.ttf",
+              f"{F}/Poppins-Bold.ttf": f"{G}/poppins/Poppins-Bold.ttf",
+          }
+          for dest, url in files.items():
+              urllib.request.urlretrieve(url, dest)
+          EOF
           echo "FONT_DIR=$F" >> $GITHUB_ENV
           echo "FONT_ANTON=$F/anton/Anton-Regular.ttf" >> $GITHUB_ENV
           echo "FONT_POPPINS=$F/Poppins-Bold.ttf" >> $GITHUB_ENV
