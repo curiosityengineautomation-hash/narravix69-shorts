@@ -30,7 +30,7 @@ concurrency:
 jobs:
   make-and-post:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
 
@@ -62,7 +62,7 @@ jobs:
       - name: 3D renderer (headless Chromium) and fonts
         run: |
           cd engine3d && npm init -y >/dev/null && npm install --silent playwright@1.63 && npx playwright install --with-deps chromium && cd ..
-          F=$HOME/fonts; mkdir -p $F/anton $F/cardo
+          F=$HOME/fonts; mkdir -p $F/anton$F/cardo
           G=https://github.com/google/fonts/raw/main/ofl
           curl -sSL -o $F/anton/Anton-Regular.ttf $G/anton/Anton-Regular.ttf
           curl -sSL -o $F/cardo/Cardo-Italic.ttf $G/cardo/Cardo-Italic.ttf
@@ -111,7 +111,7 @@ jobs:
             python -m pipeline.main
           fi
 
-      - name: Keep the video (download from this run's page)
+      - name: Keep the video and script (download from this run's page)
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -119,7 +119,18 @@ jobs:
           path: |
             out/*.mp4
             out/*.json
+            out/*.txt
+            out/*.html
           retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Preserve rendered frames on failure or cancel
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: short-3d-frames-backup
+          path: out/frames/**
+          retention-days: 3
           if-no-files-found: ignore
 
       - name: Save topic history
