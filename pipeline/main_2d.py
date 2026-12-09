@@ -18,24 +18,29 @@ def fetch_openverse_audio(query, category, dest_path, min_ms=0, max_ms=60000):
     try:
         r = requests.get(
             "https://api.openverse.org/v1/audio/",
-            params={"q": query, "category": category, "license": "cc0", "page_size": 8},
+            params={"q": query, "category": category, "license": "cc0", "page_size": 12},
             headers={"User-Agent": "curiosity-engine-2d/1.0"},
             timeout=15,
         )
         if not r.ok:
+            base_main.log(f"[Openverse] {category} '{query}' HTTP {r.status_code}")
             return None
-        for item in r.json().get("results", []):
-            dur = item.get("duration") or 0
-            url = item.get("url")
-            if not url or (min_ms and dur < min_ms) or (max_ms and dur > max_ms):
-                continue
+        candidates = [
+            it for it in r.json().get("results", [])
+            if it.get("url") and (not min_ms or (it.get("duration") or 0) >= min_ms)
+            and (not max_ms or (it.get("duration") or 0) <= max_ms)
+        ]
+        random.shuffle(candidates)
+        for item in candidates[:4]:
+            url = item["url"]
             dl = requests.get(url, headers={"User-Agent": "curiosity-engine-2d/1.0"}, timeout=20)
             ctype = dl.headers.get("Content-Type", "")
             if dl.ok and len(dl.content) > 2000 and ("audio" in ctype or "octet-stream" in ctype or url.endswith((".mp3", ".wav", ".ogg"))):
                 dest_path.write_bytes(dl.content)
+                base_main.log(f"[Openverse] {category} loaded: {item.get('title', 'untitled')[:40]}")
                 return dest_path
-    except Exception:  # noqa: BLE001
-        pass
+    except Exception as e:  # noqa: BLE001
+        base_main.log(f"[Openverse] {category} error: {e}")
     return None
 
 
@@ -43,10 +48,13 @@ def mix_with_openverse(vwav, timed_beats, duration, out_wav, seed):
     try:
         sfx_dir = config.OUT / "sfx_tmp"
         sfx_dir.mkdir(exist_ok=True)
-        whoosh = fetch_openverse_audio("whoosh transition", "sound_effect", sfx_dir / "whoosh.audio", 150, 2500)
-        music = fetch_openverse_audio("ambient electronic loop", "music", sfx_dir / "music.audio", 15000, 300000)
+        mood_q = random.choice(["dark synth", "cinematic tension", "mysterious ambient", "retro chiptune", "upbeat electronic"])
+        whoosh = fetch_openverse_audio("whoosh", "sound_effect", sfx_dir / "whoosh.audio", 150, 2200)
+        pop = fetch_openverse_audio("pop click", "sound_effect", sfx_dir / "pop.audio", 50, 1200)
+        impact = fetch_openverse_audio("boom impact", "sound_effect", sfx_dir / "impact.audio", 200, 3000)
+        music = fetch_openverse_audio(mood_q, "music", sfx_dir / "music.audio", 15000, 300000)
 
-        if not whoosh and not music:
+        if not any((whoosh, pop, impact, music)):
             raise RuntimeError("No Openverse assets available")
 
         inputs = ["-i", str(vwav)]
@@ -60,13 +68,16 @@ def mix_with_openverse(vwav, timed_beats, duration, out_wav, seed):
             mix_labels.append("[m]")
             idx += 1
 
-        if whoosh:
-            for b in timed_beats[1:]:
-                ms = max(0, int((b["start"] - 0.12) * 1000))
-                inputs += ["-i", str(whoosh)]
-                filters.append(f"[{idx}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=mono,adelay={ms}:all=1,volume=0.35[s{idx}]")
-                mix_labels.append(f"[s{idx}]")
-                idx += 1
+        for b in timed_beats[1:13]:
+            fx_tags = set(b.get("fx") or ["whoosh"])
+            sfx_file = impact if ("impact" in fx_tags and impact) else (pop if ("pop" in fx_tags and pop) else whoosh)
+            if not sfx_file:
+                continue
+            ms = max(0, int((b["start"] - 0.1) * 1000))
+            inputs += ["-i", str(sfx_file)]
+            filters.append(f"[{idx}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=mono,adelay={ms}:all=1,volume=0.38[s{idx}]")
+            mix_labels.append(f"[s{idx}]")
+            idx += 1
 
         filters.append(f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=first:normalize=0[out]")
         subprocess.run(
@@ -74,7 +85,7 @@ def mix_with_openverse(vwav, timed_beats, duration, out_wav, seed):
             check=True,
         )
     except Exception as e:  # noqa: BLE001
-        base_main.log(f"Openverse mix fallback ({e}); using built-in sound.mix")
+        base_main.log(f"[Openverse] fallback to sound.mix ({e})")
         sound.mix(vwav, timed_beats, duration, out_wav, music=True, mood="what_if", seed=seed)
 
 
