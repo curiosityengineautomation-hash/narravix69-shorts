@@ -1,7 +1,7 @@
 import argparse
 import datetime as dt
 import json
-import os
+import pathlib
 import random
 import subprocess
 import sys
@@ -9,9 +9,70 @@ import time
 import traceback
 
 import numpy as np
+import requests
 
 from . import config, main as base_main, sound, upload, voice
 from engine2d import generate2d
+
+
+def fetch_openverse_audio(query, category, dest_path, min_ms=0, max_ms=60000):
+    try:
+        r = requests.get(
+            "https://api.openverse.org/v1/audio/",
+            params={"q": query, "category": category, "license": "cc0", "page_size": 8},
+            headers={"User-Agent": "curiosity-engine-2d/1.0"},
+            timeout=15,
+        )
+        if not r.ok:
+            return None
+        for item in r.json().get("results", []):
+            dur = item.get("duration") or 0
+            url = item.get("url")
+            if not url or (min_ms and dur < min_ms) or (max_ms and dur > max_ms):
+                continue
+            dl = requests.get(url, headers={"User-Agent": "curiosity-engine-2d/1.0"}, timeout=20)
+            if dl.ok and len(dl.content) > 2000:
+                dest_path.write_bytes(dl.content)
+                return dest_path
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
+def mix_with_openverse(vwav, timed_beats, duration, out_wav, seed):
+    sfx_dir = config.OUT / "sfx_tmp"
+    sfx_dir.mkdir(exist_ok=True)
+    whoosh = fetch_openverse_audio("whoosh transition", "sound_effect", sfx_dir / "whoosh.mp3", 150, 2500)
+    music = fetch_openverse_audio("ambient electronic loop", "music", sfx_dir / "music.mp3", 15000, 300000)
+
+    if not whoosh and not music:
+        sound.mix(vwav, timed_beats, duration, out_wav, music=True, mood="what_if", seed=seed)
+        return
+
+    inputs = ["-i", str(vwav)]
+    filters = ["[0:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=mono[v]"]
+    mix_labels = ["[v]"]
+    idx = 1
+
+    if music:
+        inputs += ["-stream_loop", "-1", "-i", str(music)]
+        filters.append(f"[{idx}:a]aresample=48000,atrim=0:{duration:.2f},volume=0.14[m]")
+        mix_labels.append("[m]")
+        idx += 1
+
+    if whoosh:
+        for b in timed_beats[1:]:
+            ms = max(0, int((b["start"] - 0.12) * 1000))
+            inputs += ["-i", str(whoosh)]
+            filters.append(f"[{idx}:a]aresample=48000,adelay={ms}|{ms},volume=0.35[s{idx}]")
+            mix_labels.append(f"[s{idx}]")
+            idx += 1
+
+    filters.append(f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=first:normalize=0[out]")
+    subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", ";".join(filters), "-map", "[out]", str(out_wav)],
+        check=True,
+    )
 
 
 def sample_frames(mp4_path, duration):
@@ -77,7 +138,8 @@ def main():
         )
 
         mixwav = config.OUT / f"{name}_mix.wav"
-        sound.mix(vwav, timed_beats, duration, mixwav, music=True, mood="what_if", seed=seed)
+        base_main.log("mixing Openverse audio")
+        mix_with_openverse(vwav, timed_beats, duration, mixwav, seed)
         final = config.OUT / f"{name}.mp4"
         sound.mux(silent, mixwav, final)
 
