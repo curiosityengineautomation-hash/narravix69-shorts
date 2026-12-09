@@ -164,6 +164,8 @@ Return strict JSON:
         raise RuntimeError("Gemini returned empty beats")
     if not plan.get("script"):
         plan["script"] = " ".join(b["spoken"] for b in plan["beats"])
+    if not plan.get("hashtags"):
+        plan["hashtags"] = ["shorts", "curiosity", "storytime", "mystery"]
     plan["visual_style"] = visual_style
     return plan
 
