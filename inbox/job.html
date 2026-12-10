@@ -1,22 +1,250 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
 <script id="job-meta" type="application/json">
 {
   "mode": "3d",
-  "style": "ricks_clips_3d",
-  "title": "PLACEHOLDER",
-  "topic": "PLACEHOLDER",
+  "style": "in_this_town_3d",
+  "title": "Lie Once, Shrink an Inch",
+  "title_lines": ["LIE ONCE", "SHRINK AN INCH"],
+  "topic": "In this town, every lie you tell makes you shrink one inch",
+  "hashtags": ["shorts", "storytime", "animation"],
   "beats": [
-    { "spoken": "Paste the HTML from Claude or ChatGPT here.", "fx": ["whoosh"] }
+    { "spoken": "In this town, every lie you tell shrinks you one inch.", "fx": ["impact"] },
+    { "spoken": "Everyone stood tall, except Pip, who lied about everything.", "fx": ["whoosh"] },
+    { "spoken": "They laughed at him and called him the human crumb.", "fx": ["pop"] },
+    { "spoken": "Pip said he didn't care, and shrank another inch.", "fx": ["pop"] },
+    { "spoken": "Then the dam cracked, and a flood raced toward town.", "fx": ["impact"] },
+    { "spoken": "The only shutoff valve was inside an eleven inch pipe.", "fx": ["whoosh"] },
+    { "spoken": "The mayor tried to squeeze in, but he was far too honest.", "fx": ["pop"] },
+    { "spoken": "Pip was one inch too big, so he whispered, I'm not scared.", "fx": ["whoosh"] },
+    { "spoken": "He shrank, ran inside, and stopped the flood.", "fx": ["impact"] },
+    { "spoken": "The mayor cried, we will never forget you, and instantly shrank.", "fx": ["impact", "pop"] }
   ]
 }
 </script>
+<meta charset="utf-8">
+<title>Lie Once, Shrink an Inch</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@700;900&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#8fd8ff}
+canvas{display:block}
+.o{position:absolute;left:40px;right:40px;text-align:center;font-family:Anton,Impact,sans-serif;text-transform:uppercase;color:#fff;paint-order:stroke fill;-webkit-text-stroke:18px #000;line-height:1.15}
+#title{top:230px;font-size:128px}
+#title div+div{color:#ffe14d}
+#caption{bottom:420px;font-size:86px}
+#end{top:270px;font-size:82px;color:#ffe14d;display:none}
+</style>
 </head>
 <body>
+<div id="title" class="o"></div>
+<div id="caption" class="o"></div>
+<div id="end" class="o">FOLLOW FOR PART 2</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-window.__setTime = function(t) {};
+const META=JSON.parse(document.getElementById('job-meta').textContent);
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+R.setSize(1080,1920);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.prepend(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0x8fd8ff);S.fog=new THREE.Fog(0x8fd8ff,55,110);
+const C=new THREE.PerspectiveCamera(40,1080/1920,.1,200);
+S.add(new THREE.HemisphereLight(0xffffff,0x77aa66,.75));
+const sun=new THREE.DirectionalLight(0xfff2d0,.75);sun.position.set(12,24,16);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25});S.add(sun);
+
+const mat=c=>new THREE.MeshLambertMaterial({color:c});
+function mesh(g,m,x,y,z,p){const o=new THREE.Mesh(g,typeof m=='number'?mat(m):m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;(p||S).add(o);return o}
+const box=(w,h,d,c,x,y,z,p)=>mesh(new THREE.BoxGeometry(w,h,d),c,x,y,z,p);
+const group=(x,y,z,p)=>{const g=new THREE.Group();g.position.set(x,y,z);(p||S).add(g);return g};
+const clamp=v=>Math.max(0,Math.min(1,v));
+const ease=v=>{v=clamp(v);return v*v*(3-2*v)};
+const back=v=>{v=clamp(v)-1;return 1+2.7*v*v*v+1.7*v*v};
+const pops=[];
+const grow=(o,d)=>{pops.push([o,d]);return o};
+
+/* town */
+box(90,1,90,0x7ed36b,0,-.5,0).castShadow=false;
+grow(box(60,.05,2.4,0x555b66,0,.03,-3.2),0);
+grow(box(2.4,.06,22,0x555b66,-4.8,.03,-4),.1);
+for(let x=-18;x<=18;x+=3)grow(box(1.2,.02,.18,0xffffff,x,.08,-3.2),.2);
+const cols=[0xff7b6b,0xffd34d,0x6bb8ff,0xc58bff,0xff9ecb,0xffffff];
+[[-8,1],[-9,-7],[-12,-2],[-2,-8],[3,-8],[9,-7],[11,-1],[13,-9],[-15,-9],[-12,5],[12,5]].forEach((p,i)=>{
+  const g=grow(group(p[0],0,p[1]),i*.1);
+  box(3,2.4,2.6,cols[i%6],0,1.2,0,g);
+  mesh(new THREE.ConeGeometry(2.5,1.6,4),0xc4473a,0,3.2,0,g).rotation.y=Math.PI/4;
+  box(.7,1.2,.1,0x7a4a2a,0,.6,1.32,g);
+  [-.95,.95].forEach(x=>box(.6,.6,.1,0xbfefff,x,1.5,1.32,g));
+});
+[[-6,3],[-7,-5],[0,-6],[6,-5],[8,2],[-10,2],[15,-4],[1,-11],[-6,-11],[9,-12]].forEach((p,i)=>{
+  const g=grow(group(p[0],0,p[1]),.3+i*.1);
+  box(.3,1,.3,0x8a5a32,0,.5,0,g);
+  mesh(new THREE.IcosahedronGeometry(.9,0),i%2?0x35a853:0x4cc263,0,1.7,0,g);
+});
+const cars=[0xff4d4d,0x3d7bff,0xffb020].map((c,i)=>{
+  const g=group(0,0,-3.2);
+  box(1.7,.5,1,c,0,.5,0,g);box(.9,.45,.95,0xdff6ff,-.1,.95,0,g);
+  [-.55,.55].forEach(x=>[-.5,.5].forEach(z=>box(.4,.4,.2,0x222222,x,.22,z,g)));
+  return g;
+});
+
+/* dam and water */
+const dam=grow(group(0,0,-17),.5);
+box(36,7,1.5,0xb8b4aa,0,3.5,0,dam);box(37,.6,2,0x8d897f,0,7.2,0,dam);
+const crack=group(0,0,.8,dam);
+[[0,6,.7],[.4,4.8,-.6],[-.1,3.6,.5],[.5,2.4,-.5],[.1,1.2,.6]].forEach(a=>box(.3,1.6,.1,0x222222,a[0],a[1],0,crack).rotation.z=a[2]);
+const wm=new THREE.MeshLambertMaterial({color:0x2f9bff,transparent:true,opacity:.8});
+const water=box(34,1,1,wm,0,0,0),jet=box(1.4,1,1.4,wm,0,0,-15.5);
+
+/* pipe: 11 inches, to scale with Pip */
+const pipe=grow(group(5,.62,0),.8);
+const tube=new THREE.MeshLambertMaterial({color:0x8896a8,side:THREE.DoubleSide});
+mesh(new THREE.CylinderGeometry(.6,.6,3,32,1,true),tube,0,0,0,pipe).rotation.x=Math.PI/2;
+mesh(new THREE.TorusGeometry(.62,.08,8,32),0x55606e,0,0,1.5,pipe);
+const wheel=group(0,0,-1,pipe);
+mesh(new THREE.TorusGeometry(.38,.07,8,24),0xff3030,0,0,0,wheel);
+box(.72,.08,.08,0xff3030,0,0,0,wheel);box(.08,.72,.08,0xff3030,0,0,0,wheel);
+
+/* canvas textures */
+function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));return new THREE.CanvasTexture(c)}
+const face=(skin,mood)=>tex(128,128,x=>{
+  x.fillStyle=skin;x.fillRect(0,0,128,128);x.fillStyle=x.strokeStyle='#222';x.lineWidth=7;
+  [40,88].forEach(e=>{x.beginPath();x.arc(e,52,mood=='scared'?13:9,0,7);x.fill()});
+  x.beginPath();
+  if(mood=='laugh'){x.arc(64,80,28,0,Math.PI);x.fill()}
+  else if(mood=='scared'){x.arc(64,95,14,0,7);x.fill()}
+  else{x.arc(64,76,24,.3,2.84);x.stroke()}
+});
+function person(shirt,skin,hair){
+  const g=group(0,0,0),faces={};
+  ['happy','laugh','scared'].forEach(m=>faces[m]=face(skin,m));
+  const sm=mat(skin),fm=new THREE.MeshLambertMaterial({map:faces.happy});
+  [-.25,.25].forEach(x=>box(.35,.9,.4,0x2d3a66,x,.45,0,g));
+  box(1,1.1,.6,shirt,0,1.45,0,g);
+  [-.65,.65].forEach(x=>box(.25,1,.3,shirt,x,1.45,0,g));
+  box(.95,.9,.85,[sm,sm,sm,sm,fm,sm],0,2.45,0,g);
+  box(1.05,.25,.95,hair,0,3,0,g);
+  g.userData={fm,faces};return g;
+}
+const pip=person(0xffd000,'#ffcc99',0xd2691e),A=person(0xe8443a,'#c68a5e',0x222222),B=person(0x32b56a,'#ffd9b3',0x7a3b12),mayor=person(0x3b2f80,'#f2c29b',0x999999);
+box(.9,.8,.8,0x111111,0,3.5,0,mayor);
+
+const tags={};
+function tag(text){
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false}));S.add(s);
+  s.set=(txt,x,y,z,w)=>{
+    tags[txt]=tags[txt]||tex(512,160,c=>{c.fillStyle='#111';c.fillRect(0,0,512,160);c.fillStyle='#fff';c.fillRect(10,10,492,140);c.fillStyle='#111';c.font='900 78px Poppins,Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,256,84,470)});
+    s.material.map=tags[txt];s.material.needsUpdate=true;s.position.set(x,y,z);s.scale.set(w,w*.3125,1);s.visible=true;
+  };
+  return s;
+}
+const T=[tag(),tag(),tag()];
+
+/* timing */
+function timing(){
+  let beats=window.__TIMED_BEATS__;
+  if(!beats){let a=0;beats=META.beats.map(b=>{const s=a;a+=b.spoken.split(' ').length*.36+.45;return{start:s,end:a,spoken:b.spoken,fx:b.fx}})}
+  let words=window.__WORDS__;
+  if(!words){words=[];beats.forEach(b=>{const w=b.spoken.split(' '),d=(b.end-b.start-.2)/w.length;w.forEach((word,i)=>words.push({word,start:b.start+i*d,end:b.start+(i+1)*d}))})}
+  return{beats,words,dur:window.__DUR__||beats[beats.length-1].end};
+}
+
+/* two camera shots per beat: position then target */
+const SHOTS=[
+ [[14,24,36,0,0,-2],[-6,7,21,0,1.5,0]],
+ [[0,4,16,-.6,1.8,1.6],[2,1.8,9,0,1,2]],
+ [[0,3,15,0,2,1.5],[-1,2,9,-1,2.3,1.4]],
+ [[0,1.6,8,0,1,2],[1.2,2,5.5,0,.9,2]],
+ [[0,11,14,0,3,-15],[8,5,2,0,2.5,-15]],
+ [[10,4,12,5,.9,0],[5,1.4,8,5,.8,0]],
+ [[11,3.5,15,4.4,1.7,2.4],[7,2.2,11,4.6,1.5,2.4]],
+ [[4.2,2,12,4.3,.9,2.6],[2.6,1.2,7,3.6,.8,3]],
+ [[8,3,12,5,.7,1],[5,1,7,5,.6,0]],
+ [[4.4,3,15,4.4,1.7,3.2],[5.6,3.2,11,5.2,2.5,3.2]]
+];
+
+window.__setTime=function(t){
+  const {beats,words,dur}=timing();
+  let i=0;beats.forEach((b,k)=>{if(t>=b.start)i=k});
+  const b=beats[i],n=Math.min(i,9),el=Math.max(0,t-b.start),p=clamp(el/(b.end-b.start));
+
+  pops.forEach(([o,d])=>{const k=Math.max(.001,back((t-d+.25)/.6));o.scale.set(k,k,k)});
+  cars.forEach((c,k)=>c.position.x=((t*(3+k*.4)+k*12)%40)-20);
+
+  /* flood */
+  let flood=0;
+  if(n>=4&&n<8)flood=n==4?ease(p)*.55:.55+(n-4)*.15;
+  if(n==8)flood=1-ease((p-.55)/.45);
+  crack.visible=n>=4;crack.scale.y=n==4?ease(p*3)||.01:1;
+  water.visible=flood>.01;
+  const len=Math.max(.01,flood*14.5);
+  water.scale.set(1,.12+flood*.15,len);water.position.set(0,.08,-16.2+len/2);
+  jet.visible=n>=4&&(n<8||p<.6);
+  const jh=3+Math.sin(t*17)*.4;jet.scale.y=jh;jet.position.y=jh/2;
+
+  /* Pip: 14 -> 13 -> 12 -> 11 inches */
+  let inch=14,sc=.58;
+  const shrink=(beat,at,to,s)=>{if(n>beat||(n==beat&&p>=at)){const k=n>beat?1:back((p-at)/.15);sc+=(s-sc)*k;inch=to}};
+  shrink(1,.6,13,.5);shrink(3,.65,12,.43);shrink(7,.82,11,.33);
+  pip.scale.setScalar(sc);pip.rotation.set(0,0,0);pip.visible=true;
+  let px=0,pz=2;
+  if(n>=5){px=3.5;pz=3}
+  if(n==8){const go=ease(p/.5);px=3.5+1.5*ease(p/.2);pz=3-3.2*go}
+  if(n==9){px=3.4;pz=3.5}
+  const hop=(n==9||(n==8&&p<.5))?Math.abs(Math.sin(t*10))*.12:0;
+  pip.position.set(px,hop+(n==8&&p>.2?.04:0),pz);
+
+  /* townsfolk */
+  const folk=n<5;
+  A.visible=B.visible=folk;
+  A.position.set(-1.7,n==2?Math.abs(Math.sin(t*11))*.25:0,1.2);A.rotation.y=.35;
+  B.position.set(1.7,n==2?Math.abs(Math.cos(t*11))*.25:0,1.2);B.rotation.y=-.35;
+  mayor.visible=n==6||n==7||n==9||n<4;
+  mayor.rotation.set(0,0,0);mayor.scale.setScalar(1);mayor.position.set(0,0,-.8);
+  if(n==6){mayor.position.set(5,.2,3.5);mayor.rotation.set(-1.15*ease(p*2.5),0,Math.sin(t*20)*.07)}
+  if(n==7)mayor.position.set(7,0,1.8);
+  let small=0;
+  if(n==9){small=p>.8?back((p-.8)/.12):0;mayor.position.set(5.2,0,3.2);mayor.scale.setScalar(1-.18*small)}
+  const mood=(o,m)=>o.userData.fm.map=o.userData.faces[m];
+  const fear=n>=4&&n<8;
+  mood(pip,fear||n==2?'scared':'happy');
+  [A,B].forEach(o=>mood(o,n==2?'laugh':fear?'scared':'happy'));
+  mood(mayor,fear||small>0?'scared':n==2?'laugh':'happy');
+
+  /* floating tags */
+  T.forEach(s=>s.visible=false);
+  const ph=3.2*sc+.4;
+  if(n>=1&&n!=4&&n!=5&&!(n==8&&p>.3))T[0].set(inch+' INCHES',px,ph,pz,n==9?1.4:1.3);
+  if(n==1){T[1].set('72 INCHES',-1.7,3.8,1.2,1.6);T[2].set('71 INCHES',1.7,3.8,1.2,1.6)}
+  if(n==2){T[1].set('HA HA!',-1.5,3.9,1.2,1.7);T[2].set('CRUMB!',1.5,4.3,1.2,1.7)}
+  if(n==3&&p>.2&&p<.65)T[1].set('“I DON’T CARE”',0,2.9,2,2);
+  if(n==5)T[1].set('11 IN. MAX',5,1.9,1.4,1.8);
+  if(n==6)T[1].set('STUCK!',5,3.3,3,1.8);
+  if(n==7&&p>.55)T[1].set('“NOT SCARED”',3.5,2.5,3,1.9);
+  if(n==8&&p>.65)T[1].set('SAVED!',5,2,1.5,2);
+  if(n==9)T[2].set(small>0?'LIAR! −1 INCH':'MAYOR',5.2,4.3-.7*small,3.2,2.1);
+  wheel.rotation.z=n>8?12:n==8?ease((p-.45)/.4)*12:0;
+
+  /* camera: cut every ~1.5s, push in, shake on impact */
+  const s=SHOTS[n][n==9?(p<.68?0:1):Math.floor(el/1.5)%2];
+  const push=1-.07*clamp((el%1.5)/1.5);
+  const fx=b.fx||[];
+  const shake=(fx.includes('impact')&&el<.4)?(.4-el)*.7:0;
+  C.position.set(s[3]+(s[0]-s[3])*push+Math.sin(t*83)*shake,s[4]+(s[1]-s[4])*push+Math.cos(t*71)*shake,s[5]+(s[2]-s[5])*push);
+  C.lookAt(s[3],s[4],s[5]);
+  C.fov=40+((fx.includes('whoosh')||fx.includes('pop'))&&el<.25?(.25-el)*24:0);C.updateProjectionMatrix();
+
+  /* overlays */
+  const $=id=>document.getElementById(id);
+  $('title').style.display=t<2.2?'block':'none';
+  $('title').innerHTML=(window.__TITLE_LINES__||META.title_lines).map(l=>'<div>'+l+'</div>').join('');
+  const w=words.find((w,k)=>t>=w.start&&t<(words[k+1]?Math.min(words[k+1].start,w.end+.3):w.end+.3));
+  $('caption').textContent=w?w.word:'';
+  if(w)$('caption').style.transform='scale('+(.8+.2*back((t-w.start)/.12))+')';
+  $('end').style.display=t>dur-2?'block':'none';
+  R.render(S,C);
+};
+window.__setTime(0);
+document.fonts.ready.then(()=>{for(const k in tags)delete tags[k];window.__setTime(0)});
 </script>
 </body>
 </html>
