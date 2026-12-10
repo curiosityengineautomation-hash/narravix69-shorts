@@ -29,7 +29,9 @@ async function openScenePage(browser, html, width, height, scaleFactor, errors) 
     viewport: { width, height },
     deviceScaleFactor: scaleFactor,
   });
-  page.on("pageerror", (err) => errors.push(`PageError: ${err.message}`)); page.on("console", (msg) => { if (msg.type() === "error") errors.push(`ConsoleError: ${msg.text()}`);
+  page.on("pageerror", (err) => errors.push(`PageError: ${err.message}`));
+  page.on("console", (msg) => {
+    if (msg.type() === "error") errors.push(`ConsoleError: ${msg.text()}`);
   });
   await page.setContent(html, { waitUntil: "load", timeout: 60000 });
   await page.evaluate(() =>
@@ -109,7 +111,9 @@ async function main() {
         if (errors.length > 0) throw new Error(errors.join(" | "));
         const shot = await page.screenshot({ type: "jpeg", quality: 80 });
         if (shot.length < 4000) {
-          throw new Error(`Rendered frame looks blank at t=${t.toFixed(2)}s`); } fs.writeFileSync(path.join(sceneDir, `val_${i}.jpg`), shot);
+          throw new Error(`Rendered frame looks blank at t=${t.toFixed(2)}s`);
+        }
+        fs.writeFileSync(path.join(sceneDir, `val_${i}.jpg`), shot);
       }
 
       // Whole-video freeze check when a <canvas> is present
@@ -142,7 +146,11 @@ async function main() {
     }
     const benchRate = benchFrames / Math.max(0.1, (Date.now() - b0) / 1000);
     let estMin = totalFrames / Math.max(0.01, benchRate) / 60;
-    console.log(`[drive2d] benchmark @ ${scaleFactor}x: ${benchRate.toFixed(2)} fps -> est ~${estMin.toFixed(1)}m for ${totalFrames} frames`);  if (estMin > maxRenderMin && scaleFactor > 0.5) { scaleFactor = 0.5; console.log(`[drive2d] est ${estMin.toFixed(1)}m > ${maxRenderMin}m budget; stepping down to${scaleFactor}x (540x960 -> 1080x1920)`);
+    console.log(`[drive2d] benchmark @ ${scaleFactor}x: ${benchRate.toFixed(2)} fps -> est ~${estMin.toFixed(1)}m for ${totalFrames} frames`);
+
+    if (estMin > maxRenderMin && scaleFactor > 0.5) {
+      scaleFactor = 0.5;
+      console.log(`[drive2d] est ${estMin.toFixed(1)}m > ${maxRenderMin}m budget; stepping down to ${scaleFactor}x (540x960 -> 1080x1920)`);
       await page.close();
       page = await openScenePage(browser, html, args.width, args.height, scaleFactor, errors);
     }
@@ -184,7 +192,16 @@ async function main() {
       const t = f / args.fps;
       await page.evaluate((time) => window.__setTime(time), t);
       const buf = await page.screenshot({ type: "jpeg", quality: 90 });
-      const framePath = path.join(framesDir, `frame_${String(f).padStart(6, "0")}.jpg`); fs.writeFileSync(framePath, buf); if (!ffmpeg.stdin.write(buf)) { await new Promise((resolve) => ffmpeg.stdin.once("drain", resolve)); } if (f + 1 === 25 \vert{}\vert{} (f + 1) \% 100 === 0 \vert{}\vert{} f + 1 === totalFrames) { const elapsed = (Date.now() - t0) / 1000; const rate = (f + 1) / Math.max(0.1, elapsed); const etaMin = ((totalFrames - (f + 1)) / Math.max(0.01, rate) / 60).toFixed(1); console.log(`[drive2d] frame ${f + 1}/${totalFrames} (${rate.toFixed(2)} fps, ${elapsed.toFixed(0)}s elapsed, ~${etaMin}m left)`);
+      const framePath = path.join(framesDir, `frame_${String(f).padStart(6, "0")}.jpg`);
+      fs.writeFileSync(framePath, buf);
+      if (!ffmpeg.stdin.write(buf)) {
+        await new Promise((resolve) => ffmpeg.stdin.once("drain", resolve));
+      }
+      if (f + 1 === 25 || (f + 1) % 100 === 0 || f + 1 === totalFrames) {
+        const elapsed = (Date.now() - t0) / 1000;
+        const rate = (f + 1) / Math.max(0.1, elapsed);
+        const etaMin = ((totalFrames - (f + 1)) / Math.max(0.01, rate) / 60).toFixed(1);
+        console.log(`[drive2d] frame ${f + 1}/${totalFrames} (${rate.toFixed(2)} fps, ${elapsed.toFixed(0)}s elapsed, ~${etaMin}m left)`);
       }
     }
 
