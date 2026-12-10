@@ -221,8 +221,15 @@ def _call_single_model(provider, model, prompt, temperature=0.4, image_paths=Non
         }
         r = requests.post(url, json=body, timeout=120)
         if r.ok:
-            cand = r.json()["candidates"][0]
-            txt = cand["content"]["parts"][0]["text"]
+            data = r.json()
+            cands = data.get("candidates") or []
+            if not cands:
+                return None, f"Gemini ({model}) returned no candidates: {r.text[:250]}", True, False
+            cand = cands[0]
+            parts_out = (cand.get("content") or {}).get("parts") or []
+            txt = "".join(p.get("text", "") for p in parts_out if isinstance(p, dict))
+            if not txt:
+                return None, f"Gemini ({model}) returned empty text (finishReason={cand.get('finishReason')})", True, False
             truncated = cand.get("finishReason") == "MAX_TOKENS"
             return txt, None, False, truncated
         retryable = r.status_code in (429, 500, 502, 503, 504)
@@ -231,6 +238,8 @@ def _call_single_model(provider, model, prompt, temperature=0.4, image_paths=Non
     gh_token = os.environ.get("GITHUB_TOKEN", "").strip()
     if not gh_token:
         return None, "GITHUB_TOKEN is missing", False, False
+    if image_paths and "deepseek" in model.lower():
+        return None, f"GitHub Models ({model}) does not support image inputs", False, False
     url = "https://models.github.ai/inference/chat/completions"
     headers = {
         "Authorization": f"Bearer {gh_token}",
@@ -252,13 +261,16 @@ def _call_single_model(provider, model, prompt, temperature=0.4, image_paths=Non
     }
     r = requests.post(url, headers=headers, json=body, timeout=120)
     if r.ok:
-        if not r.text or not r.text.strip():
+        body_txt = (r.text or "").strip()
+        if not body_txt:
             return None, f"GitHub Models ({model}) {r.status_code}: empty response body", True, False
+        if body_txt == "OK":
+            return None, f"GitHub Models ({model}) {r.status_code}: returned plain 'OK' (unavailable)", False, False
         try:
             choice = r.json()["choices"][0]
             txt = choice["message"]["content"]
         except Exception as e:  # noqa: BLE001
-            return None, f"GitHub Models ({model}) {r.status_code}: invalid JSON ({e}): {r.text[:200]}", True, False
+            return None, f"GitHub Models ({model}) {r.status_code}: invalid JSON ({e}): {body_txt[:200]}", True, False
         truncated = choice.get("finish_reason") == "length"
         return txt, None, False, truncated
     retryable = r.status_code in (429, 500, 502, 503, 504)
@@ -302,13 +314,15 @@ def _call_gemini(prompt, temperature=0.4, image_paths=None):
 
 
 def _clean_html(raw):
-    m = re.search(r"\x60\x60\x60(?:html)?\s*(<!DOCTYPE[\s\S]*?</html>)\s*\x60\x60\x60", raw, re.I)
+    m = re.search(r"\x60\x60\x60(?:html)?\s*((?:<!DOCTYPE|<html)[\s\S]*?</html>)\s*\x60\x60\x60", raw, re.I)
     if m:
         return m.group(1).strip()
-    m2 = re.search(r"(<!DOCTYPE[\s\S]*?</html>)", raw, re.I)
+    m2 = re.search(r"((?:<!DOCTYPE|<html)[\s\S]*?</html>)", raw, re.I)
     if m2:
         return m2.group(1).strip()
-    return raw.strip()
+    cleaned = re.sub(r"^\s*\x60\x60\x60(?:html)?\s*", "", raw.strip(), flags=re.I)
+    cleaned = re.sub(r"\s*\x60\x60\x60\s*$", "", cleaned)
+    return cleaned.strip()
 
 
 def review_frames_visually(plan, frame_paths):
@@ -361,13 +375,16 @@ Keep it concrete and under 500 words."""
         except Exception as e:  # noqa: BLE001
             print(f"[3D-Custom] Director pass skipped: {e}", flush=True)
 
-    feedback_block = (
-        f"\nPREVIOUS ATTEMPT FAILED VALIDATION — FIX THIS ERROR:\n{err_feedback}\n"
-        if err_feedback
-        else ""
-    )
+    current_feedback = err_feedback
+    last_err = None
+    for attempt in range(2):
+        feedback_block = (
+            f"\nPREVIOUS ATTEMPT FAILED VALIDATION — FIX THIS ERROR:\n{current_feedback}\n"
+            if current_feedback
+            else ""
+        )
 
-    coder_prompt = f"""Write a complete, self-contained HTML5 + Three.js (r128) file (750-1200 lines) that renders ONE CONTINUOUS, CONNECTED Roblox-style 3D world for this 1080x1920 vertical YouTube Short.
+        coder_prompt = f"""Write a complete, self-contained HTML5 + Three.js (r128) file (750-1200 lines) that renders ONE CONTINUOUS, CONNECTED Roblox-style 3D world for this 1080x1920 vertical YouTube Short.
 
 DURATION: {duration:.2f} seconds
 TITLE LINES: {title_lines}
@@ -390,21 +407,27 @@ STRICT TECHNICAL & FRAMING CONTRACT:
 5. INCLUDE THIS EXACT LOCKED ROBLOX CHARACTER HELPER IN YOUR `<script>` (do NOT rewrite it—use `makeRobloxChar({{ role: 'hero', ... }})` for the hero and extras, and call `animateRobloxChar(ch, action, t)` inside `window.__setTime(t)`):
 {ROBLOX_HELPER_JS}
 6. NO POWERPOINT SLIDE CUTS:
-   - DO NOT toggle `group.visible = (i === idx)` to swap isolated rooms every 2 seconds!
-   - Build ONE continuous connected 3D world (ground, road/path, buildings, rooms with open doorways/windows, streetlamps, trees, portals, meteors, 3D signs) so the hero and camera travel continuously through the world as the story progresses.
+- DO NOT toggle `group.visible = (i === idx)` to swap isolated rooms every 2 seconds!
+  - Build ONE continuous connected 3D world (ground, road/path, buildings, rooms with open doorways/windows, streetlamps, trees, portals, meteors, 3D signs) so the hero and camera travel continuously through the world as the story progresses.
 7. PULLED-BACK CAMERA & CONTINUOUS 30FPS `window.__setTime = function(t) {{ ... }}` (NO requestAnimationFrame, NO Math.random() inside `__setTime`):
-   - Embed `const BEATS = {beats_json}; const WORDS = {words_json}; const TITLE_LINES = {title_lines}; const DUR = {duration:.2f};`
-   - Interpolate hero & character positions, rotations, doors, meteors, portals, and lights **smoothly across total time `t`** (not jumping abruptly between beats).
-   - CAMERA RULE: ALWAYS keep `camera.position` **8 to 15 units away** from the hero (`y = 3.5..7.5`, slight orbit/tracking behind or beside the hero) looking at `(hero.position.x, hero.position.y + 1.8, hero.position.z - 2)`. NEVER zoom within 5 units of a character's face/chest!
-   - Call `animateRobloxChar(...)` on every character, then `renderer.render(scene, camera)`.
-   - Update HTML HUD overlay:
-     - `#title` showing `TITLE_LINES` during `t < 2.2`
-     - `#caption` showing the active word from `WORDS` in bold uppercase `Anton` (86px white with black outline, centered at `bottom: 420px`)
-     - `#end` showing `FOLLOW FOR PART 2` during `t > DUR - 2.0`
+- Embed `const BEATS = {beats_json}; const WORDS = {words_json}; const TITLE_LINES = {title_lines}; const DUR = {duration:.2f};`
+  - Interpolate hero & character positions, rotations, doors, meteors, portals, and lights **smoothly across total time `t`** (not jumping abruptly between beats).
+  - CAMERA RULE: ALWAYS keep `camera.position` **8 to 15 units away** from the hero (`y = 3.5..7.5`, slight orbit/tracking behind or beside the hero) looking at `(hero.position.x, hero.position.y + 1.8, hero.position.z - 2)`. NEVER zoom within 5 units of a character's face/chest!
+  - Call `animateRobloxChar(...)` on every character, then `renderer.render(scene, camera)`.
+  - Update HTML HUD overlay:
+    - `#title` showing `TITLE_LINES` during `t < 2.2`
+    - `#caption` showing the active word from `WORDS` in bold uppercase `Anton` (86px white with black outline, centered at `bottom: 420px`)
+    - `#end` showing `FOLLOW FOR PART 2` during `t > DUR - 2.0`
 8. ZERO external images (`<img>` or external textures)."""
 
-    raw = _call_gemini(coder_prompt, temperature=0.35)
-    html = _clean_html(raw)
-    if "window.__setTime" not in html or "THREE" not in html:
-        raise RuntimeError("Generated 3D HTML missing THREE or window.__setTime")
-    return html
+        raw = _call_gemini(coder_prompt, temperature=0.35)
+        html = _clean_html(raw)
+        if "window.__setTime" in html and "THREE" in html:
+            return html
+        last_err = "Generated 3D HTML missing THREE or window.__setTime"
+        print(f"[3D-Custom] Attempt {attempt + 1} failed: {last_err}", flush=True)
+        current_feedback = (
+            "Your previous HTML output was missing Three.js (`THREE`) or `window.__setTime = function(t)`. "
+            "Output a complete <!DOCTYPE html>...</html> document with Three.js r128 and window.__setTime(t)."
+        )
+    raise RuntimeError(last_err)
