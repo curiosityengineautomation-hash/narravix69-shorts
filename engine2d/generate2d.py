@@ -410,6 +410,18 @@ def call_gemini(prompt, json_mode=False, temperature=0.8, image_paths=None, comp
     raise RuntimeError(last_err)
 
 
+def _parse_json_safe(raw):
+    txt = (raw or "").strip()
+    m = re.search(r"\x60\x60\x60(?:json)?\s*([\s\S]*?)\s*\x60\x60\x60", txt, re.I)
+    if m:
+        txt = m.group(1).strip()
+    s, e = txt.find("{"), txt.rfind("}")
+    if s != -1 and e > s:
+        txt = txt[s:e + 1]
+    txt = re.sub(r",(\s*[}\]])", r"\1", txt)
+    return json.loads(txt)
+
+
 def _resolve_style(requested_style, default_style):
     if requested_style in ("mromidev", "bxfmJLSHLCg"):
         return requested_style
@@ -479,10 +491,21 @@ Return strict JSON:
   ]
 }}"""
 
-    raw = call_gemini(prompt, json_mode=True, temperature=0.85)
-    plan = json.loads(raw)
-    if not plan.get("beats"):
-        raise RuntimeError("Gemini returned empty beats")
+    plan = None
+    last_err = None
+    for attempt in range(3):
+        try:
+            raw = call_gemini(prompt, json_mode=True, temperature=0.85)
+            plan = _parse_json_safe(raw)
+            if plan.get("beats"):
+                break
+            last_err = "Gemini returned empty beats"
+        except Exception as ex:  # noqa: BLE001
+            last_err = str(ex)
+            print(f"[2D] Plan JSON attempt {attempt + 1}/3 failed: {last_err}", flush=True)
+            time.sleep(5)
+    if not plan or not plan.get("beats"):
+        raise RuntimeError(f"Could not build valid 2D plan after 3 attempts: {last_err}")
     if not plan.get("script"):
         plan["script"] = " ".join(b["spoken"] for b in plan["beats"])
     if not plan.get("hashtags"):
