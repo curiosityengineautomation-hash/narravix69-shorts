@@ -115,6 +115,16 @@ STYLE_GUIDES = {
             "with snappy camera zooms, pans, and impact shakes."
         ),
     },
+    "chaotic_stickman_2d": {
+        "mode": "2d",
+        "label": "Chaotic POV Stickman Twist (viral second-person comedy)",
+        "topic_hint": "hilarious second-person ('You...') escalating awkward situation where a terrible excuse spirals into an absurd plot twist (kept PG-13/YouTube-safe)",
+        "rules": (
+            "Use HTML5 Canvas (1080x1920) on clean off-white paper (#f8f6f1) with thick black-ink stickmen (#111) and punchy red/yellow comic accents (#ef4444, #facc15). "
+            "Write the narration in fast-paced, deadpan second-person ('You just...', 'She asks...', 'You claim...', 'Turns out...') where a bad excuse snowballs into a wild plot-twist punchline (keep it PG-13/YouTube-safe). "
+            "Every single spoken line MUST have a literal, exaggerated stickman visual gag matching it: sweating bullets, face turning ghost-white, dramatic zoom-in on wide eyes, slammed props, flying papers, whispered corner speech, and sudden impact shakes."
+        ),
+    },
     "line_art_2d": {
         "mode": "2d",
         "label": "Ink Line-Art Animation (JDhruv14 style)",
@@ -162,6 +172,12 @@ FALLBACK_TOPICS = {
     "stickman_2d": [
         "Why scrolling for 5 minutes steals 2 hours of your focus",
         "The 2-minute rule that tricks your brain out of procrastination",
+    ],
+    "chaotic_stickman_2d": [
+        "You accidentally send a screenshot of someone's chat right back to them",
+        "You tell your teacher your dog ate your homework and she asks for a photo",
+        "You blame a weird search on your little brother and your dad freezes",
+        "You fake being sick to skip school and your mum calls an ambulance",
     ],
     "line_art_2d": [
         "The lighthouse keeper who vanished without leaving a footprint",
