@@ -184,7 +184,7 @@ async function main() {
       const t = f / args.fps;
       await page.evaluate((time) => window.__setTime(time), t);
       const buf = await page.screenshot({ type: "jpeg", quality: 90 });
-      const framePath = path.join(framesDir, `frame_${String(f).padStart(6, "0")}.jpg`); fs.writeFileSync(framePath, buf); if (!ffmpeg.stdin.write(buf)) { await new Promise((resolve) => ffmpeg.stdin.once("drain", resolve)); } if (f + 1 === 25 \vert{}\vert{} (f + 1) \% 100 === 0 \vert{}\vert{} f + 1 === totalFrames) { const elapsed = (Date.now() - t0) / 1000; const rate = (f + 1) / Math.max(0.1, elapsed); const etaMin = ((totalFrames - (f + 1)) / Math.max(0.01, rate) / 60).toFixed(1); console.log(`[drive3d] frame ${f + 1}/${totalFrames} (${rate.toFixed(2)} fps, ${elapsed.toFixed(0)}s elapsed, ~${etaMin}m left)`);
+      const framePath = path.join(framesDir, `frame_${String(f).padStart(6, "0")}.jpg`); fs.writeFileSync(framePath, buf); if (!ffmpeg.stdin.write(buf)) { await new Promise((resolve) => ffmpeg.stdin.once("drain", resolve)); } if (f + 1 === 25 || (f + 1) % 100 === 0 || f + 1 === totalFrames) { const elapsed = (Date.now() - t0) / 1000; const rate = (f + 1) / Math.max(0.1, elapsed); const etaMin = ((totalFrames - (f + 1)) / Math.max(0.01, rate) / 60).toFixed(1); console.log(`[drive3d] frame ${f + 1}/${totalFrames} (${rate.toFixed(2)} fps, ${elapsed.toFixed(0)}s elapsed, ~${etaMin}m left)`);
       }
     }
 
