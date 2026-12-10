@@ -1,9 +1,9 @@
 """Automatic 3D director: turns a scene plan + word timings into rendered shot files.
 
 Every sentence becomes 1-2 shots (2-3 s each). Each shot picks a stage (a detailed 3D set),
-characters with poses/faces, effects, props and a camera move (wide, medium, close-up, low
-angle, over-the-shoulder, POV, drone, tracking, dutch), so the camera is always telling the
-story. Output: one .bin/.json pair per shot for renderer.html.
+characters with poses/faces, effects, props and a pulled-back camera move (wide, medium, low
+angle, over-the-shoulder, drone, tracking, dutch, reveal) so both characters and environment
+stay clearly framed. Output: one .bin/.json pair per shot for renderer.html.
 """
 import json
 import math
@@ -170,7 +170,7 @@ FACE = {'happy': 'smile', 'smile': 'smile', 'excited': 'grin', 'laugh': 'snicker
         'powerful': 'power', 'tired': 'sleep', 'blank': 'blank', 'panic': 'choke'}
 ACTIONS = ['idle', 'talk', 'walk', 'run', 'point', 'cheer', 'shock', 'scared', 'think', 'sad', 'phone',
            'jump', 'punch', 'dance', 'fall', 'lie', 'float', 'wave', 'sit']
-SHOTS = ['event', 'wide', 'medium', 'close', 'low', 'ots', 'pov', 'drone', 'track', 'dutch', 'reveal', 'ecu', 'detail']
+SHOTS = ['event', 'wide', 'medium', 'low', 'ots', 'drone', 'track', 'dutch', 'reveal']
 FX = ['rain', 'snow', 'fire', 'smoke', 'confetti', 'fireworks', 'sparkles', 'money', 'shake']
 
 
@@ -401,47 +401,35 @@ def clamp_cam(p, bounds):
 
 
 def camera(kind, H, lt, dur, seed, bounds, other=None, hero_scale=1.0):
+    """Pulled-back vertical-friendly cameras so full characters and environment stay visible."""
     hx, hy, hz = H
     s = hero_scale
-    head = np.array([hx, hy + 4.65 * s, hz])
-    chest = np.array([hx, hy + 3.4 * s, hz])
+    chest = np.array([hx, hy + 3.2 * s, hz])
     p = ease(lt / max(dur, 0.01))
     side = 1 if seed % 2 == 0 else -1
     if kind == 'wide':
-        a = lerp((hx + side * 4 * s, hy + 6.5 * s, hz + 15 * s), (hx + side * 3 * s, hy + 5.6 * s, hz + 12.5 * s), p)
+        a = lerp((hx + side * 4.5 * s, hy + 6.8 * s, hz + 15.5 * s), (hx + side * 3.2 * s, hy + 5.8 * s, hz + 13.0 * s), p)
         return a, chest + (0, 0.5 * s, -2), 58, 0
     if kind == 'medium':
-        ang = math.radians(side * (12 + 10 * p))
-        d = 8.2 * s
-        a = (hx + math.sin(ang) * d, hy + 4.3 * s, hz + math.cos(ang) * d)
-        return a, chest + (0, 0.6 * s, 0), 46, 0
-    if kind == 'close':
-        d = lerp(5.6 * s, 4.6 * s, p)
-        return (hx + side * 0.7 * s, hy + 4.9 * s, hz + d), head, 34, 0
+        ang = math.radians(side * (14 + 12 * p))
+        d = 10.4 * s
+        a = (hx + math.sin(ang) * d, hy + 4.8 * s, hz + math.cos(ang) * d)
+        return a, chest + (0, 0.4 * s, 0), 52, 0
     if kind == 'low':
-        return lerp((hx + side * 1.6 * s, hy + 0.9, hz + 5.8 * s), (hx + side * 1.2 * s, hy + 0.8, hz + 5.0 * s), p), head + (0, 0.4 * s, 0), 60, side * 4
-    if kind == 'ecu':
-        d = lerp(4.7 * s, 4.0 * s, p)
-        return (hx + side * 1.0 * s, hy + 4.7 * s, hz + d), head + (0, -0.15 * s, 0), 36, 0
-    if kind == 'detail':
-        ang = math.radians(side * (25 - 30 * p))
-        d = 4.2 * s
-        return (hx + math.sin(ang) * d, hy + 3.4 * s, hz + math.cos(ang) * d), np.array([hx, hy + 3.15 * s, hz]), 34, side * 3
+        return lerp((hx + side * 2.4 * s, hy + 1.4, hz + 10.2 * s), (hx + side * 1.8 * s, hy + 1.3, hz + 9.2 * s), p), chest + (0, 0.6 * s, 0), 58, side * 4
     if kind == 'dutch':
-        return lerp((hx - side * 2.2 * s, hy + 3.6 * s, hz + 6.4 * s), (hx - side * 1.8 * s, hy + 3.8 * s, hz + 5.6 * s), p), head, 48, side * (14 + 4 * p)
+        return lerp((hx - side * 2.8 * s, hy + 4.4 * s, hz + 10.6 * s), (hx - side * 2.2 * s, hy + 4.6 * s, hz + 9.6 * s), p), chest + (0, 0.5 * s, 0), 54, side * (12 + 4 * p)
     if kind == 'drone':
-        return lerp((hx + 2, hy + 22 * s, hz + 10 * s), (hx + 1, hy + 17 * s, hz + 7 * s), p), chest, 55, 0
+        return lerp((hx + 2.5, hy + 22 * s, hz + 11 * s), (hx + 1.5, hy + 17 * s, hz + 8 * s), p), chest, 56, 0
     if kind == 'track':
-        x = lerp(hx - side * 5 * s, hx + side * 1.0 * s, p)
-        return (x, hy + 3.8 * s, hz + 7.5 * s), chest + (side * 1.2 * p, 0.5, 0), 50, 0
+        x = lerp(hx - side * 5.5 * s, hx + side * 1.5 * s, p)
+        return (x, hy + 4.4 * s, hz + 10.2 * s), chest + (side * 1.0 * p, 0.4 * s, 0), 54, 0
     if kind == 'reveal':
-        d = lerp(4.5 * s, 18 * s, eout(lt / max(dur, 0.01)))
-        return (hx + side * 0.5 * d * 0.25, hy + 4.4 * s + d * 0.25, hz + d), chest + (0, 0.3 * s, -d * 0.12), 52, 0
-    if kind in ('ots', 'pov') and other is not None:
+        d = lerp(9.0 * s, 18.0 * s, eout(lt / max(dur, 0.01)))
+        return (hx + side * 0.4 * d * 0.25, hy + 4.6 * s + d * 0.22, hz + d), chest + (0, 0.3 * s, -d * 0.12), 54, 0
+    if kind == 'ots' and other is not None:
         ox, oy, oz = other
-        if kind == 'ots':
-            return lerp((ox + 3.0, oy + 5.6, oz + 4.4), (ox + 2.7, oy + 5.5, oz + 3.9), p), head, 44, 0
-        return (hx, hy + 4.7 * s, hz + 0.9 * s) + shake(lt, 0.03, seed=seed), np.array([ox, oy + 4.3, oz]), 64, 0
+        return lerp((ox + 3.4, oy + 5.8, oz + 7.2), (ox + 3.0, oy + 5.6, oz + 6.5), p), chest + (0, 0.4 * s, 0), 52, 0
     return camera('medium', H, lt, dur, seed, bounds, other, hero_scale)
 
 
@@ -499,8 +487,8 @@ def unblock(cam, target, obs, bounds):
             break
         dvec = (target - c) / max(np.linalg.norm(target - c), 1e-6)
         c = c + dvec * (h + 0.5)
-        if np.linalg.norm(target - c) < 2.2:
-            c = target - dvec * 2.2
+        if np.linalg.norm(target - c) < 5.5:
+            c = target - dvec * 5.5
             break
     return c
 
@@ -531,17 +519,19 @@ def build_frame(shot, lt, gt):
     scale = float(shot.get('hero_scale', 1.0) or 1.0)
     chars = shot.get('characters') or [{'role': 'hero', 'outfit': 'hero', 'action': 'idle', 'mood': 'neutral'}]
     kind = shot['shot']
+    if kind in ('close', 'ecu', 'detail', 'pov'):
+        kind = 'medium'
     others = [c for c in chars if c.get('role') != 'hero']
     hero = next((c for c in chars if c.get('role') == 'hero'), None)
     if hero is not None and st_name in ('deep_ocean', 'whale', 'earth_core') and hero.get('action') in ('fall', 'lie', 'jump', 'walk', 'run'):
         hero = dict(hero, action='float')
     other_pos = None
-    face_pair = kind in ('ots', 'pov') and others
+    face_pair = kind == 'ots' and others
     if face_pair:
         other_pos = tuple(_rot_about((H[0] + 0.9, H[1], H[2] + 4.6 * max(1.0, scale * 0.8)), H, syaw))
         others = [dict(others[0], action='talk' if others[0].get('action') in ('float', 'jump', 'run', 'walk', 'fall', 'lie') else others[0].get('action'))] + others[1:]
     k = 0
-    if hero is not None and not (kind == 'pov'):
+    if hero is not None:
         put_character(sc, hero, H, syaw, gt, lt, 0, scale)
     spots = [(-3.4, 0.6), (3.4, 0.6), (-6.2, -1.6), (6.2, -1.6), (-1.8, -3.6), (1.8, -3.6), (-8, -3), (8, -3)]
     for j, c in enumerate(others[:8]):
@@ -568,10 +558,10 @@ def build_frame(shot, lt, gt):
         sp = 2.6 if act == 'run' else 1.2
         a = math.radians(syaw)
         camH = (camH[0] + math.sin(a) * sp * (lt - 1.0), camH[1], camH[2] + math.cos(a) * sp * (lt - 1.0))
-    if act == 'sit' and kind in ('close', 'low', 'dutch', 'track'):
+    if act == 'sit' and kind in ('low', 'dutch', 'track'):
         kind = 'medium' if kind != 'low' else 'wide'
-    if act in ('fall', 'lie') and kind in ('close', 'low', 'dutch', 'track', 'medium', 'detail', 'ecu', 'ots', 'pov'):
-        kind = 'drone' if kind in ('close', 'medium') else 'wide'
+    if act in ('fall', 'lie') and kind in ('low', 'dutch', 'track', 'medium', 'ots'):
+        kind = 'drone' if kind == 'medium' else 'wide'
         camH = (H[0], H[1] - 1.0, H[2])
     local_other = tuple(_rot_about(other_pos, H, -syaw)) if other_pos is not None else None
     ev = wsets.event_camera(st_name, kind, lt, shot['dur'], shot['seed']) if (st_name in wsets.WORLD_STAGES and kind in ('wide', 'drone', 'reveal', 'event')) else None
@@ -583,7 +573,7 @@ def build_frame(shot, lt, gt):
         cam_pos, target, fov, roll = camera(kind, camH, lt, shot['dur'], shot['seed'], None, local_other, scale)
         cam_pos = clamp_cam(_rot_about(cam_pos, H, syaw), bounds)
         target = _rot_about(np.array(target, float), H, syaw)
-        if obs is not None and kind != 'pov':
+        if obs is not None:
             cam_pos = unblock(cam_pos, target, obs, bounds)
     if 'shake' in (shot.get('fx') or []):
         cam_pos = cam_pos + shake(lt, 0.09, seed=shot['seed'])
@@ -613,17 +603,17 @@ def plan_shots(plan, words, duration, seed=1):
     for k, sc in enumerate(plan['scenes'][:len(sents)]):
         st = starts[k]
         en = starts[k + 1] if k + 1 < len(starts) else duration
-        wanted = [s for s in (sc.get('shots') or []) if s in SHOTS] or ['medium']
+        wanted = [s for s in (sc.get('shots') or []) if s in SHOTS] or ['wide', 'medium']
         pieces = max(1, int(math.ceil((en - st) / 3.5)))
         seg = (en - st) / pieces
         for j in range(pieces):
             kind = wanted[j % len(wanted)]
             if kind == last and kind != 'event':
-                kind = rr.choice([s for s in ('medium', 'close', 'low', 'wide', 'dutch') if s != last])
+                kind = rr.choice([s for s in ('wide', 'medium', 'track', 'drone', 'reveal', 'low') if s != last])
             if k == 0 and j == 0:
-                kind = wanted[0] if wanted[0] in ('close', 'low', 'dutch', 'pov') else 'close'
-            if kind in ('ots', 'pov') and not [c for c in sc.get('characters', []) if c.get('role') != 'hero']:
-                kind = 'close'
+                kind = wanted[0] if wanted[0] in ('wide', 'medium', 'track', 'reveal', 'drone') else 'wide'
+            if kind == 'ots' and not [c for c in sc.get('characters', []) if c.get('role') != 'hero']:
+                kind = 'medium'
             shots.append(dict(sc, shot=kind, start=st + j * seg, dur=seg, seed=rr.randint(0, 9999), sentence=k))
             last = kind
     return shots
