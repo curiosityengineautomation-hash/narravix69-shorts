@@ -38,19 +38,41 @@ async function openScenePage(browser, html, width, height, scaleFactor, errors) 
       new Promise((r) => setTimeout(r, 2500)),
     ])
   );
-  const hasSetTime = await page.evaluate(() => typeof window.__setTime === "function");
-  if (!hasSetTime) {
-    throw new Error("Scene is missing window.__setTime(t) function");
-  }
+  const ready = await page.evaluate(() => ({
+    hasSetTime: typeof window.__setTime === "function",
+  }));
+  if (!ready.hasSetTime) throw new Error("Missing window.__setTime(t)");
   return page;
+}
+
+async function samplePageThumb(page) {
+  return page.evaluate(() => {
+    const src = document.querySelector("canvas");
+    if (!src) return null;
+    const c = document.createElement("canvas");
+    c.width = 64;
+    c.height = 114;
+    const ctx = c.getContext("2d");
+    ctx.drawImage(src, 0, 0, 64, 114);
+    return Array.from(ctx.getImageData(0, 0, 64, 114).data);
+  });
+}
+
+function meanPixelDiff(a, b) {
+  if (!a || !b || a.length !== b.length) return 999;
+  let sum = 0;
+  for (let i = 0; i < a.length; i += 4) {
+    sum += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
+  }
+  return sum / ((a.length / 4) * 3);
 }
 
 async function main() {
   const args = parseArgs(process.argv);
   const html = fs.readFileSync(args.scene, "utf8");
-  const is3d = /\bTHREE\b|three(\.min)?\.js/i.test(html);
+  const isThree = html.includes("three.min.js") || html.includes("THREE.");
   const maxRenderMin = parseFloat(process.env.MAX_RENDER_MINUTES || "45");
-  let scaleFactor = !args.validate && is3d ? 0.75 : 1;
+  let scaleFactor = args.validate ? 1 : (isThree ? 0.75 : 1);
 
   const browser = await chromium.launch({
     headless: true,
@@ -82,26 +104,45 @@ async function main() {
       const sceneDir = path.dirname(path.resolve(args.scene));
       for (let i = 0; i < sampleTimes.length; i++) {
         const t = sampleTimes[i];
-        await page.evaluate((time) => {
-          window.__setTime(time);
-        }, t);
+        await page.evaluate((time) => window.__setTime(time), t);
         await page.evaluate(() => new Promise((r) => requestAnimationFrame(r)));
-
-        const check = await page.evaluate(() => {
-          const textLen = (document.body.innerText || "").trim().length;
-          const svgCount = document.querySelectorAll("svg").length;
-          const canvasCount = document.querySelectorAll("canvas").length;
-          return { textLen, svgCount, canvasCount, htmlLen: document.body.innerHTML.length };
-        });
-
-        if (errors.length > 0) {
-          throw new Error(errors.join(" | "));
-        }
-        if (check.htmlLen < 120 || (check.svgCount === 0 && check.canvasCount === 0 && check.textLen === 0)) {
-          throw new Error(`Blank or empty frame at t=${t.toFixed(2)}s`);
-        }
+        if (errors.length > 0) throw new Error(errors.join(" | "));
         const shot = await page.screenshot({ type: "jpeg", quality: 80 });
-        fs.writeFileSync(path.join(sceneDir, `val_${i}.jpg`), shot); } console.log("VALIDATION_OK"); return; }  const totalFrames = Math.max(1, Math.ceil(args.duration * args.fps));  const benchFrames = Math.min(8, totalFrames); const b0 = Date.now(); for (let i = 0; i < benchFrames; i++) { await page.evaluate((time) => { window.__setTime(time); }, (i / benchFrames) * args.duration); await page.screenshot({ type: "jpeg", quality: 92 }); } const benchRate = benchFrames / Math.max(0.1, (Date.now() - b0) / 1000); let estMin = totalFrames / Math.max(0.01, benchRate) / 60; console.log(`[drive2d] benchmark @ ${scaleFactor}x: ${benchRate.toFixed(2)} fps -> est ~${estMin.toFixed(1)}m for ${totalFrames} frames`);  if (estMin > maxRenderMin && scaleFactor > 0.5) { scaleFactor = 0.5; console.log(`[drive2d] est ${estMin.toFixed(1)}m > ${maxRenderMin}m budget; stepping down to${scaleFactor}x (540x960 -> 1080x1920)`);
+        if (shot.length < 4000) {
+          throw new Error(`Rendered frame looks blank at t=${t.toFixed(2)}s`); } fs.writeFileSync(path.join(sceneDir, `val_${i}.jpg`), shot);
+      }
+
+      // Whole-video freeze check when a <canvas> is present
+      let staticCount = 0;
+      const checkFracs = [0.15, 0.30, 0.45, 0.60, 0.75];
+      for (const frac of checkFracs) {
+        const tCheck = Math.max(0.2, args.duration * frac);
+        await page.evaluate((time) => window.__setTime(time), tCheck);
+        const f1 = await samplePageThumb(page);
+        if (!f1) break;
+        await page.evaluate((time) => window.__setTime(time), Math.min(args.duration - 0.1, tCheck + 0.5));
+        const f2 = await samplePageThumb(page);
+        if (meanPixelDiff(f1, f2) < 0.5) staticCount++;
+      }
+      if (staticCount >= 4) {
+        throw new Error(`Scene appears frozen across the whole video (${staticCount}/5 intervals static); animate smoothly across t`);
+      }
+
+      console.log("VALIDATION_OK");
+      return;
+    }
+
+    const totalFrames = Math.max(1, Math.ceil(args.duration * args.fps));
+
+    const benchFrames = Math.min(8, totalFrames);
+    const b0 = Date.now();
+    for (let i = 0; i < benchFrames; i++) {
+      await page.evaluate((time) => window.__setTime(time), (i / benchFrames) * args.duration);
+      await page.screenshot({ type: "jpeg", quality: 90 });
+    }
+    const benchRate = benchFrames / Math.max(0.1, (Date.now() - b0) / 1000);
+    let estMin = totalFrames / Math.max(0.01, benchRate) / 60;
+    console.log(`[drive2d] benchmark @ ${scaleFactor}x: ${benchRate.toFixed(2)} fps -> est ~${estMin.toFixed(1)}m for ${totalFrames} frames`);  if (estMin > maxRenderMin && scaleFactor > 0.5) { scaleFactor = 0.5; console.log(`[drive2d] est ${estMin.toFixed(1)}m > ${maxRenderMin}m budget; stepping down to${scaleFactor}x (540x960 -> 1080x1920)`);
       await page.close();
       page = await openScenePage(browser, html, args.width, args.height, scaleFactor, errors);
     }
@@ -111,26 +152,24 @@ async function main() {
     fs.rmSync(framesDir, { recursive: true, force: true });
     fs.mkdirSync(framesDir, { recursive: true });
 
-    const ffmpegArgs = [
-      "-y",
-      "-f", "image2pipe",
-      "-vcodec", "mjpeg",
-      "-r", String(args.fps),
-      "-i", "-",
-    ];
-    if (scaleFactor !== 1) {
-      ffmpegArgs.push("-vf", `scale=${args.width}:${args.height}:flags=bicubic`);
-    }
-    ffmpegArgs.push(
-      "-c:v", "libx264",
-      "-preset", "fast",
-      "-crf", "18",
-      "-pix_fmt", "yuv420p",
-      "-movflags", "+faststart",
-      args.out
+    const ffmpeg = spawn(
+      "ffmpeg",
+      [
+        "-y",
+        "-f", "image2pipe",
+        "-vcodec", "mjpeg",
+        "-r", String(args.fps),
+        "-i", "-",
+        "-vf", `scale=${args.width}:${args.height}:flags=bicubic`,
+        "-c:v", "libx264",
+        "-preset", "veryfast",
+        "-crf", "20",
+        "-pix_fmt", "yuv420p",
+        "-movflags", "+faststart",
+        args.out,
+      ],
+      { stdio: ["pipe", "inherit", "inherit"] }
     );
-
-    const ffmpeg = spawn("ffmpeg", ffmpegArgs, { stdio: ["pipe", "inherit", "inherit"] });
 
     const ffmpegDone = new Promise((resolve, reject) => {
       ffmpeg.on("error", reject);
@@ -143,10 +182,8 @@ async function main() {
     const t0 = Date.now();
     for (let f = 0; f < totalFrames; f++) {
       const t = f / args.fps;
-      await page.evaluate((time) => {
-        window.__setTime(time);
-      }, t);
-      const buf = await page.screenshot({ type: "jpeg", quality: 92 });
+      await page.evaluate((time) => window.__setTime(time), t);
+      const buf = await page.screenshot({ type: "jpeg", quality: 90 });
       const framePath = path.join(framesDir, `frame_${String(f).padStart(6, "0")}.jpg`); fs.writeFileSync(framePath, buf); if (!ffmpeg.stdin.write(buf)) { await new Promise((resolve) => ffmpeg.stdin.once("drain", resolve)); } if (f + 1 === 25 \vert{}\vert{} (f + 1) \% 100 === 0 \vert{}\vert{} f + 1 === totalFrames) { const elapsed = (Date.now() - t0) / 1000; const rate = (f + 1) / Math.max(0.1, elapsed); const etaMin = ((totalFrames - (f + 1)) / Math.max(0.01, rate) / 60).toFixed(1); console.log(`[drive2d] frame ${f + 1}/${totalFrames} (${rate.toFixed(2)} fps, ${elapsed.toFixed(0)}s elapsed, ~${etaMin}m left)`);
       }
     }
@@ -154,9 +191,7 @@ async function main() {
     ffmpeg.stdin.end();
     await ffmpegDone;
 
-    if (errors.length > 0) {
-      throw new Error(errors.join(" | "));
-    }
+    if (errors.length > 0) throw new Error(errors.join(" | "));
     fs.rmSync(framesDir, { recursive: true, force: true });
   } finally {
     await browser.close();
