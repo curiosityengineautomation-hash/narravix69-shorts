@@ -1,0 +1,66 @@
+name: 1. Build Top-AI Prompt
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "2D or 3D"
+        type: choice
+        default: "3d"
+        options:
+          - "3d"
+          - "2d"
+      style:
+        description: "Visual style (3D: ricks_clips_3d, in_this_town_3d, roblox_3d | 2D: flat_2d, mromidev_2d, stickman_2d, line_art_2d, motion_2d)"
+        type: choice
+        default: "ricks_clips_3d"
+        options:
+          - ricks_clips_3d
+          - in_this_town_3d
+          - roblox_3d
+          - flat_2d
+          - mromidev_2d
+          - stickman_2d
+          - line_art_2d
+          - motion_2d
+      topic:
+        description: "Custom topic (leave blank to auto-pick an unused topic matching the style)"
+        type: string
+        default: ""
+      continue_story:
+        description: "Continue a story (YouTube Shorts URL or Story ID like S-001)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  build-prompt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install minimal dependencies
+        run: pip install --quiet requests
+
+      - name: Generate ready-to-copy prompt
+        env:
+          CUSTOM_MODE: ${{ inputs.mode }}
+          CUSTOM_STYLE: ${{ inputs.style }}
+          CUSTOM_TOPIC: ${{ inputs.topic }}
+          CONTINUE_STORY: ${{ inputs.continue_story }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+        run: python -m pipeline.custom_prompt
+
+      - name: Save prompt artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: top-ai-prompt
+          path: out/custom_prompt.txt
+          retention-days: 7
