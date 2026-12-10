@@ -13,9 +13,30 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 ENGINE = ROOT / "engine3d"
 
 
-def _build_timed_beats(plan, words, duration):
+def _build_timed_beats(plan, words, duration, beat_timings=None):
     sents = [p for p in re.split(r"(?<=[.!?])\s+", plan["script"].strip()) if p.strip()]
     scenes = plan.get("scenes") or []
+
+    if beat_timings and len(beat_timings) == len(sents):
+        timed = []
+        for i, sent in enumerate(sents):
+            sc = scenes[i] if i < len(scenes) else (scenes[-1] if scenes else {})
+            st = float(beat_timings[i]["start"])
+            en = duration if i == len(sents) - 1 else float(beat_timings[i]["end"])
+            timed.append({
+                "idx": i,
+                "start": round(st, 3),
+                "end": round(max(en, st + 0.4), 3),
+                "text": sent,
+                "stage": sc.get("stage", "city_day"),
+                "shots": sc.get("shots", ["wide", "track"]),
+                "characters": sc.get("characters", []),
+                "props": sc.get("props", []),
+                "fx": sc.get("fx", []),
+                "custom_3d": sc.get("custom_3d", []),
+            })
+        return timed
+
     counts = [max(1, len(s.split())) for s in sents] or [1]
     total = sum(counts)
     n_words = len(words)
@@ -27,7 +48,7 @@ def _build_timed_beats(plan, words, duration):
         if n_words >= len(sents):
             end_w = n_words - 1 if i == len(sents) - 1 else min(n_words - (len(sents) - i), cur_w + max(1, round(n_words * counts[i] / total)) - 1)
             st = float(words[cur_w]["start"])
-            en = float(words[end_w]["end"])
+            en = duration if i == len(sents) - 1 else float(words[end_w]["end"])
             cur_w = end_w + 1
         else:
             seg = duration * (counts[i] / total)
@@ -61,13 +82,13 @@ def _sample_frames(out_mp4, duration):
     return samples
 
 
-def render_video(plan, words, duration, out_mp4, seed=0, progress=print, workdir=None):
+def render_video(plan, words, duration, out_mp4, seed=0, progress=print, workdir=None, beat_timings=None):
     work = pathlib.Path(workdir or (ROOT / "out" / "work3d"))
     if work.exists():
         shutil.rmtree(work)
     work.mkdir(parents=True)
 
-    timed_beats = _build_timed_beats(plan, words, duration)
+    timed_beats = _build_timed_beats(plan, words, duration, beat_timings=beat_timings)
     html_path = work / "custom3d.html"
     stem = pathlib.Path(out_mp4).stem
     saved_html = ROOT / "out" / f"{stem}_scene.html"
