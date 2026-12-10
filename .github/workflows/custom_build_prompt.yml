@@ -11,7 +11,7 @@ on:
           - "3d"
           - "2d"
       style:
-        description: "Visual style (3D: ricks_clips_3d, in_this_town_3d, roblox_3d | 2D: flat_2d, mromidev_2d, stickman_2d, line_art_2d, motion_2d)"
+        description: "Visual style (3D: ricks_clips_3d, in_this_town_3d, roblox_3d | 2D: flat_2d, mromidev_2d, stickman_2d, chaotic_stickman_2d, line_art_2d, motion_2d)"
         type: choice
         default: "ricks_clips_3d"
         options:
@@ -21,6 +21,7 @@ on:
           - flat_2d
           - mromidev_2d
           - stickman_2d
+          - chaotic_stickman_2d
           - line_art_2d
           - motion_2d
       topic:
