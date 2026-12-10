@@ -56,9 +56,10 @@ STYLE_GUIDES = {
         "topic_hint": "fast-paced wild scenario, bizarre 'what if' survival twist, or mind-blowing character journey",
         "rules": (
             "Use Three.js r128 (https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js). "
-            "Build expressive 3D blocky/cartoon characters with articulated arms, legs, torso, head, and painted CanvasTexture faces. "
-            "Build ONE continuous connected 3D world (buildings, trees, streetlamps, props, vehicles, portals) with warm HemisphereLight + DirectionalLight + fog + ACESFilmicToneMapping. "
-            "Keep camera 8-14 units away showing full characters + environment, with snappy wide/medium cuts and smooth tracking every 1.5-2.5s."
+            "Build expressive 3D cartoon characters with articulated pivot-jointed arms, legs, torso, and head, plus high-res CanvasTexture faces that switch expressions per beat (happy, shocked, panicked, smug, crying, blinking). "
+            "Build ONE rich connected 3D world (detailed buildings with windows/roofs, trees, streetlamps, vehicles, props matching EVERY beat, ground shadows, sky gradient, HemisphereLight + DirectionalLight + fog + ACESFilmicToneMapping). "
+            "Use dynamic camera choreography every beat: wide establishing shots, smooth tracking, tight dramatic reaction zooms, and subtle camera shake on 'impact' beats, plus 3D particle bursts (dust, sparks, water splashes). "
+            "Frame characters in the middle band of the screen so #title (top) and #caption (bottom) never cover their faces."
         ),
     },
     "in_this_town_3d": {
@@ -66,9 +67,10 @@ STYLE_GUIDES = {
         "label": "In This Town 3D (miniature toy town + twist)",
         "topic_hint": "'In this town, every...' quirky rule where an underdog's flaw saves everyone",
         "rules": (
-            "Use Three.js r128. Build a bright miniature toy town where roads, houses, trees, and cars pop up with smooth scale/grow() animations. "
-            "Use blocky characters with painted faces and optional floating number/word tags over heads. "
-            "Follow an 8-beat story arc (weird town rule -> underdog mocked -> crisis hits -> underdog's weakness saves the town) with snappy camera cuts every ~1.5s."
+            "Use Three.js r128. Build a vibrant, detailed miniature toy town where roads, striped crosswalks, houses with glowing windows, trees, cars, and landmarks pop up with smooth elastic scale/grow() animations. "
+            "Characters must have articulated limbs (walking/running/pointing cycles), expressive CanvasTexture faces that react per beat (laughing, mocking, terrified, heroic), and floating 3D/sprite badges (numbers, !, ?, sweat drops) above heads. "
+            "Add dynamic camera cuts every beat (establishing town sweep -> close-up on underdog -> crowd laughing -> crisis zoom + camera shake -> heroic climax) and particle effects (splashes, dust, confetti/sparks). "
+            "Keep faces and key action in the center vertical band so #title and #caption never cover them."
         ),
     },
     "roblox_3d": {
@@ -76,8 +78,9 @@ STYLE_GUIDES = {
         "label": "Classic Roblox 3D",
         "topic_hint": "curiosity mystery, strange experiment, or survival 'what if' story",
         "rules": (
-            "Use Three.js r128 with blocky Roblox-style characters (box limbs, torso, head with CanvasTexture facial expressions) "
-            "walking/running through a continuous connected 3D world. Keep camera 8-14 units back so full bodies and props are always clear."
+            "Use Three.js r128 with iconic blocky Roblox-style characters (jointed shoulders/hips for real walking/running/flailing, torso, head with crisp CanvasTexture facial expressions that change per beat) "
+            "moving through a detailed, continuous 3D environment with custom props for every beat, atmospheric lighting, and particle effects. "
+            "Cut between wide environment shots, over-the-shoulder tracking, and tight reaction close-ups with camera shake on impacts."
         ),
     },
     "flat_2d": {
@@ -85,9 +88,10 @@ STYLE_GUIDES = {
         "label": "Pure Flat 2D Cartoon (classic 2D)",
         "topic_hint": "relatable storytime, psychology fact, or 'what if' illustrated cartoon",
         "rules": (
-            "Use pure 2D HTML5 Canvas (1080x1920) or crisp layered SVG—NO 3D rooms. "
-            "Draw bold-outlined cartoon characters with expressive faces, squash-and-stretch motion, dynamic backgrounds, "
-            "visual props matching every single spoken line, and smooth pan/zoom camera transitions."
+            "Use pure 2D HTML5 Canvas (1080x1920) with crisp thick outlines (#111) and vibrant flat/cel-shaded colors—NO 3D boxes. "
+            "Draw expressive multi-pose cartoon characters with blinking/widening eyes, moving eyebrows, reacting mouths, squash-and-stretch body bounce, and hand gestures. "
+            "Every single beat must have distinct props, comic reaction icons (!, ?, sweat drops, speed lines, shockwaves), multi-layer parallax backgrounds, and smooth camera pan/zoom/shake transforms. "
+            "Frame characters in the middle ~40%-70% vertical band so #title and #caption never overlap faces."
         ),
     },
     "mromidev_2d": {
@@ -95,9 +99,9 @@ STYLE_GUIDES = {
         "label": "2D-in-3D Cartoon (mromidev style)",
         "topic_hint": "surreal mystery, funny storytime, or sci-fi 'what if' scenario",
         "rules": (
-            "Use Three.js r128 to build a stylized 3D stage/environment, and place bold-outlined 2D CanvasTexture cartoon characters "
-            "(billboard sprites/planes with expressive faces and animated poses) inside the 3D world. "
-            "Pan and orbit the 3D camera smoothly around the 2D characters as the story unfolds."
+            "Use Three.js r128 to build a stylized, atmospheric 3D stage/world (textured floor, dramatic props, volumetric-style fog/lighting), and place bold-outlined 2D CanvasTexture cartoon characters "
+            "(billboard sprites/planes with multiple expressive poses, blinking eyes, squash-and-stretch, and floating comic icons) inside the 3D world. "
+            "Orbit, pan, and push the 3D camera dynamically around the 2D characters on every beat with particle effects and impact shake."
         ),
     },
     "stickman_2d": {
@@ -105,9 +109,10 @@ STYLE_GUIDES = {
         "label": "Stickman Director (kaomei style)",
         "topic_hint": "psychology breakdown, productivity/focus metaphor, or punchy storytime",
         "rules": (
-            "Use HTML5 Canvas (1080x1920) with crisp black-ink stickman figures on textured off-white paper (or dramatic white-on-black) "
-            "with 1-2 bright accent colors (#ef4444, #3b82f6, #f59e0b). "
-            "Turn abstract ideas into visual metaphors (e.g., anxiety = a closing cage, focus = a draining battery) with snappy hand-drawn motion."
+            "Use HTML5 Canvas (1080x1920) with expressive thick-ink stickman figures on textured off-white paper (or dramatic white-on-black) "
+            "with 1-2 bold accent colors (#ef4444, #3b82f6, #f59e0b). "
+            "Give stickmen expressive eyes/brows, dynamic squash-and-stretch posture, and clever visual metaphors for every beat (e.g., giant ticking clocks, closing cages, draining batteries, lightning bolts, speed lines) "
+            "with snappy camera zooms, pans, and impact shakes."
         ),
     },
     "line_art_2d": {
@@ -115,8 +120,9 @@ STYLE_GUIDES = {
         "label": "Ink Line-Art Animation (JDhruv14 style)",
         "topic_hint": "atmospheric short story, historical moment, or calm-to-dramatic journey",
         "rules": (
-            "Use crisp SVG or HTML5 Canvas ink-on-paper line art with characters that walk, ride, or react smoothly, "
-            "layered parallax scenery, and a sky/lighting shift (dawn -> day -> night) that matches the story mood."
+            "Use crisp HTML5 Canvas or SVG ink-on-paper line art with expressive characters that walk, turn, and react smoothly, "
+            "multi-layer parallax scenery, subtle paper grain/lighting shifts (dawn -> day -> storm -> night) matching the story mood, "
+            "and cinematic camera pans/zooms on every beat."
         ),
     },
     "motion_2d": {
@@ -124,8 +130,8 @@ STYLE_GUIDES = {
         "label": "Sleek Motion Graphics (artemnovitckii / lemo-opuscar style)",
         "topic_hint": "mind-blowing science fact, map/route mystery, or rapid visual breakdown",
         "rules": (
-            "Use HTML5 Canvas or SVG motion graphics on a sleek dark/editorial backdrop with glowing accents, "
-            "smooth zooming diagrams, animated routes/charts, clean icons, and kinetic typography synced to every beat."
+            "Use HTML5 Canvas motion graphics on a sleek dark/editorial backdrop (#0b0f19) with glowing neon/gold accents, "
+            "smooth zooming diagrams, animated maps/charts/comparisons, crisp vector icons, particle trails, and kinetic callouts synced to every beat."
         ),
     },
 }
@@ -137,9 +143,9 @@ FALLBACK_TOPICS = {
         "What if your dreams played on a screen above your head",
     ],
     "in_this_town_3d": [
-        "In this town, every lie you tell makes you shrink one inch",
         "In this town, you only get 100 spoken words per day",
         "In this town, everyone's luck score floats above their head",
+        "In this town, every time you sneeze you teleport 10 feet",
     ],
     "roblox_3d": [
         "What if the ocean suddenly turned completely clear",
@@ -250,7 +256,7 @@ def build_prompt():
         recap = " -> ".join(f"Part {p.get('part', 1)}: {p.get('title', '')}" for p in series_chain)
         series_note = f"\nSERIES CONTINUATION ({sid}): {recap}\nInclude \"series_id\": \"{sid}\" inside job-meta.\n"
 
-    prompt = f"""Create ONE complete, self-contained HTML5 file for a 1080x1920 vertical YouTube Short (35-55 seconds, 8-12 beats) on this topic:
+    prompt = f"""Create ONE complete, self-contained HTML5 file for a 1080x1920 vertical YouTube Short (40-55 seconds, 10-12 fast-paced beats) on this topic:
 TOPIC: {topic}
 STYLE: {guide['label']}
 MODE: {mode}
@@ -267,24 +273,29 @@ OUTPUT CONTRACT (FOLLOW STRICTLY):
   "topic": "{topic.replace('"', "'")}",
   "hashtags": ["shorts", "storytime", "animation"],
   "beats": [
-    {{ "spoken": "One punchy spoken sentence for beat 1.", "fx": ["impact"] }},
-    {{ "spoken": "One punchy spoken sentence for beat 2.", "fx": ["whoosh"] }}
+    {{ "spoken": "Hook sentence that grabs attention in 2 seconds.", "fx": ["impact"] }},
+    {{ "spoken": "Escalation sentence with clear visual action.", "fx": ["whoosh"] }}
   ]
 }}
 </script>
-Valid "fx" tags for each beat: "whoosh", "pop", "impact". End the final beat on a cliffhanger or sharp twist!
+Valid "fx" tags for each beat: "whoosh", "pop", "impact". End the final beat on a sharp twist or cliffhanger!
 
 3. VISUAL & ANIMATION RULES ({guide['label']}):
 {guide['rules']}
 
-4. TECHNICAL RENDERING CONTRACT (REQUIRED FOR GITHUB CHROMIUM RENDERER):
+4. QUALITY BAR (DO NOT WRITE A MINIMAL SKETCH):
+- Write rich, detailed animation code (~350-600+ lines of clean JS). Do NOT take shortcuts with static boxes or motionless characters.
+- EVERY beat (0..N-1) must have its own distinct visual event, character pose/expression change, prop interaction, and camera movement (zoom, pan, cut, or impact shake).
+- Keep the main action and faces cleanly inside the middle vertical band so `#title` (top) and `#caption` (bottom) never block them.
+
+5. TECHNICAL RENDERING CONTRACT (REQUIRED FOR GITHUB CHROMIUM RENDERER):
 - Viewport: 1080x1920 (overflow: hidden; margin: 0;). Load Google Fonts Anton + Poppins.
 - Zero external images (<img>) or external audio/video URLs. Draw everything in code!
 - Our runner will inject `window.__TIMED_BEATS__` (array of {{start, end, spoken, fx}}), `window.__WORDS__` (array of {{word, start, end}}), `window.__DUR__` (total seconds), and `window.__TITLE_LINES__`. Fall back to parsing `#job-meta` if those globals aren't injected yet.
 - Define `window.__setTime = function(t) {{ ... }}` (NO requestAnimationFrame loop, NO Math.random() inside __setTime—use deterministic math on `t`).
 - Render smoothly at any `t` from 0 to DUR:
   * Show `#title` overlay for `t < 2.2`
-  * Show `#caption` word-by-word from `window.__WORDS__` in bold uppercase Anton (86px white with thick black outline, centered near bottom: 420px)
+  * Show `#caption` word-by-word from `window.__WORDS__` in bold uppercase Anton (86px white with thick black outline, centered near bottom: 380px)
   * Show `#end` ("FOLLOW FOR PART 2") during `t > DUR - 2.0`
   * If using Three.js, call `renderer.render(scene, camera)` at the end of `window.__setTime(t)`.
 """
@@ -299,7 +310,7 @@ Valid "fx" tags for each beat: "whoosh", "pop", "impact". End the final beat on 
             f.write(
                 f"## Copy-Paste Prompt Ready ({guide['label']})\n"
                 f"- **Topic:** {topic}\n"
-                f"- **Next step:** Copy the prompt below -> paste into **Claude.ai** or **ChatGPT** -> "
+                f"- **Next step:** Copy the prompt below -> paste into **Claude.ai**, **ChatGPT**, **Google AI Studio**, or **DeepSeek** -> "
                 f"paste the HTML it gives back into **`inbox/job.html`** on GitHub and click **Commit**.\n\n"
                 f"~~~~text\n{prompt}\n~~~~\n"
             )
