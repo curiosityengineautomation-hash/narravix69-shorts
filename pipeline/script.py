@@ -181,10 +181,15 @@ def _call_gemini(prompt):
                     }
                     r = requests.post(url, headers=headers, json=body, timeout=120)
                     if r.status_code == 200:
-                        text = r.json()["choices"][0]["message"]["content"]
-                        print(f"[3D-Script] AI ok via github:{model}", flush=True)
-                        return json.loads(text)
-                    last = f"GitHub Models ({model}): HTTP {r.status_code} {r.text[:200]}"
+                        if not r.text or not r.text.strip():
+                            last = f"GitHub Models ({model}): HTTP 200 empty body"
+                            retryable = True
+                        else:
+                            text = r.json()["choices"][0]["message"]["content"]
+                            print(f"[3D-Script] AI ok via github:{model}", flush=True)
+                            return json.loads(text)
+                    else:
+                        last = f"GitHub Models ({model}): HTTP {r.status_code} {r.text[:200] or '<empty body>'}"
                     retryable = r.status_code in (429, 500, 502, 503, 504)
             except requests.RequestException as e:
                 last = f"{provider}:{model}: {type(e).__name__}"
