@@ -73,7 +73,7 @@ ACTIONS = ["idle", "talk", "walk", "run", "point", "cheer", "shock", "scared", "
            "jump", "punch", "dance", "fall", "lie", "float", "wave", "sit"]
 MOODS = ["happy", "excited", "laugh", "neutral", "sad", "crying", "worried", "scared", "terrified", "shocked",
          "angry", "shouting", "smug", "determined", "powerful", "tired", "blank", "panic"]
-SHOTS = ["event", "wide", "medium", "close", "low", "ots", "pov", "drone", "track", "dutch", "reveal", "ecu"]
+SHOTS = ["event", "wide", "medium", "low", "ots", "drone", "track", "dutch", "reveal"]
 FX = ["rain", "snow", "fire", "smoke", "confetti", "fireworks", "sparkles", "money", "shake"]
 PROPS = ["car", "dog", "cash", "box", "jar", "trophy", "tv", "portal", "chest", "crown", "robot"]
 LOOKS = ["normal", "gray", "night", "red", "warm", "cold", "dream"]
@@ -119,7 +119,7 @@ Story & Directing rules:
 - Write numbers as words in the script; only stamps and custom_3d signs use digits.
 - Exactly one scene object per sentence of the script, in order ("sentence" = 0-based index).
 - Use "custom_3d" whenever the story needs specific objects not in PROPS: superpower auras ("aura" on hero/other), 4 glowing doors ("doors_row"), rule/level signs ("sign"), energy beams ("beams"), or custom props ("box").
-- Change stage often (at least 6 different stages), vary camera shots, and keep the hero active."""
+- Keep camera shots pulled back (`wide`, `medium`, `track`, `drone`, `reveal`) so both characters and environment stay visible."""
 
 
 def _build_model_chain():
@@ -318,12 +318,12 @@ def _clean(plan):
             s = dict(scenes[i])
         else:
             s = dict(last or {})
-            s["shots"] = ["event", "close"] if i % 2 else ["close", "event"]
+            s["shots"] = ["wide", "track"] if i % 2 else ["medium", "reveal"]
             s["characters"] = [dict(c, action="idle" if c.get("action") in ("lie", "fall") else c.get("action"))
                                for c in (s.get("characters") or [])]
         s["sentence"] = i
         s["stage"] = _pick(s.get("stage"), STAGES, (last or {}).get("stage", "city_day"))
-        s["shots"] = [x for x in (s.get("shots") or []) if x in SHOTS][:2] or ["medium"]
+        s["shots"] = [x for x in (s.get("shots") or []) if x in SHOTS][:2] or ["wide", "track"]
         chars = []
         for c in (s.get("characters") or [{"role": "hero"}])[:4]:
             chars.append({"role": _pick(c.get("role"), ["hero", "other", "crowd"], "other"),
