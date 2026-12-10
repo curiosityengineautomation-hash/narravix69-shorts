@@ -183,11 +183,20 @@ def main():
         _save_script_and_summary(plan, name)
         vwav = config.OUT / f"{name}_voice.wav"
         log("recording voice")
-        words, vdur = voice.narrate(plan["script"], vwav, fake=a.fake_voice)
-        duration = vdur + 1.8
+        if hasattr(voice, "narrate_beats"):
+            sents = script.split_sentences(plan["script"])
+            words, vdur, beat_timings = voice.narrate_beats(
+                [{"spoken": s} for s in sents], vwav, fake=a.fake_voice
+            )
+        else:
+            words, vdur = voice.narrate(plan["script"], vwav, fake=a.fake_voice)
+            beat_timings = None
+        duration = vdur + 2.2
         log(f"voice {vdur:.1f}s, {len(words)} timed words; rendering")
         silent = config.OUT / f"{name}_silent.mp4"
-        scenes, samples = render3d.render_video(plan, words, duration, silent, seed=seed, progress=log)
+        scenes, samples = render3d.render_video(
+            plan, words, duration, silent, seed=seed, progress=log, beat_timings=beat_timings
+        )
         log("mixing sound")
         mixwav = config.OUT / f"{name}_mix.wav"
         sound.mix(vwav, scenes, duration, mixwav, music=not a.no_music, mood=plan["format"], seed=seed)
