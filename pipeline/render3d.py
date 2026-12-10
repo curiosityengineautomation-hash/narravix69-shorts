@@ -1,4 +1,4 @@
-"""3D render step: custom Three.js per-script 3D scenes with automatic director.py fallback."""
+"""3D render step: custom continuous Three.js 3D world with Vision review and director.py fallback."""
 import os
 import pathlib
 import re
@@ -40,7 +40,7 @@ def _build_timed_beats(plan, words, duration):
             "end": round(max(en, st + 0.4), 3),
             "text": sent,
             "stage": sc.get("stage", "city_day"),
-            "shots": sc.get("shots", ["medium"]),
+            "shots": sc.get("shots", ["wide", "track"]),
             "characters": sc.get("characters", []),
             "props": sc.get("props", []),
             "fx": sc.get("fx", []),
@@ -69,20 +69,30 @@ def render_video(plan, words, duration, out_mp4, seed=0, progress=print, workdir
 
     timed_beats = _build_timed_beats(plan, words, duration)
     html_path = work / "custom3d.html"
+    saved_html = ROOT / "out" / f"{pathlib.Path(out_mp4).stem}_scene.html"
     driver = ENGINE / "drive_custom3d.js"
 
     err_feedback = None
     for attempt in range(3):
-        progress(f"generating custom 3D scene code (attempt {attempt + 1}/3)")
+        progress(f"generating continuous 3D scene code (attempt {attempt + 1}/3)")
         try:
             html = generate3d.generate_3d_html(plan, timed_beats, words, duration, err_feedback)
             html_path.write_text(html)
+            saved_html.parent.mkdir(parents=True, exist_ok=True)
+            saved_html.write_text(html)
             chk = subprocess.run(
                 ["node", str(driver), "--validate", str(html_path), "unused.mp4", f"{duration:.2f}", "30"],
                 capture_output=True, text=True,
             )
             if chk.returncode == 0:
-                progress(f"rendering custom 3D scenes ({duration:.1f}s @ 30fps)")
+                if attempt < 2:
+                    val_frames = [work / f"val_{i}.jpg" for i in range(4)]
+                    critique = generate3d.review_frames_visually(plan, val_frames)
+                    if critique:
+                        progress(f"3D visual review requested fixes: {critique[:300]}")
+                        err_feedback = critique
+                        continue
+                progress(f"rendering continuous 3D world ({duration:.1f}s @ 30fps)")
                 subprocess.run(
                     ["node", str(driver), str(html_path), str(out_mp4), f"{duration:.2f}", "30"],
                     check=True,
