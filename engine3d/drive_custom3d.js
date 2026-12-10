@@ -29,7 +29,9 @@ async function openScenePage(browser, html, width, height, scaleFactor, errors) 
     viewport: { width, height },
     deviceScaleFactor: scaleFactor,
   });
-  page.on("pageerror", (err) => errors.push(`PageError: ${err.message}`)); page.on("console", (msg) => { if (msg.type() === "error") errors.push(`ConsoleError: ${msg.text()}`);
+  page.on("pageerror", (err) => errors.push(`PageError: ${err.message}`));
+  page.on("console", (msg) => {
+    if (msg.type() === "error") errors.push(`ConsoleError: ${msg.text()}`);
   });
   await page.setContent(html, { waitUntil: "load", timeout: 60000 });
   await page.evaluate(() =>
@@ -45,6 +47,28 @@ async function openScenePage(browser, html, width, height, scaleFactor, errors) 
   if (!ready.hasThree) throw new Error("Three.js failed to load");
   if (!ready.hasSetTime) throw new Error("Missing window.__setTime(t)");
   return page;
+}
+
+async function sampleCanvasThumb(page) {
+  return page.evaluate(() => {
+    const src = document.querySelector("canvas");
+    if (!src) return null;
+    const c = document.createElement("canvas");
+    c.width = 64;
+    c.height = 114;
+    const ctx = c.getContext("2d");
+    ctx.drawImage(src, 0, 0, 64, 114);
+    return Array.from(ctx.getImageData(0, 0, 64, 114).data);
+  });
+}
+
+function meanPixelDiff(a, b) {
+  if (!a || !b || a.length !== b.length) return 999;
+  let sum = 0;
+  for (let i = 0; i < a.length; i += 4) {
+    sum += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
+  }
+  return sum / ((a.length / 4) * 3);
 }
 
 async function main() {
@@ -90,7 +114,40 @@ async function main() {
         if (shot.length < 4000) {
           throw new Error(`Rendered frame looks blank at t=${t.toFixed(2)}s`);
         }
-        fs.writeFileSync(path.join(sceneDir, `val_${i}.jpg`), shot); } console.log("VALIDATION_OK"); return; }  const totalFrames = Math.max(1, Math.ceil(args.duration * args.fps));  const benchFrames = Math.min(8, totalFrames); const b0 = Date.now(); for (let i = 0; i < benchFrames; i++) { await page.evaluate((time) => window.__setTime(time), (i / benchFrames) * args.duration); await page.screenshot({ type: "jpeg", quality: 90 }); } const benchRate = benchFrames / Math.max(0.1, (Date.now() - b0) / 1000); let estMin = totalFrames / Math.max(0.01, benchRate) / 60; console.log(`[drive3d] benchmark @ ${scaleFactor}x: ${benchRate.toFixed(2)} fps -> est ~${estMin.toFixed(1)}m for ${totalFrames} frames`);  if (estMin > maxRenderMin && scaleFactor > 0.5) { scaleFactor = 0.5; console.log(`[drive3d] est ${estMin.toFixed(1)}m > ${maxRenderMin}m budget; stepping down to${scaleFactor}x (540x960 -> 1080x1920)`);
+        fs.writeFileSync(path.join(sceneDir, `val_${i}.jpg`), shot);
+      }
+
+      // Motion-continuity check: verify canvas actually changes smoothly over 0.25s intervals
+      for (const tCheck of [Math.max(0.5, args.duration * 0.25), Math.max(1.0, args.duration * 0.55)]) {
+        await page.evaluate((time) => window.__setTime(time), tCheck);
+        const f1 = await sampleCanvasThumb(page);
+        await page.evaluate((time) => window.__setTime(time), tCheck + 0.25);
+        const f2 = await sampleCanvasThumb(page);
+        const diff = meanPixelDiff(f1, f2);
+        if (diff < 0.8) {
+          throw new Error(`Scene appears frozen/static at t=${tCheck.toFixed(2)}s (pixel diff=${diff.toFixed(2)} < 0.8)`);
+        }
+      }
+
+      console.log("VALIDATION_OK");
+      return;
+    }
+
+    const totalFrames = Math.max(1, Math.ceil(args.duration * args.fps));
+
+    const benchFrames = Math.min(8, totalFrames);
+    const b0 = Date.now();
+    for (let i = 0; i < benchFrames; i++) {
+      await page.evaluate((time) => window.__setTime(time), (i / benchFrames) * args.duration);
+      await page.screenshot({ type: "jpeg", quality: 90 });
+    }
+    const benchRate = benchFrames / Math.max(0.1, (Date.now() - b0) / 1000);
+    let estMin = totalFrames / Math.max(0.01, benchRate) / 60;
+    console.log(`[drive3d] benchmark @ ${scaleFactor}x: ${benchRate.toFixed(2)} fps -> est ~${estMin.toFixed(1)}m for ${totalFrames} frames`);
+
+    if (estMin > maxRenderMin && scaleFactor > 0.5) {
+      scaleFactor = 0.5;
+      console.log(`[drive3d] est ${estMin.toFixed(1)}m > ${maxRenderMin}m budget; stepping down to ${scaleFactor}x (540x960 -> 1080x1920)`);
       await page.close();
       page = await openScenePage(browser, html, args.width, args.height, scaleFactor, errors);
     }
@@ -132,7 +189,16 @@ async function main() {
       const t = f / args.fps;
       await page.evaluate((time) => window.__setTime(time), t);
       const buf = await page.screenshot({ type: "jpeg", quality: 90 });
-      const framePath = path.join(framesDir, `frame_${String(f).padStart(6, "0")}.jpg`); fs.writeFileSync(framePath, buf); if (!ffmpeg.stdin.write(buf)) { await new Promise((resolve) => ffmpeg.stdin.once("drain", resolve)); } if (f + 1 === 25 \vert{}\vert{} (f + 1) \% 100 === 0 \vert{}\vert{} f + 1 === totalFrames) { const elapsed = (Date.now() - t0) / 1000; const rate = (f + 1) / Math.max(0.1, elapsed); const etaMin = ((totalFrames - (f + 1)) / Math.max(0.01, rate) / 60).toFixed(1); console.log(`[drive3d] frame ${f + 1}/${totalFrames} (${rate.toFixed(2)} fps, ${elapsed.toFixed(0)}s elapsed, ~${etaMin}m left)`);
+      const framePath = path.join(framesDir, `frame_${String(f).padStart(6, "0")}.jpg`);
+      fs.writeFileSync(framePath, buf);
+      if (!ffmpeg.stdin.write(buf)) {
+        await new Promise((resolve) => ffmpeg.stdin.once("drain", resolve));
+      }
+      if (f + 1 === 25 || (f + 1) % 100 === 0 || f + 1 === totalFrames) {
+        const elapsed = (Date.now() - t0) / 1000;
+        const rate = (f + 1) / Math.max(0.1, elapsed);
+        const etaMin = ((totalFrames - (f + 1)) / Math.max(0.01, rate) / 60).toFixed(1);
+        console.log(`[drive3d] frame ${f + 1}/${totalFrames} (${rate.toFixed(2)} fps, ${elapsed.toFixed(0)}s elapsed, ~${etaMin}m left)`);
       }
     }
 
