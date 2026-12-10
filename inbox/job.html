@@ -3,957 +3,358 @@
 <head>
 <script id="job-meta" type="application/json">
 {
-  "mode": "3d",
-  "style": "ricks_clips_3d",
-  "title": "SOLID SHADOW CITY",
-  "title_lines": ["SOLID", "SHADOW CITY"],
-  "topic": "Surviving 24 hours in a city where every shadow is solid",
+  "mode": "2d",
+  "style": "chaotic_stickman_2d",
+  "title": "You Sent Her The Screenshot",
+  "title_lines": ["WRONG CHAT.", "VERY WRONG."],
+  "topic": "You accidentally send a screenshot of someone's chat right back to them",
   "hashtags": ["shorts", "storytime", "animation"],
   "beats": [
-    { "spoken": "In this city, every shadow turns into solid obsidian steel.", "fx": ["impact"] },
-    { "spoken": "Leo stepped outside at dawn and slammed straight into a tree's shadow.", "fx": ["whoosh", "impact"] },
-    { "spoken": "He laughed it off until a passing car's shadow sliced his shoe.", "fx": ["pop"] },
-    { "spoken": "By noon, the sun shrank every shadow, so Leo sprinted for supplies.", "fx": ["whoosh"] },
-    { "spoken": "At four PM, skyscraper shadows stretched across the street like iron walls.", "fx": ["impact"] },
-    { "spoken": "People got trapped inside dark alleys, banging against air made of stone.", "fx": ["whoosh"] },
-    { "spoken": "Leo grabbed a high-powered flashlight and blasted his own path clear.", "fx": ["pop"] },
-    { "spoken": "Then at sunset, the streetlights flickered on and cast shadows from behind him.", "fx": ["impact"] },
-    { "spoken": "Leo's own shadow rose up behind his back like a towering black cage.", "fx": ["whoosh", "impact"] },
-    { "spoken": "His flashlight battery hit one percent with ten minutes left till midnight.", "fx": ["pop"] },
-    { "spoken": "And right before the bulb died, the sky went pitch black everywhere at once.", "fx": ["impact"] }
+    { "spoken": "You just screenshotted Jessica's text, and sent it straight to Jessica.", "fx": ["impact"] },
+    { "spoken": "She starts typing. You sweat like a rotisserie chicken.", "fx": ["pop"] },
+    { "spoken": "She asks, why did you send me my own message?", "fx": ["whoosh"] },
+    { "spoken": "You claim your phone got hacked.", "fx": ["pop"] },
+    { "spoken": "She asks, by who? You panic and say, the government.", "fx": ["whoosh"] },
+    { "spoken": "You slam down forty pages of completely fake evidence.", "fx": ["impact"] },
+    { "spoken": "Jessica goes quiet, then whispers, how did you find out?", "fx": ["whoosh"] },
+    { "spoken": "Your face turns ghost white. Find out what?", "fx": ["pop"] },
+    { "spoken": "Turns out Jessica is an actual secret agent.", "fx": ["impact"] },
+    { "spoken": "A black van smashes straight through your bedroom wall.", "fx": ["impact", "whoosh"] },
+    { "spoken": "Then your mom climbs out and says, you screenshotted me too?", "fx": ["impact", "pop"] }
   ]
 }
 </script>
 <meta charset="utf-8">
-<title>SOLID SHADOW CITY</title>
+<title>You Sent Her The Screenshot</title>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@700;900&display=swap" rel="stylesheet">
 <style>
-html, body {
-  margin: 0;
-  padding: 0;
-  width: 1080px;
-  height: 1920px;
-  overflow: hidden;
-  background: #0b1020;
-}
-canvas {
-  display: block;
-  width: 1080px;
-  height: 1920px;
-}
-.overlay-text {
-  position: absolute;
-  left: 44px;
-  right: 44px;
-  text-align: center;
-  font-family: 'Anton', Impact, sans-serif;
-  text-transform: uppercase;
-  color: #ffffff;
-  paint-order: stroke fill;
-  -webkit-text-stroke: 18px #000000;
-  line-height: 1.12;
-  pointer-events: none;
-  letter-spacing: 1px;
-}
-#title {
-  top: 200px;
-  font-size: 124px;
-}
-#title div + div {
-  color: #ffe14d;
-}
-#caption {
-  bottom: 380px;
-  font-size: 86px;
-}
-#end {
-  top: 260px;
-  font-size: 84px;
-  color: #ffe14d;
-  display: none;
-}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#f8f6f1}
+canvas{display:block}
+.o{position:absolute;left:40px;right:40px;text-align:center;font-family:Anton,Impact,sans-serif;text-transform:uppercase;color:#fff;-webkit-text-stroke:18px #111;paint-order:stroke fill;line-height:1.15}
+#title{top:170px;font-size:130px}
+#title div+div{color:#facc15}
+#caption{bottom:380px;font-size:86px}
+#end{top:230px;font-size:84px;color:#facc15;display:none}
 </style>
 </head>
 <body>
-<div id="title" class="overlay-text"></div>
-<div id="caption" class="overlay-text"></div>
-<div id="end" class="overlay-text">FOLLOW FOR PART 2</div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="title" class="o"></div>
+<div id="caption" class="o"></div>
+<div id="end" class="o">FOLLOW FOR PART 2</div>
 <script>
-(function () {
-  var META = JSON.parse(document.getElementById("job-meta").textContent);
+const META = JSON.parse(document.getElementById('job-meta').textContent);
+const g = document.getElementById('c').getContext('2d');
+const INK = '#111', RED = '#ef4444', YEL = '#facc15', SKIN = '#ffe0b5';
 
-  function clamp(v, lo, hi) {
-    return v < lo ? lo : v > hi ? hi : v;
-  }
-  function lerp(a, b, k) {
-    return a + (b - a) * clamp(k, 0, 1);
-  }
-  function smoothstep(a, b, x) {
-    var k = clamp((x - a) / (b - a || 1), 0, 1);
-    return k * k * (3 - 2 * k);
-  }
-  function hash(n) {
-    var s = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
-    return s - Math.floor(s);
-  }
+const clamp = v => Math.max(0, Math.min(1, v));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = v => { v = clamp(v); return v * v * (3 - 2 * v); };
+const back = v => { v = clamp(v) - 1; return 1 + 2.7 * v * v * v + 1.7 * v * v; };
+const hash = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 
-  function getTimeline() {
-    if (Array.isArray(window.__TIMED_BEATS__) && window.__TIMED_BEATS__.length) {
-      return window.__TIMED_BEATS__;
+function line(pts, w = 16, col = INK) {
+  g.strokeStyle = col; g.lineWidth = w; g.lineCap = g.lineJoin = 'round';
+  g.beginPath();
+  pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
+  g.stroke();
+}
+function shape(fill, w, path) {
+  g.beginPath(); path();
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (w) { g.strokeStyle = INK; g.lineWidth = w; g.lineJoin = 'round'; g.stroke(); }
+}
+const oval = (x, y, rx, ry, fill, w) => shape(fill, w, () => g.ellipse(x, y, rx, ry, 0, 0, 7));
+const rect = (x, y, w, h, fill, lw, r = 12) => shape(fill, lw, () => {
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r);
+});
+function text(s, x, y, size, col = INK, rot = 0, font = 'Anton') {
+  g.save(); g.translate(x, y); g.rotate(rot);
+  g.font = size + 'px ' + font + ', sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = col; g.fillText(s, 0, 0); g.restore();
+}
+function bubble(lines, x, y, w, tx, ty, k = 1, size = 52, fill = '#fff') {
+  if (k <= 0) return;
+  const h = lines.length * size * 1.25 + 50;
+  g.save(); g.translate(x, y); g.scale(back(k), back(k));
+  shape(fill, 9, () => { g.moveTo(-40, 0); g.lineTo(tx - x, ty - y); g.lineTo(40, 0); });
+  rect(-w / 2, -h / 2, w, h, fill, 9, 40);
+  lines.forEach((l, i) => text(l, 0, (i - (lines.length - 1) / 2) * size * 1.25, size));
+  g.restore();
+}
+function burst(word, x, y, r, k, col = YEL) {
+  if (k <= 0) return;
+  g.save(); g.translate(x, y); g.scale(back(k), back(k));
+  shape(col, 10, () => {
+    for (let i = 0; i < 24; i++) {
+      const a = i / 24 * Math.PI * 2, d = i % 2 ? r * .68 : r;
+      g.lineTo(Math.cos(a) * d * 1.35, Math.sin(a) * d * .75);
     }
-    var n = META.beats.length;
-    var dur = typeof window.__DUR__ === "number" && window.__DUR__ > 0 ? window.__DUR__ : n * 4.2;
-    var step = dur / n;
-    return META.beats.map(function (b, i) {
-      return {
-        start: i * step,
-        end: (i + 1) * step,
-        spoken: b.spoken,
-        fx: b.fx || []
-      };
+    g.closePath();
+  });
+  text(word, 0, 0, r * .48, INK, -.08);
+  g.restore();
+}
+function sweat(x, y, t, n, spread) {
+  for (let i = 0; i < n; i++) {
+    const p = (t * 1.6 + hash(i)) % 1, side = i % 2 ? 1 : -1;
+    const dx = x + side * (95 + p * spread * (.4 + hash(i + 9)));
+    const dy = y - 60 + p * p * 220 - hash(i + 3) * 40;
+    shape('#60a5fa', 5, () => {
+      g.moveTo(dx, dy - 28);
+      g.quadraticCurveTo(dx + 22, dy + 12, dx, dy + 14);
+      g.quadraticCurveTo(dx - 22, dy + 12, dx, dy - 28);
     });
   }
+}
 
-  function getWords(timedBeats, dur) {
-    if (Array.isArray(window.__WORDS__) && window.__WORDS__.length) {
-      return window.__WORDS__;
+/* stickman: (x,y) is the hip. face = smile | panic | flat | shock | smug | angry */
+function man(x, y, o = {}) {
+  const { s = 1, face = 'smile', skin = SKIN, hair, shades, t = 0 } = o;
+  const arms = o.arms || [[-120, -60], [120, -60]];
+  g.save(); g.translate(x, y); g.scale(s, s);
+  line([[-85, 220], [0, 0], [85, 220]], 20);
+  line([[0, 0], [0, -190]], 20);
+  arms.forEach((a, i) => {
+    line([[0, -155], [a[0] * .55 + (i ? 25 : -25), (a[1] - 155) / 2 + 35], a], 18);
+    oval(a[0], a[1], 17, 17, skin, 7);
+  });
+  if (hair) oval(0, -285, 125, 140, hair, 8);
+  oval(0, -280, 100, 100, skin, 13);
+  if (hair) shape(hair, 7, () => { g.arc(0, -290, 100, Math.PI * 1.05, Math.PI * 1.95); g.quadraticCurveTo(0, -320, -98, -306); });
+  const big = face === 'panic' || face === 'shock';
+  [-36, 36].forEach((e, i) => {
+    if (shades) { rect(e - 34, -312, 68, 40, INK, 0); return; }
+    oval(e, -292, big ? 28 : 16, big ? 32 : 18, '#fff', 6);
+    const jit = face === 'panic' ? Math.sin(t * 40 + i) * 5 : 0;
+    oval(e + jit, -290, big ? 6 : 9, big ? 6 : 9, INK);
+    if (face === 'angry') line([[e - 28, -345 + i * 24], [e + 28, -321 - i * 24]], 10);
+    if (face === 'flat') line([[e - 22, -304], [e + 22, -304]], 10);
+  });
+  if (shades) line([[-5, -296], [5, -296]], 8);
+  if (face === 'smile') shape(null, 9, () => g.arc(0, -250, 36, .3, 2.84));
+  if (face === 'smug') line([[-30, -232], [5, -228], [38, -250]], 9);
+  if (face === 'flat') line([[-28, -232], [28, -232]], 9);
+  if (face === 'shock') oval(0, -224, 24, 32 + Math.sin(t * 9) * 4, INK);
+  if (face === 'panic') line([[-45, -225], [-28, -240], [-10, -222], [8, -240], [26, -222], [45, -238]], 8);
+  if (face === 'angry') shape(null, 10, () => g.arc(0, -205, 30, 3.6, 5.8));
+  g.restore();
+}
+function phone(x, y, s, rot, msgs) {
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
+  rect(-230, -380, 460, 760, INK, 0, 60);
+  rect(-210, -355, 420, 710, '#fff', 0, 40);
+  text('JESSICA', 0, -305, 52);
+  line([[-190, -265], [190, -265]], 4);
+  msgs.forEach(m => {
+    if (m.k <= 0) return;
+    g.save(); g.translate(m.me ? 35 : -35, m.y); g.scale(back(m.k), back(m.k));
+    rect(-155, -m.h / 2, 310, m.h, m.me ? '#3b82f6' : '#e5e7eb', 6, 30);
+    m.t.forEach((l, i) => text(l, 0, (i - (m.t.length - 1) / 2) * 44, 36, m.me ? '#fff' : INK));
+    g.restore();
+  });
+  g.restore();
+}
+const floor = () => line([[-200, 1300], [1280, 1296]], 10);
+
+/* one scene per beat: p = 0..1 progress, e = seconds into beat */
+const SCENES = [
+  (p, e, t) => { // wrong chat
+    phone(540, 850, 1.15, Math.sin(t * 3) * .02, [
+      { t: ['ugh my boss', 'is so weird'], y: -150, h: 120, k: 1 },
+      { t: ['[SCREENSHOT]', 'look what she said'], y: 60, h: 130, me: true, k: (p - .45) * 6 }
+    ]);
+    const tap = ease((p - .25) / .2);
+    line([[1100, 1500], [lerp(980, 700, tap), lerp(1300, 1020, tap)]], 60);
+    burst('SENT!', 720, 1190, 150, (p - .6) * 5, RED);
+  },
+  (p, e, t) => { // typing and rotisserie
+    floor();
+    for (let i = 0; i < 5; i++) {
+      const fx = 340 + i * 100, h = 70 + Math.sin(t * 14 + i * 2) * 30;
+      shape(i % 2 ? RED : YEL, 7, () => { g.moveTo(fx - 50, 1295); g.lineTo(fx, 1295 - h); g.lineTo(fx + 50, 1295); });
     }
-    var out = [];
-    timedBeats.forEach(function (b) {
-      var parts = String(b.spoken || "").trim().split(/\s+/).filter(Boolean);
-      if (!parts.length) return;
-      var span = Math.max(0.2, b.end - b.start);
-      var wdur = span / parts.length;
-      parts.forEach(function (w, idx) {
-        out.push({
-          word: w,
-          start: b.start + idx * wdur,
-          end: b.start + (idx + 1) * wdur
-        });
-      });
+    line([[120, 930], [960, 930]], 18, '#78716c');
+    g.save(); g.translate(540, 930); g.rotate(e * 2.4);
+    man(0, 90, { face: 'panic', t, arms: [[-30, -20], [30, -20]] });
+    g.restore();
+    sweat(540, 880, t, 14, 300);
+    bubble(['Jessica is typing' + '.'.repeat(1 + Math.floor(t * 4) % 3)], 540, 520, 640, 800, 640, p * 4);
+  },
+  (p, e, t) => { // she asks
+    floor();
+    const x = lerp(1300, 700, back(e * 2));
+    man(x, 1080, { hair: '#7c2d12', face: 'flat', arms: [[-210, -190], [90, -20]] });
+    phone(x - 255, 890, .28, -.15, [{ t: ['???'], y: 0, h: 90, k: 1 }]);
+    man(240, 1080, { face: 'panic', t, s: .85, arms: [[-100, -300], [100, -300]] });
+    sweat(240, 840, t, 7, 90);
+    bubble(['WHY DID YOU SEND ME', 'MY OWN MESSAGE?'], 600, 520, 740, x, 650, (p - .15) * 4);
+  },
+  (p, e, t) => { // hacked
+    floor();
+    man(540, 1080, { face: 'smug', arms: [[-230, -250 + Math.sin(t * 12) * 30], [170, -120]] });
+    phone(760, 950, .35, e * 7, [{ t: ['HACKED'], y: 0, h: 100, k: 1 }]);
+    for (let i = 0; i < 14; i++) {
+      const y = 500 + (hash(i) * 700 + t * 500) % 750;
+      text(i % 2 ? '1010' : '0110', 60 + i * 74, y, 44, '#16a34a');
+    }
+    bubble(['I GOT HACKED.'], 420, 520, 540, 520, 690, p * 5);
+  },
+  (p, e, t) => { // government
+    floor();
+    const late = p > .55;
+    man(790, 1080, { hair: '#7c2d12', face: late ? 'shock' : 'angry', t });
+    man(290, 1080, { face: 'panic', t, arms: [[-190, -330 + Math.sin(t * 20) * 50], [190, -330 - Math.sin(t * 20) * 50]] });
+    sweat(290, 800, t, 10, 130);
+    bubble(['BY WHO?'], 760, 540, 340, 790, 680, p * 6);
+    if (late) burst('THE GOVERNMENT', 440, 520, 230, (p - .55) * 5);
+  },
+  (p, e, t) => { // slam evidence
+    const hit = ease(p / .18);
+    man(540, 880, { face: 'angry', arms: [[-250, lerp(-420, 60, hit)], [250, lerp(-420, 60, hit)]] });
+    rect(130, 940, 820, 60, '#b45309', 11);
+    line([[200, 1000], [180, 1300]], 34); line([[880, 1000], [900, 1300]], 34);
+    for (let i = 0; i < 12; i++) rect(390 + hash(i) * 40, lerp(300, 920 - i * 12, hit), 260, 18, '#fff', 5, 3);
+    for (let i = 0; i < 22; i++) {
+      const k = Math.max(0, e - .2);
+      if (!k) break;
+      g.save();
+      g.translate(540 + (hash(i) - .5) * 1100 * Math.min(1, k), 900 - hash(i + 5) * 600 * Math.min(1, k) + k * k * 60);
+      g.rotate(k * 3 * (hash(i + 2) - .5));
+      rect(-55, -70, 110, 140, '#fff', 6, 4);
+      text(i % 3 ? 'PROOF' : 'TOP SECRET', 0, 0, 24, RED);
+      g.restore();
+    }
+    burst('SLAM!', 540, 1170, 160, (p - .18) * 6, RED);
+  },
+  (p, e, t) => { // whisper close-up
+    g.fillStyle = 'rgba(17,17,17,' + .35 * ease(p * 3) + ')'; g.fillRect(-500, -500, 2100, 3000);
+    man(lerp(900, 690, ease(p)), 1380, { s: 1.5, hair: '#7c2d12', face: 'flat', arms: [[-120, -250], [60, 0]] });
+    text('. . .', 300, 650, 120, '#fff');
+    bubble(['how did you', 'find out?'], 300, 870, 400, 560, 960, (p - .45) * 4, 48);
+  },
+  (p, e, t) => { // ghost white
+    const w = ease(p * 2);
+    const skin = 'rgb(' + [255, lerp(224, 255, w), lerp(181, 255, w)].map(Math.round) + ')';
+    man(540, 1550, { s: 2.3, face: 'shock', skin, t, arms: [[-190, -230], [190, -230]] });
+    sweat(540, 850, t, 12, 260);
+    if (p > .55) bubble(['FIND OUT WHAT?'], 540, 520, 600, 540, 660, (p - .55) * 5);
+    const gy = 800 - e * 100;
+    g.globalAlpha = .6; oval(880, gy, 80, 100, '#fff', 7); text('x   x', 880, gy - 20, 44); g.globalAlpha = 1;
+  },
+  (p, e, t) => { // secret agent reveal
+    for (let i = 0; i < 20; i++) {
+      const a = i / 20 * 6.283 + t * .5;
+      shape(i % 2 ? YEL : RED, 0, () => { g.moveTo(540, 850); g.arc(540, 850, 1500, a, a + .31); });
+    }
+    floor();
+    const on = p > .25;
+    man(540, 1080, { hair: on ? INK : '#7c2d12', face: 'smug', shades: on, arms: [[-150, -80], [170, -260]] });
+    if (on) {
+      rect(690, 790, 130, 95, YEL, 9);
+      text('AGENT', 755, 838, 40);
+      rect(488, 900, 104, 180, INK, 0);
+      line([[540, 900], [540, 980]], 20, RED);
+    }
+    burst('SECRET AGENT', 540, 520, 230, (p - .35) * 4, '#fff');
+  },
+  (p, e, t) => { // van through wall
+    for (let r = 0; r < 12; r++)
+      for (let c = -1; c < 7; c++) rect(c * 200 + (r % 2) * 100, 450 + r * 72, 196, 68, '#fca5a5', 5, 4);
+    floor();
+    const k = ease(p / .4), x = lerp(1600, 520, k);
+    if (k > .3) oval(640, 920, 450 * k, 380 * k, '#f8f6f1', 12);
+    rect(x - 300, 830, 650, 350, INK, 0, 50);
+    rect(x - 260, 870, 170, 130, '#93c5fd', 8);
+    text('TOTALLY NOT A VAN', x + 100, 1060, 40, '#fff');
+    [-170, 220].forEach(dx => {
+      oval(x + dx, 1200, 90, 90, '#444', 14);
+      line([[x + dx, 1200], [x + dx + Math.cos(t * 15) * 70, 1200 + Math.sin(t * 15) * 70]], 14, '#ddd');
     });
-    return out;
-  }
-
-  var titleEl = document.getElementById("title");
-  var captionEl = document.getElementById("caption");
-  var endEl = document.getElementById("end");
-  var titleLines = Array.isArray(window.__TITLE_LINES__) && window.__TITLE_LINES__.length
-    ? window.__TITLE_LINES__
-    : (META.title_lines || [META.title]);
-  titleEl.innerHTML = titleLines.map(function (l) {
-    return "<div>" + String(l).replace(/</g, "<") + "</div>";
-  }).join("");
-
-  // Scene & Renderer
-  var scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x88c8ff);
-  scene.fog = new THREE.FogExp2(0x88c8ff, 0.014);
-
-  var camera = new THREE.PerspectiveCamera(46, 1080 / 1920, 0.1, 220);
-  var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-  renderer.setSize(1080, 1920, false);
-  renderer.setPixelRatio(1);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
-  document.body.insertBefore(renderer.domElement, titleEl);
-
-  // Lights
-  var hemiLight = new THREE.HemisphereLight(0xdff2ff, 0x263248, 0.95);
-  scene.add(hemiLight);
-
-  var sunLight = new THREE.DirectionalLight(0xfff3d6, 1.45);
-  sunLight.position.set(18, 22, 10);
-  sunLight.castShadow = true;
-  sunLight.shadow.mapSize.width = 1024;
-  sunLight.shadow.mapSize.height = 1024;
-  sunLight.shadow.camera.near = 1;
-  sunLight.shadow.camera.far = 90;
-  sunLight.shadow.camera.left = -28;
-  sunLight.shadow.camera.right = 28;
-  sunLight.shadow.camera.top = 28;
-  sunLight.shadow.camera.bottom = -28;
-  scene.add(sunLight);
-
-  // Sun / Moon disc in sky
-  var sunDisc = new THREE.Mesh(
-    new THREE.SphereGeometry(2.4, 16, 16),
-    new THREE.MeshBasicMaterial({ color: 0xffe484 })
-  );
-  scene.add(sunDisc);
-
-  // Sky gradient dome
-  var skyCanvas = document.createElement("canvas");
-  skyCanvas.width = 64;
-  skyCanvas.height = 256;
-  var skyCtx = skyCanvas.getContext("2d");
-  var skyGrad = skyCtx.createLinearGradient(0, 0, 0, 256);
-  skyGrad.addColorStop(0, "#1d4ed8");
-  skyGrad.addColorStop(0.55, "#60a5fa");
-  skyGrad.addColorStop(1, "#fde68a");
-  skyCtx.fillStyle = skyGrad;
-  skyCtx.fillRect(0, 0, 64, 256);
-  var skyTex = new THREE.CanvasTexture(skyCanvas);
-  var skyDome = new THREE.Mesh(
-    new THREE.SphereGeometry(110, 24, 16),
-    new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })
-  );
-  scene.add(skyDome);
-
-  // Ground, Road & Sidewalks
-  var ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(140, 160),
-    new THREE.MeshStandardMaterial({ color: 0x3b4252, roughness: 0.92 })
-  );
-  ground.rotation.x = -Math.PI / 2;
-  ground.receiveShadow = true;
-  scene.add(ground);
-
-  var roadMat = new THREE.MeshStandardMaterial({ color: 0x1e222b, roughness: 0.85 });
-  var road = new THREE.Mesh(new THREE.BoxGeometry(9.5, 0.08, 120), roadMat);
-  road.position.set(0, 0.04, -20);
-  road.receiveShadow = true;
-  scene.add(road);
-
-  var sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x9aa4b2, roughness: 0.9 });
-  [-6.8, 6.8].forEach(function (sx) {
-    var sw = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.16, 120), sidewalkMat);
-    sw.position.set(sx, 0.08, -20);
-    sw.receiveShadow = true;
-    scene.add(sw);
-  });
-
-  var dashMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
-  for (var dz = 25; dz >= -70; dz -= 4.5) {
-    var dash = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.02, 2.0), dashMat);
-    dash.position.set(0, 0.09, dz);
-    scene.add(dash);
-  }
-
-  // Building window texture
-  function makeWindowTex(litColor, bgColor) {
-    var c = document.createElement("canvas");
-    c.width = 256;
-    c.height = 512;
-    var ctx = c.getContext("2d");
-    ctx.fillStyle = bgColor;
-    ctx.fillRect(0, 0, 256, 512);
-    for (var row = 0; row < 10; row++) {
-      for (var col = 0; col < 4; col++) {
-        var on = hash(row * 7 + col * 13) > 0.28;
-        ctx.fillStyle = on ? litColor : "#1f2937";
-        ctx.fillRect(20 + col * 58, 22 + row * 48, 36, 30);
-      }
+    for (let i = 0; i < 26 && k > .4; i++) {
+      const q = Math.min(1, e - .15);
+      rect(600 + (hash(i) - .5) * 1200 * q, 850 + (hash(i + 7) - .7) * 800 * q + q * q * 250, 70, 40, '#fca5a5', 6, 4);
     }
-    var t = new THREE.CanvasTexture(c);
-    return t;
+    man(130, 1130, { s: .65, face: 'shock', t, arms: [[-150, -350], [150, -350]] });
+    burst('CRASH!', 540, 650, 210, (p - .35) * 5);
+  },
+  (p, e, t) => { // mom twist
+    floor();
+    rect(560, 650, 560, 580, INK, 0, 40);
+    rect(610, 700, 330, 480, '#374151', 8);
+    const x = lerp(860, 660, ease(p * 2.5));
+    man(x, 1080, { hair: '#9ca3af', face: 'angry', shades: p < .35, arms: [[-190, -200], [90, -10]] });
+    phone(x - 235, 880, .3, -.1, [{ t: ['MOM??'], y: 0, h: 100, k: 1 }]);
+    man(230, 1100 + ease((p - .7) * 4) * 90, { s: .8, face: p > .7 ? 'panic' : 'shock', skin: '#fff', t });
+    sweat(230, 880, t, 9, 100);
+    bubble(['YOU SCREENSHOTTED', 'ME TOO?'], 540, 520, 660, x, 690, (p - .45) * 5, 56, YEL);
   }
+];
 
-  var bldgConfigs = [
-    { x: -13.5, z: 8, w: 7, h: 16, d: 8, c: "#334155", wc: "#fef08a" },
-    { x: -14.0, z: -6, w: 8, h: 24, d: 9, c: "#475569", wc: "#bae6fd" },
-    { x: -13.5, z: -20, w: 7.5, h: 19, d: 8, c: "#3b495e", wc: "#fde68a" },
-    { x: -14.0, z: -34, w: 8, h: 26, d: 9, c: "#2f3c4f", wc: "#fef08a" },
-    { x: 13.5, z: 6, w: 7.5, h: 18, d: 8, c: "#3f4c5c", wc: "#fde68a" },
-    { x: 14.0, z: -8, w: 8, h: 28, d: 9, c: "#334155", wc: "#bae6fd" },
-    { x: 13.5, z: -22, w: 7, h: 21, d: 8, c: "#475569", wc: "#fef08a" },
-    { x: 14.0, z: -36, w: 8, h: 25, d: 9, c: "#2e3a4d", wc: "#fde68a" }
-  ];
+/* camera per beat: start zoom, x, y, end zoom, x, y */
+const CAM = [
+  [1, 540, 900, 1.18, 580, 950], [1.2, 540, 850, .98, 540, 880], [1, 460, 880, 1.1, 600, 850],
+  [1.2, 540, 850, 1, 540, 880], [1, 640, 860, 1.12, 440, 850], [1.15, 540, 920, .98, 540, 900],
+  [1, 540, 900, 1.2, 500, 920], [1, 540, 900, 1.35, 540, 860], [1.3, 540, 820, 1, 540, 880],
+  [.98, 540, 900, 1.08, 520, 920], [1, 580, 880, 1.15, 500, 840]
+];
 
-  var shadowWalls = [];
-  var solidShadowMat = new THREE.MeshStandardMaterial({
-    color: 0x05060a,
-    roughness: 0.15,
-    metalness: 0.78,
-    emissive: 0x070a14
-  });
-
-  bldgConfigs.forEach(function (b) {
-    var tex = makeWindowTex(b.wc, b.c);
-    var mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.75 });
-    var mesh = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), mat);
-    mesh.position.set(b.x, b.h / 2, b.z);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    scene.add(mesh);
-
-    var roof = new THREE.Mesh(
-      new THREE.BoxGeometry(b.w + 0.4, 0.6, b.d + 0.4),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 })
-    );
-    roof.position.set(b.x, b.h + 0.3, b.z);
-    scene.add(roof);
-
-    // Solid shadow wall cast by building
-    var sw = new THREE.Mesh(new THREE.BoxGeometry(1, 0.35, b.d * 0.92), solidShadowMat);
-    sw.position.set(b.x, 0.2, b.z);
-    scene.add(sw);
-    shadowWalls.push({ mesh: sw, bx: b.x, bh: b.h, bd: b.d, side: b.x < 0 ? 1 : -1 });
-  });
-
-  // Trees along sidewalk
-  var treePositions = [
-    { x: -6.2, z: 12 },
-    { x: -6.2, z: -12 },
-    { x: 6.2, z: 2 },
-    { x: 6.2, z: -26 }
-  ];
-  var treeShadows = [];
-  treePositions.forEach(function (tp, idx) {
-    var grp = new THREE.Group();
-    grp.position.set(tp.x, 0, tp.z);
-    var trunk = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.28, 0.36, 2.2, 8),
-      new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 })
-    );
-    trunk.position.y = 1.1;
-    trunk.castShadow = true;
-    grp.add(trunk);
-
-    var crown = new THREE.Mesh(
-      new THREE.SphereGeometry(1.35, 12, 10),
-      new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.75 })
-    );
-    crown.position.y = 2.85;
-    crown.castShadow = true;
-    grp.add(crown);
-    scene.add(grp);
-
-    var tShad = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.5, 1.9), solidShadowMat);
-    tShad.position.set(tp.x + (tp.x < 0 ? 1.8 : -1.8), 0.75, tp.z);
-    scene.add(tShad);
-    treeShadows.push(tShad);
-  });
-
-  // Streetlamps
-  var lampBulbs = [];
-  var lampCones = [];
-  [-5.2, 5.2].forEach(function (lx) {
-    [-16, -2, 12].forEach(function (lz) {
-      var pole = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.1, 0.12, 5.4, 8),
-        new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6, roughness: 0.4 })
-      );
-      pole.position.set(lx, 2.7, lz);
-      scene.add(pole);
-
-      var arm = new THREE.Mesh(
-        new THREE.BoxGeometry(lx < 0 ? 1.3 : -1.3, 0.1, 0.1),
-        new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6 })
-      );
-      arm.position.set(lx + (lx < 0 ? 0.55 : -0.55), 5.3, lz);
-      scene.add(arm);
-
-      var bulbMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8 });
-      var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), bulbMat);
-      bulb.position.set(lx + (lx < 0 ? 1.05 : -1.05), 5.15, lz);
-      scene.add(bulb);
-      lampBulbs.push(bulbMat);
-
-      var coneMat = new THREE.MeshBasicMaterial({
-        color: 0xfef08a,
-        transparent: true,
-        opacity: 0.0,
-        depthWrite: false,
-        side: THREE.DoubleSide
-      });
-      var cone = new THREE.Mesh(new THREE.ConeGeometry(2.4, 5.0, 14, 1, true), coneMat);
-      cone.position.set(bulb.position.x, 2.6, lz);
-      scene.add(cone);
-      lampCones.push(coneMat);
+function timing() {
+  let beats = window.__TIMED_BEATS__;
+  if (!beats) {
+    let a = 0;
+    beats = META.beats.map(b => {
+      const s = a; a += b.spoken.split(' ').length * .37 + .7;
+      return { start: s, end: a, spoken: b.spoken, fx: b.fx };
     });
-  });
-
-  // Passing Car + its solid shadow blade
-  var carGroup = new THREE.Group();
-  var carBody = new THREE.Mesh(
-    new THREE.BoxGeometry(2.1, 0.85, 4.1),
-    new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35, metalness: 0.3 })
-  );
-  carBody.position.y = 0.65;
-  carBody.castShadow = true;
-  carGroup.add(carBody);
-  var carCabin = new THREE.Mesh(
-    new THREE.BoxGeometry(1.75, 0.72, 2.1),
-    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.25 })
-  );
-  carCabin.position.set(0, 1.38, -0.2);
-  carGroup.add(carCabin);
-  [[-1.05, 0.35, 1.3], [1.05, 0.35, 1.3], [-1.05, 0.35, -1.3], [1.05, 0.35, -1.3]].forEach(function (wp) {
-    var wheel = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.36, 0.36, 0.26, 12),
-      new THREE.MeshStandardMaterial({ color: 0x111827 })
-    );
-    wheel.rotation.z = Math.PI / 2;
-    wheel.position.set(wp[0], wp[1], wp[2]);
-    carGroup.add(wheel);
-  });
-  var carShadowBlade = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 4.3), solidShadowMat);
-  carShadowBlade.position.set(-2.3, 0.14, 0);
-  carGroup.add(carShadowBlade);
-  carGroup.position.set(2.2, 0, -30);
-  scene.add(carGroup);
-
-  // Expressive CanvasTexture Face Generator
-  function makeFaceTexture(mood, blink) {
-    var c = document.createElement("canvas");
-    c.width = 256;
-    c.height = 256;
-    var ctx = c.getContext("2d");
-    ctx.fillStyle = "#fbd3b6";
-    ctx.fillRect(0, 0, 256, 256);
-
-    // Subtle cheek blush
-    ctx.fillStyle = "rgba(244, 114, 182, 0.22)";
-    ctx.beginPath();
-    ctx.arc(62, 152, 20, 0, Math.PI * 2);
-    ctx.arc(194, 152, 20, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Eyes
-    if (blink) {
-      ctx.strokeStyle = "#111827";
-      ctx.lineWidth = 10;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(64, 112); ctx.lineTo(100, 112);
-      ctx.moveTo(156, 112); ctx.lineTo(192, 112);
-      ctx.stroke();
-    } else {
-      var eyeR = (mood === "shocked" || mood === "terrified" || mood === "panicked") ? 24 : 17;
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(82, 110, eyeR, 0, Math.PI * 2);
-      ctx.arc(174, 110, eyeR, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = "#111827";
-      ctx.stroke();
-
-      var pupR = (mood === "shocked" || mood === "terrified") ? 7 : 10;
-      ctx.fillStyle = "#111827";
-      ctx.beginPath();
-      ctx.arc(82, 112, pupR, 0, Math.PI * 2);
-      ctx.arc(174, 112, pupR, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(78, 107, 3.5, 0, Math.PI * 2);
-      ctx.arc(170, 107, 3.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Eyebrows
-    ctx.strokeStyle = "#1f2937";
-    ctx.lineWidth = 10;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    if (mood === "determined" || mood === "smug") {
-      ctx.moveTo(58, 82); ctx.lineTo(104, 92);
-      ctx.moveTo(198, 82); ctx.lineTo(152, 92);
-    } else if (mood === "shocked" || mood === "panicked" || mood === "terrified") {
-      ctx.moveTo(58, 72); ctx.quadraticCurveTo(82, 58, 104, 72);
-      ctx.moveTo(152, 72); ctx.quadraticCurveTo(174, 58, 198, 72);
-    } else {
-      ctx.moveTo(60, 82); ctx.lineTo(104, 82);
-      ctx.moveTo(152, 82); ctx.lineTo(196, 82);
-    }
-    ctx.stroke();
-
-    // Mouth
-    ctx.fillStyle = "#111827";
-    ctx.strokeStyle = "#111827";
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    if (mood === "happy" || mood === "smug") {
-      ctx.arc(128, 162, 34, 0.15 * Math.PI, 0.85 * Math.PI);
-      ctx.stroke();
-    } else if (mood === "shocked" || mood === "terrified") {
-      ctx.ellipse(128, 178, 22, 28, 0, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (mood === "panicked") {
-      ctx.moveTo(94, 184);
-      ctx.quadraticCurveTo(110, 168, 128, 182);
-      ctx.quadraticCurveTo(146, 194, 162, 178);
-      ctx.stroke();
-    } else {
-      ctx.moveTo(102, 176); ctx.lineTo(154, 176);
-      ctx.stroke();
-    }
-
-    // Sweat drop on panicked/terrified
-    if (mood === "panicked" || mood === "terrified") {
-      ctx.fillStyle = "#38bdf8";
-      ctx.beginPath();
-      ctx.moveTo(214, 74);
-      ctx.quadraticCurveTo(228, 98, 214, 104);
-      ctx.quadraticCurveTo(200, 98, 214, 74);
-      ctx.fill();
-    }
-
-    var tex = new THREE.CanvasTexture(c);
-    return tex;
   }
-
-  var faceMoods = ["happy", "shocked", "panicked", "smug", "determined", "terrified"];
-  var faceTexMap = {};
-  faceMoods.forEach(function (m) {
-    faceTexMap[m] = {
-      open: makeFaceTexture(m, false),
-      blink: makeFaceTexture(m, true)
-    };
-  });
-
-  // Articulated Character Builder
-  function buildCharacter(shirtColor, pantsColor, hairColor) {
-    var root = new THREE.Group();
-    var bodyPivot = new THREE.Group();
-    root.add(bodyPivot);
-
-    var torso = new THREE.Mesh(
-      new THREE.BoxGeometry(0.95, 1.15, 0.55),
-      new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.65 })
-    );
-    torso.position.y = 1.55;
-    torso.castShadow = true;
-    bodyPivot.add(torso);
-
-    var headGroup = new THREE.Group();
-    headGroup.position.set(0, 2.55, 0);
-    bodyPivot.add(headGroup);
-
-    var skinMat = new THREE.MeshStandardMaterial({ color: 0xfbd3b6, roughness: 0.7 });
-    var faceMat = new THREE.MeshStandardMaterial({ map: faceTexMap.happy.open, roughness: 0.6 });
-    var headMats = [skinMat, skinMat, skinMat, skinMat, faceMat, skinMat];
-    var headMesh = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.86, 0.86), headMats);
-    headMesh.castShadow = true;
-    headGroup.add(headMesh);
-
-    var hair = new THREE.Mesh(
-      new THREE.BoxGeometry(0.92, 0.28, 0.92),
-      new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.8 })
-    );
-    hair.position.y = 0.42;
-    headGroup.add(hair);
-
-    function makeLimb(w, h, d, col, yOff) {
-      var piv = new THREE.Group();
-      var mesh = new THREE.Mesh(
-        new THREE.BoxGeometry(w, h, d),
-        new THREE.MeshStandardMaterial({ color: col, roughness: 0.7 })
-      );
-      mesh.position.y = yOff;
-      mesh.castShadow = true;
-      piv.add(mesh);
-      return piv;
-    }
-
-    var armL = makeLimb(0.32, 0.95, 0.32, shirtColor, -0.45);
-    armL.position.set(-0.66, 2.08, 0);
-    bodyPivot.add(armL);
-
-    var armR = makeLimb(0.32, 0.95, 0.32, shirtColor, -0.45);
-    armR.position.set(0.66, 2.08, 0);
-    bodyPivot.add(armR);
-
-    var legL = makeLimb(0.38, 0.98, 0.38, pantsColor, -0.49);
-    legL.position.set(-0.24, 0.98, 0);
-    bodyPivot.add(legL);
-
-    var legR = makeLimb(0.38, 0.98, 0.38, pantsColor, -0.49);
-    legR.position.set(0.24, 0.98, 0);
-    bodyPivot.add(legR);
-
-    return {
-      root: root,
-      bodyPivot: bodyPivot,
-      headGroup: headGroup,
-      faceMat: faceMat,
-      armL: armL,
-      armR: armR,
-      legL: legL,
-      legR: legR
-    };
-  }
-
-  var leo = buildCharacter(0x2563eb, 0x1e293b, 0x291d14);
-  scene.add(leo.root);
-
-  // Flashlight in Leo's right hand
-  var flashlightGroup = new THREE.Group();
-  var flashBody = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.09, 0.11, 0.45, 10),
-    new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.5 })
-  );
-  flashBody.rotation.x = Math.PI / 2;
-  flashlightGroup.add(flashBody);
-
-  var flashBeamMat = new THREE.MeshBasicMaterial({
-    color: 0xfef9c3,
-    transparent: true,
-    opacity: 0.0,
-    depthWrite: false,
-    side: THREE.DoubleSide
-  });
-  var flashBeam = new THREE.Mesh(new THREE.ConeGeometry(1.8, 7.5, 16, 1, true), flashBeamMat);
-  flashBeam.rotation.x = -Math.PI / 2;
-  flashBeam.position.z = 3.95;
-  flashlightGroup.add(flashBeam);
-  flashlightGroup.position.set(0, -0.92, 0.25);
-  leo.armR.add(flashlightGroup);
-
-  // Leo's own solid shadow monster behind him
-  var leoShadowWall = new THREE.Mesh(new THREE.BoxGeometry(1.5, 3.6, 0.55), solidShadowMat);
-  leoShadowWall.position.set(0, 1.8, -1.5);
-  leoShadowWall.scale.set(0.01, 0.01, 0.01);
-  scene.add(leoShadowWall);
-
-  // Bystander trapped in alley
-  var bystander = buildCharacter(0xe11d48, 0x334155, 0x111827);
-  bystander.root.position.set(-8.2, 0, -14);
-  bystander.root.rotation.y = Math.PI / 2;
-  scene.add(bystander.root);
-
-  var alleyTrapWall = new THREE.Mesh(new THREE.BoxGeometry(0.45, 4.2, 3.6), solidShadowMat);
-  alleyTrapWall.position.set(-7.1, 2.1, -14);
-  scene.add(alleyTrapWall);
-
-  // Supply Crate prop
-  var crate = new THREE.Mesh(
-    new THREE.BoxGeometry(1.1, 1.0, 1.1),
-    new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.7 })
-  );
-  crate.position.set(5.4, 0.5, -18);
-  crate.castShadow = true;
-  scene.add(crate);
-
-  // 3D Particle Pool (deterministic bursts)
-  var particles = [];
-  var pGeo = new THREE.BoxGeometry(0.22, 0.22, 0.22);
-  for (var pi = 0; pi < 28; pi++) {
-    var pMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0 });
-    var pm = new THREE.Mesh(pGeo, pMat);
-    scene.add(pm);
-    particles.push({ mesh: pm, mat: pMat, idx: pi });
-  }
-
-  function triggerBurst(t, eventTime, origin, colorHex, spread) {
-    var age = t - eventTime;
-    for (var i = 0; i < particles.length; i++) {
-      var p = particles[i];
-      if (age >= 0 && age < 0.85) {
-        var a = hash(i * 11 + 3) * Math.PI * 2;
-        var spd = 1.8 + hash(i * 17 + 7) * spread;
-        var up = 2.0 + hash(i * 23 + 1) * 3.8;
-        p.mesh.position.set(
-          origin.x + Math.cos(a) * spd * age,
-          Math.max(0.12, origin.y + up * age - 4.8 * age * age),
-          origin.z + Math.sin(a) * spd * age
-        );
-        p.mesh.rotation.set(age * 6 + i, age * 5, 0);
-        var sc = Math.max(0.01, 1 - age / 0.85);
-        p.mesh.scale.set(sc, sc, sc);
-        p.mat.color.setHex(colorHex);
-        p.mat.opacity = sc * 0.9;
-      } else {
-        p.mat.opacity = 0;
-      }
-    }
-  }
-
-  function setFace(charObj, mood, t) {
-    var cycle = t % 3.2;
-    var blink = cycle > 3.04;
-    var pack = faceTexMap[mood] || faceTexMap.happy;
-    charObj.faceMat.map = blink ? pack.blink : pack.open;
-    charObj.faceMat.needsUpdate = true;
-  }
-
-  function animateWalk(charObj, t, speed, amp) {
-    var s = Math.sin(t * speed);
-    charObj.legL.rotation.x = s * amp;
-    charObj.legR.rotation.x = -s * amp;
-    charObj.armL.rotation.x = -s * amp * 0.85;
-    charObj.armR.rotation.x = s * amp * 0.85;
-    charObj.bodyPivot.position.y = Math.abs(Math.cos(t * speed)) * 0.14;
-  }
-
-  // Deterministic timeline driver
-  window.__setTime = function (t) {
-    var timedBeats = getTimeline();
-    var dur = typeof window.__DUR__ === "number" && window.__DUR__ > 0
-      ? window.__DUR__
-      : timedBeats[timedBeats.length - 1].end;
-    var words = getWords(timedBeats, dur);
-    t = clamp(t, 0, dur);
-
-    // Overlays
-    titleEl.style.display = t < 2.2 ? "block" : "none";
-    endEl.style.display = t > dur - 2.0 ? "block" : "none";
-
-    var activeWord = "";
-    for (var wi = 0; wi < words.length; wi++) {
-      if (t >= words[wi].start && t <= words[wi].end) {
-        activeWord = words[wi].word;
-        break;
-      }
-    }
-    if (!activeWord && words.length) {
-      for (var wj = words.length - 1; wj >= 0; wj--) {
-        if (t >= words[wj].start && t - words[wj].end < 0.25) {
-          activeWord = words[wj].word;
-          break;
-        }
-      }
-    }
-    captionEl.textContent = activeWord ? activeWord.toUpperCase() : "";
-
-    // Find current beat
-    var bIdx = 0;
-    for (var bi = 0; bi < timedBeats.length; bi++) {
-      if (t >= timedBeats[bi].start) bIdx = bi;
-    }
-    var beat = timedBeats[bIdx];
-    var bLocal = t - beat.start;
-    var bSpan = Math.max(0.2, beat.end - beat.start);
-    var bp = clamp(bLocal / bSpan, 0, 1);
-
-    // 24-hour Sky & Sun progression across the story
-    var dayProgress = clamp(t / dur, 0, 1);
-    var sunAngle = lerp(0.18, Math.PI * 1.06, dayProgress);
-    var sunY = Math.sin(sunAngle) * 34;
-    var sunX = Math.cos(sunAngle) * 34;
-    sunLight.position.set(sunX, Math.max(3, sunY), 8);
-    sunDisc.position.set(sunX * 2.2, sunY * 2.2, -55);
-
-    var nightAmt = smoothstep(0.62, 0.92, dayProgress);
-    var skyColor = new THREE.Color(0x7cc4ff).lerp(new THREE.Color(0xf97316), smoothstep(0.48, 0.72, dayProgress));
-    skyColor.lerp(new THREE.Color(0x060914), nightAmt);
-    scene.background.copy(skyColor);
-    scene.fog.color.copy(skyColor);
-    scene.fog.density = lerp(0.012, 0.028, nightAmt);
-    sunLight.intensity = lerp(1.45, 0.18, nightAmt);
-    hemiLight.intensity = lerp(0.95, 0.26, nightAmt);
-
-    // Streetlamps turn on at beat 7+
-    var lampOn = bIdx >= 7 ? smoothstep(timedBeats[7].start, timedBeats[7].start + 0.5, t) : 0;
-    var totalBlackout = bIdx === 10 ? smoothstep(timedBeats[10].start + 0.4, timedBeats[10].end - 0.3, t) : 0;
-    var effectiveLamp = lampOn * (1 - totalBlackout);
-    lampBulbs.forEach(function (bm) {
-      bm.color.setHex(effectiveLamp > 0.2 ? 0xfef08a : 0x64748b);
+  let words = window.__WORDS__;
+  if (!words) {
+    words = [];
+    beats.forEach(b => {
+      const w = b.spoken.split(' '), d = (b.end - b.start - .25) / w.length;
+      w.forEach((word, i) => words.push({ word, start: b.start + i * d, end: b.start + (i + 1) * d }));
     });
-    lampCones.forEach(function (cm) {
-      cm.opacity = effectiveLamp * 0.18;
-    });
+  }
+  return { beats, words, dur: window.__DUR__ || beats[beats.length - 1].end };
+}
 
-    // Building solid shadow walls grow/stretch with sun angle!
-    var noonShrink = 1 - Math.sin(clamp(dayProgress, 0, 0.65) * Math.PI / 0.65) * 0.68;
-    var pmStretch = smoothstep(0.35, 0.72, dayProgress);
-    shadowWalls.forEach(function (sw) {
-      var len = lerp(2.2, 6.2, pmStretch) * (bIdx === 3 ? 0.35 : 1.0);
-      var height = lerp(0.45, 4.4, pmStretch) * (bIdx === 3 ? 0.3 : 1.0);
-      sw.mesh.scale.set(len, height / 0.35, 1);
-      sw.mesh.position.set(sw.bx + sw.side * (sw.bh * 0.1 + len * 0.55 + 3.2), height * 0.5, sw.mesh.position.z);
-    });
+window.__setTime = function (t) {
+  const { beats, words, dur } = timing();
+  let i = 0;
+  beats.forEach((b, k) => { if (t >= b.start) i = k; });
+  const b = beats[i], n = Math.min(i, SCENES.length - 1), e = Math.max(0, t - b.start);
+  const p = clamp(e / (b.end - b.start)), fx = b.fx || [];
 
-    // Tree shadows shrink at noon
-    treeShadows.forEach(function (ts) {
-      var sScale = bIdx === 3 ? 0.25 : 1.0;
-      ts.scale.set(sScale, sScale, 1);
-    });
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = '#f8f6f1'; g.fillRect(0, 0, 1080, 1920);
+  for (let y = 120; y < 1920; y += 90) line([[0, y], [1080, y]], 2, '#e4e0d6');
 
-    // Car animation (Beat 2)
-    if (bIdx < 2) {
-      carGroup.position.set(2.2, 0, -34);
-    } else if (bIdx === 2) {
-      carGroup.position.set(2.2, 0, lerp(-18, 12, bp));
-    } else {
-      carGroup.position.set(2.2, 0, 18);
-    }
+  const c = CAM[n], k = ease(p);
+  let z = lerp(c[0], c[3], k);
+  if (fx.includes('pop')) z += Math.max(0, .25 - e) * .5;
+  const shake = fx.includes('impact') ? Math.max(0, .45 - e) * 80 : 0;
+  const slide = fx.includes('whoosh') ? Math.pow(Math.max(0, 1 - e / .2), 2) * 700 : 0;
+  g.save();
+  g.translate(540 + slide + Math.sin(t * 91) * shake, 900 + Math.cos(t * 77) * shake);
+  g.scale(z, z);
+  g.translate(-lerp(c[1], c[4], k), -lerp(c[2], c[5], k));
+  SCENES[n](p, e, t);
+  g.restore();
 
-    // Bystander banging against alley shadow wall (Beat 5)
-    var bang = Math.sin(t * 14);
-    bystander.armL.rotation.x = -1.4 + bang * 0.35;
-    bystander.armR.rotation.x = -1.4 - bang * 0.35;
-    setFace(bystander, "panicked", t);
-
-    // Leo defaults
-    leo.bodyPivot.rotation.set(0, 0, 0);
-    leo.headGroup.rotation.set(0, 0, 0);
-    leo.armL.rotation.set(0, 0, 0);
-    leo.armR.rotation.set(0, 0, 0);
-    leo.legL.rotation.set(0, 0, 0);
-    leo.legR.rotation.set(0, 0, 0);
-    flashBeamMat.opacity = 0;
-    leoShadowWall.scale.set(0.01, 0.01, 0.01);
-
-    var camPos = new THREE.Vector3(0, 4.5, 16);
-    var camLook = new THREE.Vector3(0, 2.0, 0);
-    var shakeAmt = 0;
-    var burstEvent = -99;
-    var burstOrigin = new THREE.Vector3(0, 1.5, 0);
-    var burstColor = 0x38bdf8;
-
-    if (bIdx === 0) {
-      // Beat 0: Establishing wide shot of solid shadow city
-      leo.root.position.set(-4.5, 0, 10);
-      leo.root.rotation.y = 0.25;
-      setFace(leo, "shocked", t);
-      camPos.set(lerp(-6, 5, bp), lerp(9.5, 5.2, bp), lerp(24, 17, bp));
-      camLook.set(0, 2.4, 2);
-      shakeAmt = bp < 0.25 ? 0.14 : 0;
-      burstEvent = timedBeats[0].start + 0.1;
-      burstOrigin.set(-3.5, 1.2, 10);
-      burstColor = 0x1e293b;
-    } else if (bIdx === 1) {
-      // Beat 1: Leo walks and slams face-first into solid tree shadow!
-      var walkZ = lerp(15.5, 12.6, smoothstep(0, 0.55, bp));
-      leo.root.position.set(-4.6, 0, walkZ);
-      leo.root.rotation.y = Math.PI;
-      if (bp < 0.55) {
-        animateWalk(leo, t, 10, 0.55);
-        setFace(leo, "happy", t);
-      } else {
-        leo.bodyPivot.rotation.x = -0.25 * Math.sin((bp - 0.55) * Math.PI);
-        leo.armL.rotation.x = -1.2;
-        leo.armR.rotation.x = -1.2;
-        setFace(leo, "shocked", t);
-        shakeAmt = bp < 0.78 ? 0.22 : 0;
-        burstEvent = timedBeats[1].start + bSpan * 0.55;
-        burstOrigin.set(-4.6, 2.0, 12.2);
-        burstColor = 0xfef08a;
-      }
-      camPos.set(-1.2, 3.2, 18.5);
-      camLook.set(-4.6, 2.0, 12.5);
-    } else if (bIdx === 2) {
-      // Beat 2: Laughs it off until passing car's solid shadow clips his foot
-      leo.root.position.set(-0.4, 0, 2);
-      leo.root.rotation.y = 0.4;
-      if (bp < 0.45) {
-        setFace(leo, "smug", t);
-        leo.armR.rotation.z = 0.4 + Math.sin(t * 10) * 0.15;
-      } else {
-        setFace(leo, "panicked", t);
-        leo.root.position.y = Math.abs(Math.sin((bp - 0.45) * 8)) * 0.65;
-        leo.legR.rotation.x = -0.9;
-        leo.armL.rotation.z = -0.8;
-        leo.armR.rotation.z = 0.8;
-        shakeAmt = bp < 0.72 ? 0.18 : 0;
-        burstEvent = timedBeats[2].start + bSpan * 0.48;
-        burstOrigin.set(0.2, 0.5, 2);
-        burstColor = 0xef4444;
-      }
-      camPos.set(-4.8, 2.8, 8.2);
-      camLook.set(0.2, 1.5, 2.0);
-    } else if (bIdx === 3) {
-      // Beat 3: Noon! Shadows shrink, Leo sprints to supply crate
-      leo.root.position.set(lerp(-3.5, 4.2, bp), 0, lerp(-8, -17.5, bp));
-      leo.root.rotation.y = Math.atan2(7.7, -9.5);
-      animateWalk(leo, t, 16, 0.78);
-      leo.bodyPivot.rotation.x = 0.22;
-      setFace(leo, "determined", t);
-      camPos.set(leo.root.position.x - 4.2, 3.6, leo.root.position.z + 6.8);
-      camLook.set(leo.root.position.x, 1.9, leo.root.position.z);
-    } else if (bIdx === 4) {
-      // Beat 4: 4 PM skyscraper shadows stretch like iron walls
-      leo.root.position.set(0, 0, -14);
-      leo.root.rotation.y = 0;
-      setFace(leo, "shocked", t);
-      leo.headGroup.rotation.y = Math.sin(t * 4) * 0.45;
-      camPos.set(0, lerp(3.0, 9.2, bp), lerp(-6, -2, bp));
-      camLook.set(0, 2.4, -15);
-      shakeAmt = bp < 0.25 ? 0.16 : 0;
-    } else if (bIdx === 5) {
-      // Beat 5: Bystander trapped in alley banging on solid air
-      leo.root.position.set(-2.5, 0, -14);
-      leo.root.rotation.y = -Math.PI / 2;
-      setFace(leo, "panicked", t);
-      camPos.set(-3.2, 2.8, -7.8);
-      camLook.set(-7.6, 2.0, -14);
-    } else if (bIdx === 6) {
-      // Beat 6: Leo raises high-powered flashlight and blasts path clear
-      leo.root.position.set(0, 0, lerp(-14, -8, bp));
-      leo.root.rotation.y = 0;
-      animateWalk(leo, t, 9, 0.45);
-      leo.armR.rotation.x = -1.45;
-      flashBeamMat.opacity = 0.48;
-      setFace(leo, "determined", t);
-      camPos.set(3.8, 3.0, leo.root.position.z + 6.5);
-      camLook.set(0, 1.9, leo.root.position.z + 1.5);
-      burstEvent = timedBeats[6].start + 0.2;
-      burstOrigin.set(0.6, 1.8, -11);
-      burstColor = 0xfef08a;
-    } else if (bIdx === 7) {
-      // Beat 7: Sunset streetlights flicker on behind him
-      leo.root.position.set(0, 0, -4);
-      leo.root.rotation.y = 0;
-      leo.armR.rotation.x = -1.45;
-      flashBeamMat.opacity = 0.42;
-      setFace(leo, "shocked", t);
-      leo.headGroup.rotation.y = lerp(0, 2.2, smoothstep(0.3, 0.9, bp));
-      camPos.set(3.2, 3.6, 2.8);
-      camLook.set(0, 2.2, -4.5);
-      shakeAmt = bp < 0.3 ? 0.16 : 0;
-    } else if (bIdx === 8) {
-      // Beat 8: Leo's own shadow rises behind him like a black cage!
-      leo.root.position.set(0, 0, -4);
-      leo.root.rotation.y = Math.PI;
-      setFace(leo, "terrified", t);
-      leo.armL.rotation.x = -1.1;
-      leo.armR.rotation.x = -1.1;
-      var grow = smoothstep(0, 0.65, bp);
-      leoShadowWall.position.set(0, 1.8 * grow, -2.2);
-      leoShadowWall.scale.set(lerp(0.2, 1.5, grow), lerp(0.05, 1.35, grow), 1);
-      camPos.set(lerp(2.6, 1.6, bp), lerp(2.8, 2.4, bp), lerp(-9.5, -8.2, bp));
-      camLook.set(0, 2.3, -3.5);
-      shakeAmt = bp > 0.2 && bp < 0.6 ? 0.2 : 0;
-      burstEvent = timedBeats[8].start + 0.15;
-      burstOrigin.set(0, 2.0, -2.2);
-      burstColor = 0x111827;
-    } else if (bIdx === 9) {
-      // Beat 9: Flashlight flickers at 1% battery
-      leo.root.position.set(0, 0, -4);
-      leo.root.rotation.y = 0;
-      leo.armR.rotation.x = -1.45;
-      var flicker = Math.sin(t * 28) > 0 ? 0.45 : 0.06;
-      flashBeamMat.opacity = flicker;
-      setFace(leo, "panicked", t);
-      camPos.set(1.8, 2.8, 0.8);
-      camLook.set(0, 2.3, -4);
-    } else {
-      // Beat 10: Pitch black blackout everywhere at once!
-      leo.root.position.set(0, 0, -4);
-      leo.root.rotation.y = 0;
-      leo.armR.rotation.x = -1.45;
-      flashBeamMat.opacity = bp < 0.35 ? 0.35 : 0.0;
-      setFace(leo, "terrified", t);
-      leoShadowWall.position.set(0, 2.4, -2.5);
-      leoShadowWall.scale.set(2.2, 1.8, 1.6);
-      camPos.set(0, 2.8, lerp(1.5, 4.2, bp));
-      camLook.set(0, 2.2, -4);
-      shakeAmt = bp > 0.35 && bp < 0.7 ? 0.25 : 0;
-      burstEvent = timedBeats[10].start + bSpan * 0.35;
-      burstOrigin.set(0, 2.0, -3.2);
-      burstColor = 0xef4444;
-    }
-
-    // Deterministic impact camera shake
-    if (shakeAmt > 0) {
-      camPos.x += Math.sin(t * 47) * shakeAmt;
-      camPos.y += Math.cos(t * 53) * shakeAmt * 0.7;
-    }
-
-    triggerBurst(t, burstEvent, burstOrigin, burstColor, 4.2);
-
-    camera.position.copy(camPos);
-    camera.lookAt(camLook);
-    renderer.render(scene, camera);
-  };
-})();
+  const $ = id => document.getElementById(id);
+  $('title').style.display = t < 2.2 ? 'block' : 'none';
+  $('title').innerHTML = (window.__TITLE_LINES__ || META.title_lines).map(l => '<div>' + l + '</div>').join('');
+  const j = words.findIndex((w, k) => t >= w.start && t < (words[k + 1] ? words[k + 1].start : w.end + .3));
+  $('caption').textContent = j < 0 ? '' : words[j].word;
+  if (j >= 0) $('caption').style.transform = 'scale(' + (.8 + .2 * back((t - words[j].start) / .12)) + ')';
+  $('end').style.display = t > dur - 2 ? 'block' : 'none';
+};
+window.__setTime(0);
+document.fonts.ready.then(() => window.__setTime(0));
 </script>
 </body>
 </html>
