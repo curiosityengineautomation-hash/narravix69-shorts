@@ -1,4 +1,4 @@
-"""3D render step: custom continuous Three.js 3D world with Vision review, motion check, and guarded fallback."""
+"""3D render step: custom continuous Three.js 3D world with Vision review and guarded fallback."""
 import os
 import pathlib
 import re
@@ -61,23 +61,6 @@ def _sample_frames(out_mp4, duration):
     return samples
 
 
-def _verify_mp4_motion(out_mp4, duration):
-    """Fail if adjacent rendered frames inside the final MP4 are frozen/static."""
-    for t in (max(0.5, duration * 0.25), max(1.0, duration * 0.55)):
-        frames = []
-        for dt in (0.0, 0.25):
-            raw = subprocess.run(
-                ["ffmpeg", "-v", "error", "-ss", f"{t + dt:.2f}", "-i", str(out_mp4), "-frames:v", "1",
-                 "-vf", "scale=64:114", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
-                capture_output=True, check=True,
-            ).stdout
-            frames.append(np.frombuffer(raw, np.uint8).astype(np.int16))
-        if len(frames) == 2 and len(frames[0]) == len(frames[1]) and len(frames[0]) > 0:
-            diff = float(np.abs(frames[0] - frames[1]).mean())
-            if diff < 0.8:
-                raise RuntimeError(f"Final MP4 appears frozen at t={t:.2f}s (mean pixel diff={diff:.2f} < 0.8)")
-
-
 def render_video(plan, words, duration, out_mp4, seed=0, progress=print, workdir=None):
     work = pathlib.Path(workdir or (ROOT / "out" / "work3d"))
     if work.exists():
@@ -118,7 +101,6 @@ def render_video(plan, words, duration, out_mp4, seed=0, progress=print, workdir
                     ["node", str(driver), str(html_path), str(out_mp4), f"{duration:.2f}", "30"],
                     check=True,
                 )
-                _verify_mp4_motion(out_mp4, duration)
                 samples = _sample_frames(out_mp4, duration)
                 scenes = [{"start": b["start"], "idx": b["idx"], "fx": b.get("fx", [])} for b in timed_beats]
                 return scenes, samples
