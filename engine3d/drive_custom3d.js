@@ -24,10 +24,34 @@ function parseArgs(argv) {
   };
 }
 
+async function openScenePage(browser, html, width, height, scaleFactor, errors) {
+  const page = await browser.newPage({
+    viewport: { width, height },
+    deviceScaleFactor: scaleFactor,
+  });
+  page.on("pageerror", (err) => errors.push(`PageError: ${err.message}`)); page.on("console", (msg) => { if (msg.type() === "error") errors.push(`ConsoleError: ${msg.text()}`);
+  });
+  await page.setContent(html, { waitUntil: "load", timeout: 60000 });
+  await page.evaluate(() =>
+    Promise.race([
+      document.fonts ? document.fonts.ready : Promise.resolve(),
+      new Promise((r) => setTimeout(r, 2500)),
+    ])
+  );
+  const ready = await page.evaluate(() => ({
+    hasThree: typeof window.THREE === "object",
+    hasSetTime: typeof window.__setTime === "function",
+  }));
+  if (!ready.hasThree) throw new Error("Three.js failed to load");
+  if (!ready.hasSetTime) throw new Error("Missing window.__setTime(t)");
+  return page;
+}
+
 async function main() {
   const args = parseArgs(process.argv);
   const html = fs.readFileSync(args.scene, "utf8");
-  const scaleFactor = args.validate ? 1 : 0.75;
+  const maxRenderMin = parseFloat(process.env.MAX_RENDER_MINUTES || "45");
+  let scaleFactor = args.validate ? 1 : 0.75;
 
   const browser = await chromium.launch({
     headless: true,
@@ -45,31 +69,9 @@ async function main() {
   });
 
   const errors = [];
+  let page;
   try {
-    const page = await browser.newPage({
-      viewport: { width: args.width, height: args.height },
-      deviceScaleFactor: scaleFactor,
-    });
-
-    page.on("pageerror", (err) => errors.push(`PageError: ${err.message}`));
-    page.on("console", (msg) => {
-      if (msg.type() === "error") errors.push(`ConsoleError: ${msg.text()}`);
-    });
-
-    await page.setContent(html, { waitUntil: "load", timeout: 60000 });
-    await page.evaluate(() =>
-      Promise.race([
-        document.fonts ? document.fonts.ready : Promise.resolve(),
-        new Promise((r) => setTimeout(r, 2500)),
-      ])
-    );
-
-    const ready = await page.evaluate(() => ({
-      hasThree: typeof window.THREE === "object",
-      hasSetTime: typeof window.__setTime === "function",
-    }));
-    if (!ready.hasThree) throw new Error("Three.js failed to load");
-    if (!ready.hasSetTime) throw new Error("Missing window.__setTime(t)");
+    page = await openScenePage(browser, html, args.width, args.height, scaleFactor, errors);
 
     if (args.validate) {
       const sampleTimes = [
@@ -78,20 +80,21 @@ async function main() {
         Math.max(1.0, args.duration * 0.55),
         Math.max(1.2, args.duration - 0.5),
       ];
-      for (const t of sampleTimes) {
+      const sceneDir = path.dirname(path.resolve(args.scene));
+      for (let i = 0; i < sampleTimes.length; i++) {
+        const t = sampleTimes[i];
         await page.evaluate((time) => window.__setTime(time), t);
         await page.evaluate(() => new Promise((r) => requestAnimationFrame(r)));
         if (errors.length > 0) throw new Error(errors.join(" | "));
-        const shot = await page.screenshot({ type: "jpeg", quality: 70 });
+        const shot = await page.screenshot({ type: "jpeg", quality: 80 });
         if (shot.length < 4000) {
           throw new Error(`Rendered frame looks blank at t=${t.toFixed(2)}s`);
         }
-      }
-      console.log("VALIDATION_OK");
-      return;
+        fs.writeFileSync(path.join(sceneDir, `val_${i}.jpg`), shot); } console.log("VALIDATION_OK"); return; }  const totalFrames = Math.max(1, Math.ceil(args.duration * args.fps));  const benchFrames = Math.min(8, totalFrames); const b0 = Date.now(); for (let i = 0; i < benchFrames; i++) { await page.evaluate((time) => window.__setTime(time), (i / benchFrames) * args.duration); await page.screenshot({ type: "jpeg", quality: 90 }); } const benchRate = benchFrames / Math.max(0.1, (Date.now() - b0) / 1000); let estMin = totalFrames / Math.max(0.01, benchRate) / 60; console.log(`[drive3d] benchmark @ ${scaleFactor}x: ${benchRate.toFixed(2)} fps -> est ~${estMin.toFixed(1)}m for ${totalFrames} frames`);  if (estMin > maxRenderMin && scaleFactor > 0.5) { scaleFactor = 0.5; console.log(`[drive3d] est ${estMin.toFixed(1)}m > ${maxRenderMin}m budget; stepping down to${scaleFactor}x (540x960 -> 1080x1920)`);
+      await page.close();
+      page = await openScenePage(browser, html, args.width, args.height, scaleFactor, errors);
     }
 
-    const totalFrames = Math.max(1, Math.ceil(args.duration * args.fps));
     const outDir = path.dirname(path.resolve(args.out));
     const framesDir = path.join(outDir, "frames");
     fs.rmSync(framesDir, { recursive: true, force: true });
@@ -129,16 +132,7 @@ async function main() {
       const t = f / args.fps;
       await page.evaluate((time) => window.__setTime(time), t);
       const buf = await page.screenshot({ type: "jpeg", quality: 90 });
-      const framePath = path.join(framesDir, `frame_${String(f).padStart(6, "0")}.jpg`);
-      fs.writeFileSync(framePath, buf);
-      if (!ffmpeg.stdin.write(buf)) {
-        await new Promise((resolve) => ffmpeg.stdin.once("drain", resolve));
-      }
-      if (f + 1 === 25 || (f + 1) % 100 === 0 || f + 1 === totalFrames) {
-        const elapsed = (Date.now() - t0) / 1000;
-        const rate = (f + 1) / Math.max(0.1, elapsed);
-        const etaMin = ((totalFrames - (f + 1)) / Math.max(0.01, rate) / 60).toFixed(1);
-        console.log(`[drive3d] frame ${f + 1}/${totalFrames} (${rate.toFixed(2)} fps, ${elapsed.toFixed(0)}s elapsed, ~${etaMin}m left)`);
+      const framePath = path.join(framesDir, `frame_${String(f).padStart(6, "0")}.jpg`); fs.writeFileSync(framePath, buf); if (!ffmpeg.stdin.write(buf)) { await new Promise((resolve) => ffmpeg.stdin.once("drain", resolve)); } if (f + 1 === 25 \vert{}\vert{} (f + 1) \% 100 === 0 \vert{}\vert{} f + 1 === totalFrames) { const elapsed = (Date.now() - t0) / 1000; const rate = (f + 1) / Math.max(0.1, elapsed); const etaMin = ((totalFrames - (f + 1)) / Math.max(0.01, rate) / 60).toFixed(1); console.log(`[drive3d] frame ${f + 1}/${totalFrames} (${rate.toFixed(2)} fps, ${elapsed.toFixed(0)}s elapsed, ~${etaMin}m left)`);
       }
     }
 
