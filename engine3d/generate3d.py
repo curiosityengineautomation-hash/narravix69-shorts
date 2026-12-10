@@ -252,12 +252,17 @@ def _call_single_model(provider, model, prompt, temperature=0.4, image_paths=Non
     }
     r = requests.post(url, headers=headers, json=body, timeout=120)
     if r.ok:
-        choice = r.json()["choices"][0]
-        txt = choice["message"]["content"]
+        if not r.text or not r.text.strip():
+            return None, f"GitHub Models ({model}) {r.status_code}: empty response body", True, False
+        try:
+            choice = r.json()["choices"][0]
+            txt = choice["message"]["content"]
+        except Exception as e:  # noqa: BLE001
+            return None, f"GitHub Models ({model}) {r.status_code}: invalid JSON ({e}): {r.text[:200]}", True, False
         truncated = choice.get("finish_reason") == "length"
         return txt, None, False, truncated
     retryable = r.status_code in (429, 500, 502, 503, 504)
-    return None, f"GitHub Models ({model}) {r.status_code}: {r.text[:250]}", retryable, False
+    return None, f"GitHub Models ({model}) {r.status_code}: {r.text[:250] or '<empty body>'}", retryable, False
 
 
 def _call_gemini(prompt, temperature=0.4, image_paths=None):
