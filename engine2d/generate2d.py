@@ -10,6 +10,14 @@ from pipeline import config
 MROMIDEV_STYLE_URL = "https://raw.githubusercontent.com/mromidev/claude-animated-shorts/main/STYLE_BIBLE.md"
 MROMIDEV_SKILL_URL = "https://raw.githubusercontent.com/mromidev/claude-animated-shorts/main/SKILL.md"
 
+MROMIDEV_COMPACT_GUIDE = """MROMIDEV VISUAL & ANIMATION RULES (KEEP ALL OF THESE):
+1. World & Lighting: Saturated painted 3D Three.js world (NO empty black voids). Use HemisphereLight (sky/ground) + DirectionalLight with castShadow + exponential distance fog (THREE.FogExp2) + sky dome or gradient backdrop.
+2. Ink Outlines & Painted Look: Add dark #1a1a1a ink outlines (EdgesGeometry + LineBasicMaterial) on buildings, props, and structures. Use MeshStandardMaterial / MeshToonMaterial with procedural CanvasTexture patterns (wood planks, bricks, windows, waves, signs, deck lines).
+3. Multi-Part Architecture & Props: Never use single bare boxes. Build multi-part objects (curved/tiered hulls, railings, masts, windows with lit frames, gabled roofs, trees with trunks+canopies, streetlamps with glow cones).
+4. Expressive Multi-Part Characters: Articulated bean-head/cartoon characters with separate head, hair, blinking/widening eyes, animated mouth, torso, arms, and legs. Animate walking, turning, gesturing, and trembling smoothly.
+5. Camera & Continuity: Smoothly glide/dolly/orbit the camera across `t` using easing—keep both characters and environment in frame (never extreme face-only close-ups).
+6. Safe Vertical Framing (1080x1920): Keep headlines and captions inside `top: 160px..1540px`, leaving the bottom 360px clear for YouTube Shorts UI."""
+
 STYLES = {
     "bxfmJLSHLCg": (
         "Full-screen 2D animated cartoon storytelling on a continuous 30fps HTML5 Canvas: "
@@ -398,8 +406,13 @@ def _call_single_model(provider, model, prompt, json_mode=False, temperature=0.8
             body["generationConfig"]["responseMimeType"] = "application/json"
         r = requests.post(url, json=body, timeout=120)
         if r.ok:
-            cand = r.json()["candidates"][0]
-            txt = cand["content"]["parts"][0]["text"]
+            if not r.text or not r.text.strip():
+                return None, f"Gemini ({model}) {r.status_code}: empty response body", True, False
+            try:
+                cand = r.json()["candidates"][0]
+                txt = cand["content"]["parts"][0]["text"]
+            except Exception as e:  # noqa: BLE001
+                return None, f"Gemini ({model}) {r.status_code}: invalid JSON ({e}): {r.text[:200]}", True, False
             truncated = cand.get("finishReason") == "MAX_TOKENS"
             return txt, None, False, truncated
         retryable = r.status_code in (429, 500, 502, 503, 504)
@@ -431,22 +444,28 @@ def _call_single_model(provider, model, prompt, json_mode=False, temperature=0.8
         body["response_format"] = {"type": "json_object"}
     r = requests.post(url, headers=headers, json=body, timeout=120)
     if r.ok:
-        choice = r.json()["choices"][0]
-        txt = choice["message"]["content"]
+        if not r.text or not r.text.strip():
+            return None, f"GitHub Models ({model}) {r.status_code}: empty response body", True, False
+        try:
+            choice = r.json()["choices"][0]
+            txt = choice["message"]["content"]
+        except Exception as e:  # noqa: BLE001
+            return None, f"GitHub Models ({model}) {r.status_code}: invalid JSON ({e}): {r.text[:200]}", True, False
         truncated = choice.get("finish_reason") == "length"
         return txt, None, False, truncated
     retryable = r.status_code in (429, 500, 502, 503, 504)
-    return None, f"GitHub Models ({model}) {r.status_code}: {r.text[:250]}", retryable, False
+    return None, f"GitHub Models ({model}) {r.status_code}: {r.text[:250] or '<empty body>'}", retryable, False
 
 
-def call_gemini(prompt, json_mode=False, temperature=0.8, image_paths=None):
+def call_gemini(prompt, json_mode=False, temperature=0.8, image_paths=None, compact_prompt=None):
     chain = _build_model_chain()
     last_err = "No AI models available"
     for provider, model in chain:
+        active_prompt = compact_prompt if (provider == "github" and compact_prompt) else prompt
         for attempt in range(2):
             try:
                 txt, err, retryable, truncated = _call_single_model(
-                    provider, model, prompt, json_mode=json_mode, temperature=temperature, image_paths=image_paths
+                    provider, model, active_prompt, json_mode=json_mode, temperature=temperature, image_paths=image_paths
                 )
                 if txt is not None:
                     print(f"[2D] AI ok via {provider}:{model} (truncated={truncated})", flush=True)
@@ -458,6 +477,7 @@ def call_gemini(prompt, json_mode=False, temperature=0.8, image_paths=None):
                             "Complete and fix it cleanly without losing what was already written:\n\n"
                             + txt
                         )
+                        compact_prompt = prompt
                         break
                     return txt
                 last_err = err or last_err
@@ -643,6 +663,35 @@ Otherwise, start with NEEDS_FIX and list 3-5 concrete JavaScript/Three.js/Canvas
         return None
 
 
+def _build_mromidev_coder_prompt(plan, beats_json, duration, director_plan, style_guide, feedback_block):
+    return f"""Write a complete, self-contained HTML5 + Three.js (r128) file (800-1400 lines) for a 1080x1920 vertical YouTube Short following the mromidev animated shorts style below.
+
+DURATION: {duration:.2f} seconds
+TITLE: {plan.get('title', '')}
+TIMED SEGMENTS:
+{beats_json}
+
+DIRECTOR SCENE PLAN:
+{director_plan or "Build rich multi-part 3D environments and expressive animated characters for every beat."}
+
+{style_guide}
+{feedback_block}
+
+STRICT TECHNICAL CONTRACT:
+1. Output ONLY raw HTML starting with <!DOCTYPE html> and ending with </html>.
+2. Viewport 1080x1920 (`overflow: hidden; margin: 0;`). Include Google Fonts (`Anton` + `Poppins`):
+   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
+3. Load Three.js r128 synchronously via:
+   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+4. DO NOT use plain bare cubes! Build detailed multi-part 3D objects (using Cylinders, Spheres, Cones, Extrude/Lathe/Plane geometries, EdgesGeometry ink outlines, and procedural CanvasTexture details like windows, waves, wood planks, signs, faces, clothes).
+5. Build articulated multi-part characters (head, hair, eyes that blink/widen, talking mouth, torso, arms, legs) that walk, gesture, turn, and react continuously.
+6. CONTINUOUS 30FPS `window.__setTime(t)` (NO requestAnimationFrame, NO Math.random inside `__setTime`):
+  - Smoothly interpolate camera `position` and `lookAt` across the 3D world using `t` and segment progress `p`.
+  - Animate characters, waves, lights, particles, and props every frame.
+  - Call `renderer.render(scene, camera)` and update `#progress-fill`, `#headline`, and `#caption` inside safe margins (`top: 160px..1540px`, bottom 360px clear).
+7. ZERO external images (`<img>` or external texture URLs)."""
+
+
 def generate_scene_code(plan, timed_beats, duration, style, err_feedback=None):
     visual_style = plan.get("visual_style") or _resolve_style(style, "bxfmJLSHLCg")
     beats_json = json.dumps(timed_beats, indent=2)
@@ -679,33 +728,17 @@ Keep it concrete and under 500 words."""
     )
 
     if visual_style == "mromidev":
-        coder_prompt = f"""Write a complete, self-contained HTML5 + Three.js (r128) file (800-1400 lines) for a 1080x1920 vertical YouTube Short following the full mromidev animated shorts style below.
-
-DURATION: {duration:.2f} seconds
-TITLE: {plan.get('title', '')}
-TIMED SEGMENTS:
-{beats_json}
-
-DIRECTOR SCENE PLAN:
-{director_plan or "Build rich multi-part 3D environments and expressive animated characters for every beat."}
-
-FULL MROMIDEV STYLE BIBLE & SKILL:
-{mromidev_notes or "Cartoon characters inside a colourful painted 3D Three.js world with dark ink outlines, saturated sky, exponential distance fog, procedural canvas textures, and smooth gliding 3D camera."}
-{feedback_block}
-
-STRICT TECHNICAL CONTRACT:
-1. Output ONLY raw HTML starting with <!DOCTYPE html> and ending with </html>.
-2. Viewport 1080x1920 (`overflow: hidden; margin: 0;`). Include Google Fonts (`Anton` + `Poppins`):
-   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
-3. Load Three.js r128 synchronously via:
-   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-4. DO NOT use plain bare cubes! Build detailed multi-part 3D objects (using Cylinders, Spheres, Cones, Extrude/Lathe/Plane geometries, EdgesGeometry ink outlines, and procedural CanvasTexture details like windows, waves, wood planks, signs, faces, clothes).
-5. Build articulated multi-part characters (head, hair, eyes that blink/widen, talking mouth, torso, arms, legs) that walk, gesture, turn, and react continuously.
-6. CONTINUOUS 30FPS `window.__setTime(t)` (NO requestAnimationFrame, NO Math.random inside `__setTime`):
-   - Smoothly interpolate camera `position` and `lookAt` across the 3D world using `t` and segment progress `p`.
-   - Animate characters, waves, lights, particles, and props every frame.
-   - Call `renderer.render(scene, camera)` and update `#progress-fill`, `#headline`, and `#caption` inside safe margins (`top: 160px..1540px`, bottom 360px clear).
-7. ZERO external images (`<img>` or external texture URLs)."""
+        full_guide = (
+            f"FULL MROMIDEV STYLE BIBLE & SKILL:\n{mromidev_notes}"
+            if mromidev_notes
+            else MROMIDEV_COMPACT_GUIDE
+        )
+        coder_prompt = _build_mromidev_coder_prompt(
+            plan, beats_json, duration, director_plan, full_guide, feedback_block
+        )
+        compact_coder_prompt = _build_mromidev_coder_prompt(
+            plan, beats_json, duration, director_plan, MROMIDEV_COMPACT_GUIDE, feedback_block
+        )
     else:
         coder_prompt = f"""Write a complete, self-contained HTML5 Canvas 2D animation file (500-900 lines) for a 1080x1920 vertical YouTube Short in the `bxfmJLSHLCg` continuous 30fps cartoon storytelling style.
 
@@ -731,8 +764,11 @@ STRICT VISUAL & TECHNICAL CONTRACT:
 4. Define a story-specific `SCENE_PLAN` array (1 entry per item in `BEATS`) and rich `drawCustomProps(ctx, t, idx, p)` so every beat has detailed story-specific painted cartoon visuals, expressive characters, lighting, and smooth camera pan/zoom/shake.
 5. CONTINUOUS 30FPS `window.__setTime(t)` (NO requestAnimationFrame, NO Math.random inside `__setTime`).
 6. ZERO external images (`<img>` with http URLs)."""
+        compact_coder_prompt = None
 
-    raw = call_gemini(coder_prompt, json_mode=False, temperature=0.35)
+    raw = call_gemini(
+        coder_prompt, json_mode=False, temperature=0.35, compact_prompt=compact_coder_prompt
+    )
     html = _clean_html(raw)
     if "window.__setTime" not in html:
         raise RuntimeError("Generated HTML missing window.__setTime")
