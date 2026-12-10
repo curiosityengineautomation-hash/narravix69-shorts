@@ -224,10 +224,14 @@ def main():
 
         vwav = config.OUT / f"{name}_voice.wav"
         base_main.log("recording voice")
-        words, vdur = voice.narrate(plan["script"], vwav, fake=False)
-        duration = vdur + 1.8
+        if hasattr(voice, "narrate_beats"):
+            words, vdur, beat_timings = voice.narrate_beats(plan["beats"], vwav, fake=False)
+        else:
+            words, vdur = voice.narrate(plan["script"], vwav, fake=False)
+            beat_timings = None
+        duration = vdur + 2.2
 
-        timed_beats = generate2d.group_word_timings(words, plan["beats"], duration)
+        timed_beats = generate2d.group_word_timings(words, plan["beats"], duration, beat_timings=beat_timings)
         html_path = config.OUT / f"{name}_scene.html"
         drive_js = config.ROOT / "engine2d" / "drive2d.js"
 
