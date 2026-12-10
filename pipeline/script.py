@@ -122,6 +122,18 @@ Story & Directing rules:
 - Keep camera shots pulled back (`wide`, `medium`, `track`, `drone`, `reveal`) so both characters and environment stay visible."""
 
 
+def _parse_json_safe(raw):
+    txt = (raw or "").strip()
+    m = re.search(r"\x60\x60\x60(?:json)?\s*([\s\S]*?)\s*\x60\x60\x60", txt, re.I)
+    if m:
+        txt = m.group(1).strip()
+    s, e = txt.find("{"), txt.rfind("}")
+    if s != -1 and e > s:
+        txt = txt[s:e + 1]
+    txt = re.sub(r",(\s*[}\]])", r"\1", txt)
+    return json.loads(txt)
+
+
 def _build_model_chain():
     chain = []
     seen = set()
@@ -161,7 +173,7 @@ def _call_gemini(prompt):
                     if r.status_code == 200:
                         text = r.json()["candidates"][0]["content"]["parts"][0]["text"]
                         print(f"[3D-Script] AI ok via gemini:{model}", flush=True)
-                        return json.loads(text)
+                        return _parse_json_safe(text)
                     last = f"{model}: HTTP {r.status_code} {r.text[:200]}"
                     retryable = r.status_code in (429, 500, 502, 503, 504)
                 else:
@@ -187,7 +199,7 @@ def _call_gemini(prompt):
                         else:
                             text = r.json()["choices"][0]["message"]["content"]
                             print(f"[3D-Script] AI ok via github:{model}", flush=True)
-                            return json.loads(text)
+                            return _parse_json_safe(text)
                     else:
                         last = f"GitHub Models ({model}): HTTP {r.status_code} {r.text[:200] or '<empty body>'}"
                     retryable = r.status_code in (429, 500, 502, 503, 504)
