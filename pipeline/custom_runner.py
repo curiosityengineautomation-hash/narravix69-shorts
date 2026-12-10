@@ -95,7 +95,7 @@ def _write_summary_error(title, err_msg):
             with open(summary_path, "a", encoding="utf-8") as f:
                 f.write(
                     f"## ❌ Custom Scene Validation Failed ({title})\n"
-                    f"Paste this exact error back into Claude / ChatGPT to get a quick fix:\n\n"
+                    f"Paste this exact error back into your AI chat to get a quick fix:\n\n"
                     f"~~~~text\n{err_msg}\n~~~~\n"
                 )
         except Exception:  # noqa: BLE001
@@ -197,6 +197,9 @@ def main():
         if dry:
             res = upload.youtube(final, meta, privacy="unlisted")
             base_main.log(res["msg"])
+            if not res.get("ok"):
+                upload.notify(f"❌ Custom {mode.upper()} Unlisted upload failed: {res['msg']}")
+                return 1
             story_id, series_id, part_num = base_main._record_history(history, series_chain, meta, res.get("url", ""))
             used.append({"topic": meta["topic"], "format": style, "title": meta["title"],
                          "date": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")})
@@ -213,13 +216,23 @@ def main():
                 results[plat] = {"ok": False, "msg": f"{plat} failed: {e}"}
             base_main.log(f"{plat}: {results[plat]['msg']}")
 
+        with open(config.DATA / "post_log.jsonl", "a") as f:
+            f.write(json.dumps({"date": dt.datetime.now(dt.timezone.utc).isoformat(), "title": meta["title"], "results": results}) + "\n")
+
+        yt_ok = bool(results.get("youtube", {}).get("ok"))
         yt_url = results.get("youtube", {}).get("url", "")
+        if not yt_ok:
+            lines = [f"❌ Custom {mode.upper()} upload failed for **{meta['title']}** (video saved in Artifacts)"]
+            for plat, r in results.items():
+                mark = "✅" if r.get("ok") else ("⏭️" if r.get("skipped") else "❌")
+                lines.append(f"{mark} {r['msg']} {r.get('url', '')}")
+            upload.notify("\n".join(lines))
+            return 1
+
         story_id, series_id, part_num = base_main._record_history(history, series_chain, meta, yt_url)
         used.append({"topic": meta["topic"], "format": style, "title": meta["title"],
                      "date": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")})
         used_path.write_text(json.dumps(used, indent=1))
-        with open(config.DATA / "post_log.jsonl", "a") as f:
-            f.write(json.dumps({"date": dt.datetime.now(dt.timezone.utc).isoformat(), "title": meta["title"], "results": results}) + "\n")
         part_tag = f" | Part {part_num} of {series_id}" if part_num > 1 else ""
         lines = [f"🎬 Custom {mode.upper()} [{story_id}{part_tag}] **{meta['title']}**"]
         for plat, r in results.items():
