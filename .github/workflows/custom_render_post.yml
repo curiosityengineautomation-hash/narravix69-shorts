@@ -50,7 +50,7 @@ jobs:
       - name: Install Playwright Chromium and fonts
         run: |
           cd engine2d && npm init -y >/dev/null && npm install --silent playwright@1.63 && npx playwright install --with-deps chromium && cd ..
-          F=$HOME/fonts; mkdir -p $F/anton$F/cardo
+          F=$HOME/fonts
           python3 - << 'EOF'
           import os, urllib.request
           F = os.path.expanduser("~/fonts")
@@ -62,13 +62,14 @@ jobs:
               f"{F}/Poppins-Bold.ttf": f"{G}/poppins/Poppins-Bold.ttf",
           }
           for dest, url in files.items():
+              os.makedirs(os.path.dirname(dest), exist_ok=True)
               urllib.request.urlretrieve(url, dest)
           EOF
           echo "FONT_DIR=$F" >> $GITHUB_ENV
           echo "FONT_ANTON=$F/anton/Anton-Regular.ttf" >> $GITHUB_ENV
           echo "FONT_POPPINS=$F/Poppins-Bold.ttf" >> $GITHUB_ENV
-          LVP=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1)
-          echo "VK_ICD_FILENAMES=$LVP" >> $GITHUB_ENV
+          LVP=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json 2>/dev/null | head -1 || true)
+          [ -n "$LVP" ] && echo "VK_ICD_FILENAMES=$LVP" >> $GITHUB_ENV
           echo "GALLIVM_PERF=no_aos_sampling" >> $GITHUB_ENV
 
       - name: Cache voice models
