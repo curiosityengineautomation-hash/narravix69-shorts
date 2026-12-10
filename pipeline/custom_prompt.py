@@ -6,7 +6,48 @@ import re
 import sys
 import requests
 
-from . import config, main as base_main, main_2d
+from . import config
+
+HISTORY_PATH = config.ROOT / "story_history.json"
+
+
+def _load_history():
+    if HISTORY_PATH.exists():
+        try:
+            data = json.loads(HISTORY_PATH.read_text(encoding="utf-8"))
+            if isinstance(data, list):
+                return data
+        except Exception:  # noqa: BLE001
+            pass
+    return []
+
+
+def _extract_yt_id(text):
+    m = re.search(r"(?:shorts/|youtu\.be/|v=)([A-Za-z0-9_-]{11})", text or "")
+    return m.group(1) if m else ""
+
+
+def _find_series_chain(history, ref):
+    q = (ref or "").strip()
+    if not q:
+        return None
+    yt_id = _extract_yt_id(q)
+    q_low = q.lower()
+    match = None
+    for item in reversed(history):
+        if item.get("id", "").lower() == q_low:
+            match = item
+            break
+        if yt_id and (_extract_yt_id(item.get("youtube_url", "")) == yt_id or item.get("video_id") == yt_id):
+            match = item
+            break
+    if not match:
+        raise RuntimeError(f"Could not find '{ref}' in story_history.json")
+    sid = match.get("series_id") or match["id"]
+    chain = [it for it in history if (it.get("series_id") or it.get("id")) == sid]
+    chain.sort(key=lambda x: x.get("part", 1))
+    return chain
+
 
 STYLE_GUIDES = {
     "ricks_clips_3d": {
@@ -132,13 +173,13 @@ def _collect_used_topics():
     used_path = config.DATA / "topics_used.json"
     if used_path.exists():
         try:
-            for u in json.loads(used_path.read_text()):
+            for u in json.loads(used_path.read_text(encoding="utf-8")):
                 t = u.get("topic") if isinstance(u, dict) else str(u)
                 if t:
                     used.append(t.strip())
         except Exception:  # noqa: BLE001
             pass
-    for h in main_2d._load_history():
+    for h in _load_history():
         if isinstance(h, dict) and h.get("topic"):
             used.append(h["topic"].strip())
     return list(dict.fromkeys(used))
@@ -198,8 +239,8 @@ def build_prompt():
     custom_topic = config.env("CUSTOM_TOPIC", "")
     continue_ref = config.env("CONTINUE_STORY", "")
 
-    history = main_2d._load_history()
-    series_chain = main_2d._find_series_chain(history, continue_ref) if continue_ref else None
+    history = _load_history()
+    series_chain = _find_series_chain(history, continue_ref) if continue_ref else None
     used_topics = _collect_used_topics()
     topic = _pick_fresh_topic(style, custom_topic, used_topics, series_chain)
 
