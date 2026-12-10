@@ -1,3 +1,4 @@
+import base64
 import json
 import os
 import re
@@ -68,7 +69,7 @@ function makeRobloxChar(opts) {
   const mood = o.mood || 'neutral';
 
   const g = new THREE.Group();
-  const mat = (col, em) => new THREE.MeshStandardMaterial({ color: col, roughness: 0.55, metalness: 0.1, emissive: em || '#000000', emissiveIntensity: em ? 1.4 : 0 });
+  const mat = (col, em) => new THREE.MeshStandardMaterial({ color: col, roughness: 0.45, metalness: 0.08, emissive: em || '#000000', emissiveIntensity: em ? 1.4 : 0 });
 
   const lLegP = new THREE.Group(); lLegP.position.set(-0.32, 1.35, 0);
   const rLegP = new THREE.Group(); rLegP.position.set(0.32, 1.35, 0);
@@ -95,7 +96,7 @@ function makeRobloxChar(opts) {
 
   const headP = new THREE.Group(); headP.position.set(0, 3.22, 0);
   const skinMat = mat(skin);
-  const faceMat = new THREE.MeshStandardMaterial({ map: _makeFaceTex(skin, mood), roughness: 0.5 });
+  const faceMat = new THREE.MeshStandardMaterial({ map: _makeFaceTex(skin, mood), roughness: 0.45 });
   const head = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.96, 0.96), [skinMat, skinMat, skinMat, skinMat, faceMat, skinMat]);
   head.castShadow = true;
   const hairTop = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.28, 1.04), mat(hair));
@@ -196,7 +197,7 @@ def _build_model_chain():
     return chain
 
 
-def _call_single_model(provider, model, prompt, temperature=0.4):
+def _call_single_model(provider, model, prompt, temperature=0.4, image_paths=None):
     if provider == "gemini":
         if not config.GEMINI_API_KEY:
             return None, "GEMINI_API_KEY is missing", False, False
@@ -204,8 +205,18 @@ def _call_single_model(provider, model, prompt, temperature=0.4):
             f"https://generativelanguage.googleapis.com/v1beta/models/"
             f"{model}:generateContent?key={config.GEMINI_API_KEY}"
         )
+        parts = [{"text": prompt}]
+        for ip in (image_paths or []):
+            if os.path.exists(ip):
+                with open(ip, "rb") as imgf:
+                    parts.append({
+                        "inlineData": {
+                            "mimeType": "image/jpeg",
+                            "data": base64.b64encode(imgf.read()).decode("ascii"),
+                        }
+                    })
         body = {
-            "contents": [{"parts": [{"text": prompt}]}],
+            "contents": [{"parts": parts}],
             "generationConfig": {"temperature": temperature},
         }
         r = requests.post(url, json=body, timeout=120)
@@ -225,9 +236,18 @@ def _call_single_model(provider, model, prompt, temperature=0.4):
         "Authorization": f"Bearer {gh_token}",
         "Content-Type": "application/json",
     }
+    if image_paths:
+        content = [{"type": "text", "text": prompt}]
+        for ip in image_paths:
+            if os.path.exists(ip):
+                with open(ip, "rb") as imgf:
+                    b64 = base64.b64encode(imgf.read()).decode("ascii")
+                content.append({"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}})
+    else:
+        content = prompt
     body = {
         "model": model,
-        "messages": [{"role": "user", "content": prompt}],
+        "messages": [{"role": "user", "content": content}],
         "temperature": temperature,
     }
     r = requests.post(url, headers=headers, json=body, timeout=120)
@@ -240,14 +260,14 @@ def _call_single_model(provider, model, prompt, temperature=0.4):
     return None, f"GitHub Models ({model}) {r.status_code}: {r.text[:250]}", retryable, False
 
 
-def _call_gemini(prompt, temperature=0.4):
+def _call_gemini(prompt, temperature=0.4, image_paths=None):
     chain = _build_model_chain()
     last_err = "No AI models available"
     for provider, model in chain:
         for attempt in range(2):
             try:
                 txt, err, retryable, truncated = _call_single_model(
-                    provider, model, prompt, temperature=temperature
+                    provider, model, prompt, temperature=temperature, image_paths=image_paths
                 )
                 if txt is not None:
                     print(f"[3D-Custom] AI ok via {provider}:{model} (truncated={truncated})", flush=True)
@@ -286,6 +306,33 @@ def _clean_html(raw):
     return raw.strip()
 
 
+def review_frames_visually(plan, frame_paths):
+    existing = [str(p) for p in frame_paths if os.path.exists(p)]
+    if not existing:
+        return None
+    prompt = f"""You are a senior 3D director visually inspecting 4 rendered frames from a 1080x1920 vertical Roblox-style 3D Short.
+TITLE: {plan.get('title', '')}
+TOPIC: {plan.get('topic', '')}
+
+Check these 4 screenshots strictly against these failure modes:
+1. EXTREME ZOOM / BAD FRAMING: Is the camera zoomed too close into a character's face/torso so the surrounding 3D world isn't visible? (Camera MUST stay pulled back 8-14 units showing full characters + environment.)
+2. POWERPOINT / DISCONNECTED: Do the frames look like empty floating props instead of a connected, story-relevant 3D environment?
+3. TEXT / HUD: Is any text overlapping or clipped?
+
+If all 4 frames have wide/medium framing (full character + rich 3D world visible) and match the story, reply with EXACTLY:
+LOOKS_GOOD
+
+Otherwise, start with NEEDS_FIX and list 3-5 exact Three.js code fixes (e.g., pull camera distance out to +10..+14 units, add missing story props, fix character positions)."""
+    try:
+        res = _call_gemini(prompt, temperature=0.2, image_paths=existing).strip()
+        if res.upper().startswith("LOOKS_GOOD"):
+            return None
+        return res[-1200:]
+    except Exception as e:  # noqa: BLE001
+        print(f"[3D-Custom] Visual review skipped: {e}", flush=True)
+        return None
+
+
 def generate_3d_html(plan, timed_beats, words, duration, err_feedback=None):
     beats_json = json.dumps(timed_beats, indent=2)
     words_json = json.dumps(words)
@@ -293,18 +340,16 @@ def generate_3d_html(plan, timed_beats, words, duration, err_feedback=None):
 
     director_plan = ""
     if not err_feedback:
-        dir_prompt = f"""You are a 3D Three.js director designing custom Roblox-style 3D scenes for EVERY sentence of this Short.
+        dir_prompt = f"""You are a 3D Three.js director designing ONE CONTINUOUS, CONNECTED 3D world (NOT isolated slide cuts!) for this {duration:.1f}s Short.
 Title: {plan.get('title', '')}
 Script: {plan.get('script', '')}
 Beats:
 {beats_json}
 
-For each beat (0 to {len(timed_beats)-1}), specify:
-1. Unique 3D environment built for THAT exact sentence (sky/fog color, floor, walls/buildings/trees/portals/streetlamps/desks/meteors).
-2. Roblox characters present (hero with `role: 'hero'`, plus extras/bullies), start -> end positions (`x0 -> x1`, `z0 -> z1`), and actions (walk, run, shock, point, float, cheer, talk).
-3. Specific 3D props/effects (superpower auraColor, 4 colored doors, 3D signs with text, meteor rocks, cars, lasers).
-4. Continuous 30fps camera movement (`startPos -> endPos` + `lookAt` orbit/dolly push-in/tracking shot — NEVER a static camera).
-
+Design a continuous 3D journey along a connected world (e.g., bedroom/house -> doorway -> street -> town square / portals / meteor sky, or a connected path from z=10 to z=-70):
+1. Connected 3D sets & story-specific props (buildings, streetlamps, trees, doors, portals, meteors, signs) that stay in the world rather than popping in/out as isolated rooms.
+2. How the hero (`role: 'hero'`) and other characters physically walk/run/move from zone to zone across `t = 0..{duration:.1f}s`, with smooth animations.
+3. Pulled-back continuous tracking camera (`8-14` units away from hero, `fov: 55`, showing full body + world — NEVER extreme close-ups).
 Keep it concrete and under 500 words."""
         try:
             director_plan = _call_gemini(dir_prompt, temperature=0.7)
@@ -317,7 +362,7 @@ Keep it concrete and under 500 words."""
         else ""
     )
 
-    coder_prompt = f"""Write a complete, self-contained HTML5 + Three.js (r128) file (550-850 lines) that renders custom, script-specific Roblox-style 3D scenes for this 1080x1920 vertical YouTube Short.
+    coder_prompt = f"""Write a complete, self-contained HTML5 + Three.js (r128) file (750-1200 lines) that renders ONE CONTINUOUS, CONNECTED Roblox-style 3D world for this 1080x1920 vertical YouTube Short.
 
 DURATION: {duration:.2f} seconds
 TITLE LINES: {title_lines}
@@ -326,29 +371,31 @@ TIMED BEATS:
 WORDS:
 {words_json}
 
-3D SCENE PLAN:
-{director_plan or "Build a distinct custom 3D set for each beat matching the script, with Roblox blocky characters, dynamic lighting, and gliding camera."}
+CONTINUOUS 3D WORLD PLAN:
+{director_plan or "Build one continuous connected 3D world where the hero walks/runs through connected zones and story events unfold smoothly."}
 {feedback_block}
 
-STRICT TECHNICAL CONTRACT:
+STRICT TECHNICAL & FRAMING CONTRACT:
 1. Output ONLY raw HTML starting with <!DOCTYPE html> and ending with </html>.
 2. Viewport 1080x1920 (`overflow: hidden; margin: 0;`). Include Google Fonts:
    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@700;900&display=swap" rel="stylesheet">
 3. Load Three.js r128 synchronously:
    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-4. Create `renderer = new THREE.WebGLRenderer({{ antialias: true, preserveDrawingBuffer: true }})`, size 1080x1920, shadowMap enabled, ACESFilmicToneMapping.
+4. Create `renderer = new THREE.WebGLRenderer({{ antialias: true, preserveDrawingBuffer: true }})`, size 1080x1920, shadowMap enabled, ACESFilmicToneMapping, and `camera = new THREE.PerspectiveCamera(55, 1080 / 1920, 0.1, 300)`. Use warm HemisphereLight + DirectionalLight + subtle fog.
 5. INCLUDE THIS EXACT LOCKED ROBLOX CHARACTER HELPER IN YOUR `<script>` (do NOT rewrite it—use `makeRobloxChar({{ role: 'hero', ... }})` for the hero and extras, and call `animateRobloxChar(ch, action, t)` inside `window.__setTime(t)`):
 {ROBLOX_HELPER_JS}
-6. Build DISTINCT `THREE.Group` sets (`group.visible = (i === idx)`) so EVERY beat shows a **different custom 3D environment** matched to that exact sentence (bedroom, dark street with green streetlamp, schoolyard with bully aura, 4 glowing doors, meteor city, etc.) — NOT one static room!
-7. CONTINUOUS 30FPS `window.__setTime = function(t) {{ ... }}` (NO requestAnimationFrame loop, NO Math.random() inside `__setTime`):
-- Embed `const BEATS = {beats_json}; const WORDS = {words_json}; const TITLE_LINES = {title_lines}; const DUR = {duration:.2f};`
-  - Find active beat `idx` and smooth progress `p` (0..1). Show only that beat's 3D scene group and update background sky & fog color.
-  - ALWAYS interpolate `camera.position` (smooth dolly push-in, orbit, or pan using `p` and `t`) and `camera.lookAt(...)` every single frame — NEVER leave the camera frozen during a beat.
-  - ALWAYS interpolate moving characters' `.position` (when walking/running/floating) and animate doors/props/lights smoothly from `p` and `t`, calling `animateRobloxChar(...)` on every character, then `renderer.render(scene, camera)`.
-  - Update HTML HUD overlay:
-    - `#title` showing `TITLE_LINES` during `t < 2.2`
-    - `#caption` showing the active word from `WORDS` in bold uppercase `Anton` (86px white with black outline, centered at `bottom: 420px`)
-    - `#end` showing `FOLLOW FOR PART 2` during `t > DUR - 2.0`
+6. NO POWERPOINT SLIDE CUTS:
+   - DO NOT toggle `group.visible = (i === idx)` to swap isolated rooms every 2 seconds!
+   - Build ONE continuous connected 3D world (ground, road/path, buildings, rooms with open doorways/windows, streetlamps, trees, portals, meteors, 3D signs) so the hero and camera travel continuously through the world as the story progresses.
+7. PULLED-BACK CAMERA & CONTINUOUS 30FPS `window.__setTime = function(t) {{ ... }}` (NO requestAnimationFrame, NO Math.random() inside `__setTime`):
+   - Embed `const BEATS = {beats_json}; const WORDS = {words_json}; const TITLE_LINES = {title_lines}; const DUR = {duration:.2f};`
+   - Interpolate hero & character positions, rotations, doors, meteors, portals, and lights **smoothly across total time `t`** (not jumping abruptly between beats).
+   - CAMERA RULE: ALWAYS keep `camera.position` **8 to 15 units away** from the hero (`y = 3.5..7.5`, slight orbit/tracking behind or beside the hero) looking at `(hero.position.x, hero.position.y + 1.8, hero.position.z - 2)`. NEVER zoom within 5 units of a character's face/chest!
+   - Call `animateRobloxChar(...)` on every character, then `renderer.render(scene, camera)`.
+   - Update HTML HUD overlay:
+     - `#title` showing `TITLE_LINES` during `t < 2.2`
+     - `#caption` showing the active word from `WORDS` in bold uppercase `Anton` (86px white with black outline, centered at `bottom: 420px`)
+     - `#end` showing `FOLLOW FOR PART 2` during `t > DUR - 2.0`
 8. ZERO external images (`<img>` or external textures)."""
 
     raw = _call_gemini(coder_prompt, temperature=0.35)
