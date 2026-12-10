@@ -255,6 +255,11 @@ def main():
                 err_feedback = str(ex)[-800:]
             base_main.log(f"scene validation failed: {err_feedback}")
         else:
+            if os.environ.get("ALLOW_2D_FALLBACK", "0") != "1":
+                raise RuntimeError(
+                    f"Custom 2D failed all 3 attempts ({err_feedback}); "
+                    "aborting instead of falling back to static template (set ALLOW_2D_FALLBACK=1 to allow fallback)."
+                )
             base_main.log("using guaranteed fallback HTML5/SVG template")
             html_path.write_text(generate2d.build_fallback_html(plan, timed_beats, duration, style))
 
