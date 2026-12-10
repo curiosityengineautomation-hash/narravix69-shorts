@@ -131,6 +131,7 @@ jobs:
             out/*.json
             out/*.txt
             out/*.html
+            out/*.jpg
           retention-days: 7
           if-no-files-found: ignore
 
