@@ -158,9 +158,14 @@ def main():
         log("POSTS_PER_DAY=3: skipping this time slot")
         return 0
     config.OUT.mkdir(exist_ok=True)
+    config.DATA.mkdir(parents=True, exist_ok=True)
     used_path = config.DATA / "topics_used.json"
     used = json.loads(used_path.read_text()) if used_path.exists() else []
     history = _load_history()
+    used_topics = [u["topic"] if isinstance(u, dict) else u for u in used]
+    for h in history:
+        if isinstance(h, dict) and h.get("topic"):
+            used_topics.append(h["topic"])
     continue_ref = config.env("CONTINUE_STORY")
     seed = int(time.time()) % 100000
     random.seed(seed)
@@ -172,7 +177,7 @@ def main():
         if len(last_fmts) == 2 and last_fmts[0] == last_fmts[1]:
             fmt = "why_it_sucks" if last_fmts[0] == "what_if" else "what_if"
         plan = script.sample_plan() if a.sample else script.write_plan(
-            [u["topic"] if isinstance(u, dict) else u for u in used], fmt, series_chain=series_chain)
+            used_topics, fmt, series_chain=series_chain)
         log(f"topic: {plan['topic']} | title: {plan['title']}")
         name = f"{dt.datetime.now(dt.timezone.utc):%Y%m%d_%H%M}_{slug(plan['title'])}"
         _save_script_and_summary(plan, name)
@@ -199,6 +204,9 @@ def main():
             res = upload.youtube(final, plan, privacy="unlisted")
             log(res["msg"])
             story_id, series_id, part_num = _record_history(history, series_chain, plan, res.get("url", ""))
+            used.append({"topic": plan["topic"], "format": plan["format"], "title": plan["title"],
+                         "date": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")})
+            used_path.write_text(json.dumps(used, indent=1))
             part_tag = f" | Part {part_num} of {series_id}" if part_num > 1 else ""
             upload.notify(f"🧪 3D Unlisted [{story_id}{part_tag}]: **{plan['title']}**\n{res['msg']} {res.get('url', '')}")
             return 0
