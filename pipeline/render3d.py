@@ -1,4 +1,4 @@
-"""3D render step: custom continuous Three.js 3D world with Vision review and director.py fallback."""
+"""3D render step: custom continuous Three.js 3D world with Vision review, motion check, and guarded fallback."""
 import os
 import pathlib
 import re
@@ -61,6 +61,23 @@ def _sample_frames(out_mp4, duration):
     return samples
 
 
+def _verify_mp4_motion(out_mp4, duration):
+    """Fail if adjacent rendered frames inside the final MP4 are frozen/static."""
+    for t in (max(0.5, duration * 0.25), max(1.0, duration * 0.55)):
+        frames = []
+        for dt in (0.0, 0.25):
+            raw = subprocess.run(
+                ["ffmpeg", "-v", "error", "-ss", f"{t + dt:.2f}", "-i", str(out_mp4), "-frames:v", "1",
+                 "-vf", "scale=64:114", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                capture_output=True, check=True,
+            ).stdout
+            frames.append(np.frombuffer(raw, np.uint8).astype(np.int16))
+        if len(frames) == 2 and len(frames[0]) == len(frames[1]) and len(frames[0]) > 0:
+            diff = float(np.abs(frames[0] - frames[1]).mean())
+            if diff < 0.8:
+                raise RuntimeError(f"Final MP4 appears frozen at t={t:.2f}s (mean pixel diff={diff:.2f} < 0.8)")
+
+
 def render_video(plan, words, duration, out_mp4, seed=0, progress=print, workdir=None):
     work = pathlib.Path(workdir or (ROOT / "out" / "work3d"))
     if work.exists():
@@ -69,7 +86,8 @@ def render_video(plan, words, duration, out_mp4, seed=0, progress=print, workdir
 
     timed_beats = _build_timed_beats(plan, words, duration)
     html_path = work / "custom3d.html"
-    saved_html = ROOT / "out" / f"{pathlib.Path(out_mp4).stem}_scene.html"
+    stem = pathlib.Path(out_mp4).stem
+    saved_html = ROOT / "out" / f"{stem}_scene.html"
     driver = ENGINE / "drive_custom3d.js"
 
     err_feedback = None
@@ -85,8 +103,11 @@ def render_video(plan, words, duration, out_mp4, seed=0, progress=print, workdir
                 capture_output=True, text=True,
             )
             if chk.returncode == 0:
+                val_frames = [work / f"val_{i}.jpg" for i in range(4)]
+                for i, vf in enumerate(val_frames):
+                    if vf.exists():
+                        shutil.copy2(vf, ROOT / "out" / f"{stem}_val_{i}.jpg")
                 if attempt < 2:
-                    val_frames = [work / f"val_{i}.jpg" for i in range(4)]
                     critique = generate3d.review_frames_visually(plan, val_frames)
                     if critique:
                         progress(f"3D visual review requested fixes: {critique[:300]}")
@@ -97,6 +118,7 @@ def render_video(plan, words, duration, out_mp4, seed=0, progress=print, workdir
                     ["node", str(driver), str(html_path), str(out_mp4), f"{duration:.2f}", "30"],
                     check=True,
                 )
+                _verify_mp4_motion(out_mp4, duration)
                 samples = _sample_frames(out_mp4, duration)
                 scenes = [{"start": b["start"], "idx": b["idx"], "fx": b.get("fx", [])} for b in timed_beats]
                 return scenes, samples
@@ -104,6 +126,12 @@ def render_video(plan, words, duration, out_mp4, seed=0, progress=print, workdir
         except Exception as ex:  # noqa: BLE001
             err_feedback = str(ex)[-800:]
         progress(f"custom 3D validation failed: {err_feedback}")
+
+    if os.environ.get("ALLOW_3D_FALLBACK", "0") != "1":
+        raise RuntimeError(
+            f"Custom 3D failed all 3 attempts ({err_feedback}); "
+            "aborting instead of falling back to classic director (set ALLOW_3D_FALLBACK=1 to allow fallback)."
+        )
 
     progress("falling back to classic 3D director")
     (work / "tex").mkdir(parents=True, exist_ok=True)
