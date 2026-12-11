@@ -4,17 +4,17 @@ on:
   workflow_dispatch:
     inputs:
       comp:
-        description: "composition id"
-        default: "BridgeShort"
+        description: "composition id (e.g. CooperLong, EiffelShort, BridgeShort)"
+        default: "CooperLong"
       mode:
-        description: "stills = test frames, video = full render, range = video of frames (put e.g. 0-120 in frames)"
-        default: "stills"
+        description: "stills = test frames, video = full render, range = video of frames (put e.g. 0-30 in frames)"
+        default: "video"
       stilljobs:
         description: "optional JSON list of still jobs (overrides comp/frames)"
         default: ""
       frames:
-        description: "frames for stills mode"
-        default: "60,200,360,500,600,760,900,1060,1180,1350,1500,1680,1800,1960"
+        description: "frames for stills or range mode"
+        default: "0-30"
 
 permissions:
   contents: write
@@ -31,9 +31,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - uses: actions/setup-python@v5
+        if: ${{ inputs.comp == 'CooperLong' && inputs.mode == 'video' }}
+        with:
+          python-version: "3.11"
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-ipafont-gothic fonts-ipafont-mincho && fc-cache -f
       - name: Install
         run: npm install --no-audit --no-fund --loglevel=error
+      - name: Build Cooper audio & synced timings
+        if: ${{ inputs.comp == 'CooperLong' && inputs.mode == 'video' }}
+        working-directory: ${{ github.workspace }}
+        run: |
+          pip install --quiet edge-tts numpy requests
+          python3 tools/mix/cooper_build_audio.py
       - name: Kenney CC0 models (optional; the scene still renders without them)
         continue-on-error: true
         run: |
@@ -49,6 +59,15 @@ jobs:
       - name: Video
         if: ${{ inputs.mode == 'video' }}
         run: npx remotion render src/index.ts ${{ inputs.comp }} out/video.mp4 --gl=swangle --codec h264 --crf 18 --concurrency=2 --timeout=600000
+      - name: Mix Cooper audio & captions
+        if: ${{ inputs.comp == 'CooperLong' && inputs.mode == 'video' }}
+        working-directory: ${{ github.workspace }}
+        run: |
+          ffmpeg -v error -y -i animated/out/video.mp4 -i out/cooper_mix.wav \
+            -vf "eq=contrast=1.04:saturation=1.05,ass=out/cooper_caps.ass" \
+            -map 0:v -map 1:a -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p \
+            -c:a aac -b:a 192k -shortest -movflags +faststart animated/out/video_final.mp4
+          mv animated/out/video_final.mp4 animated/out/video.mp4
       - name: Video range
         if: ${{ inputs.mode == 'range' }}
         run: npx remotion render src/index.ts ${{ inputs.comp }} out/video.mp4 --gl=swangle --codec h264 --crf 18 --concurrency=2 --timeout=600000 --frames=${{ inputs.frames }}
