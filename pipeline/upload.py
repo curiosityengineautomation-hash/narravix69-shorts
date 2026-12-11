@@ -10,7 +10,8 @@ from . import config
 def caption_text(plan):
     tags = " ".join("#" + h for h in plan["hashtags"])
     desc = plan.get("description") or ""
-    return f"{plan['title']}\n\n{desc}\n\nSubscribe to @Curiosity-Engine-x7i for more.\n\n{tags} #shorts".replace("\n\n\n\n", "\n\n")
+    tail = "" if plan.get("format") == "long" else " #shorts"
+    return f"{plan['title']}\n\n{desc}\n\nSubscribe to @Curiosity-Engine-x7i for more.\n\n{tags}{tail}".replace("\n\n\n\n", "\n\n")
 
 
 # ---------------------------------------------------------------- YouTube
@@ -25,7 +26,9 @@ def youtube(path, plan, privacy="public"):
                         client_secret=config.YT_CLIENT_SECRET, token_uri="https://oauth2.googleapis.com/token",
                         scopes=None)  # use whatever the saved key allows
     yt = build("youtube", "v3", credentials=creds, cache_discovery=False)
-    body = {"snippet": {"title": (plan["title"] + " #Shorts")[:100], "description": caption_text(plan),
+    is_long = plan.get("format") == "long"
+    yt_title = plan["title"][:100] if is_long else (plan["title"] + " #Shorts")[:100]
+    body = {"snippet": {"title": yt_title, "description": caption_text(plan),
                         "tags": plan["hashtags"], "categoryId": "24"},
             "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False,
                        "containsSyntheticMedia": False}}
@@ -37,7 +40,8 @@ def youtube(path, plan, privacy="public"):
     vid = resp["id"]
     status = resp.get("status", {}).get("privacyStatus")
     note = "" if status == privacy else f" (YouTube set it to {status}: the Google project needs the API audit before uploads can be public)"
-    return {"ok": True, "url": f"https://youtube.com/shorts/{vid}", "msg": f"YouTube: {status}{note}"}
+    yt_url = f"https://www.youtube.com/watch?v={vid}" if is_long else f"https://youtube.com/shorts/{vid}"
+    return {"ok": True, "url": yt_url, "msg": f"YouTube: {status}{note}"}
 
 
 # --------------------------------------------------------------- Instagram
