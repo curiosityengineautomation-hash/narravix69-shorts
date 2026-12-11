@@ -39,6 +39,30 @@ const COOPER_MODELS = [
   "drawer_cabinet",
 ] as const;
 
+const shrinkBackdrop = (x: THREE.Texture) => {
+  const img = x.image as HTMLImageElement | undefined;
+  if (!img || !img.width || !img.height || img.width <= 4096) {
+    x.anisotropy = 1;
+    x.generateMipmaps = false;
+    x.minFilter = THREE.LinearFilter;
+    return x;
+  }
+  const cv = document.createElement("canvas");
+  cv.width = 4096;
+  cv.height = Math.round((img.height / img.width) * 4096);
+  const ctx = cv.getContext("2d");
+  if (!ctx) return x;
+  ctx.drawImage(img, 0, 0, cv.width, cv.height);
+  x.dispose();
+  const ct = new THREE.CanvasTexture(cv);
+  ct.colorSpace = THREE.SRGBColorSpace;
+  ct.anisotropy = 1;
+  ct.generateMipmaps = false;
+  ct.minFilter = THREE.LinearFilter;
+  ct.needsUpdate = true;
+  return ct;
+};
+
 let cooperAssetsPromise: Promise<Assets> | null = null;
 const loadCooperAssets = () => {
   if (cooperAssetsPromise) return cooperAssetsPromise;
@@ -52,7 +76,7 @@ const loadCooperAssets = () => {
       .then(([d, nr]) => {
         d.colorSpace = THREE.SRGBColorSpace;
         d.wrapS = d.wrapT = THREE.RepeatWrapping;
-        d.anisotropy = 8;
+        d.anisotropy = 1;
         if (nr) nr.wrapS = nr.wrapT = THREE.RepeatWrapping;
         return [n, { diff: d, nor: nr }] as const;
       })
@@ -67,10 +91,7 @@ const loadCooperAssets = () => {
       .loadAsync(staticFile(`ph/backdrop/${n}.jpg`))
       .then((x) => {
         x.colorSpace = THREE.SRGBColorSpace;
-        x.anisotropy = 8;
-        x.generateMipmaps = true;
-        x.minFilter = THREE.LinearMipmapLinearFilter;
-        return [n, x] as const;
+        return [n, shrinkBackdrop(x)] as const;
       })
       .catch(() => [n, null] as const);
 
