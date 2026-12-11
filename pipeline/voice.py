@@ -1,4 +1,4 @@
-"""Narration with free Edge TTS (expressive storytelling) and slowed sentence-by-sentence Kokoro backup."""
+"""Narration with expressive multi-voice Edge TTS (per-beat tone/speed/pitch) and Kokoro backup."""
 import asyncio
 import os
 import re
@@ -11,8 +11,33 @@ import numpy as np
 from . import config
 
 SR = 24000
-EDGE_DEFAULT_VOICE = os.environ.get("EDGE_VOICE", "en-US-AndrewMultilingualNeural").strip() or "en-US-AndrewMultilingualNeural"
-EDGE_RATE = os.environ.get("EDGE_RATE", "-4%").strip() or "-4%"
+EDGE_DEFAULT_VOICE = os.environ.get("EDGE_VOICE", "en-US-BrianMultilingualNeural").strip() or "en-US-BrianMultilingualNeural"
+EDGE_RATE = os.environ.get("EDGE_RATE", "+2%").strip() or "+2%"
+
+VOICE_MAP = {
+    "narrator": EDGE_DEFAULT_VOICE,
+    "storyteller": "en-US-BrianMultilingualNeural",
+    "woman": "en-US-AvaMultilingualNeural",
+    "mom": "en-US-AvaMultilingualNeural",
+    "mum": "en-US-AvaMultilingualNeural",
+    "man": "en-US-ChristopherNeural",
+    "dad": "en-US-ChristopherNeural",
+    "kid": "en-US-AnaNeural",
+    "deep": "en-GB-RyanNeural",
+}
+
+TONE_PRESETS = {
+    "neutral": ("+2%", "+0Hz", 0.16),
+    "hype": ("+8%", "+4Hz", 0.12),
+    "excited": ("+8%", "+4Hz", 0.12),
+    "tense": ("+9%", "+4Hz", 0.14),
+    "panicked": ("+12%", "+6Hz", 0.12),
+    "mystery": ("-6%", "-4Hz", 0.35),
+    "calm": ("-8%", "-3Hz", 0.32),
+    "sleep": ("-12%", "-5Hz", 0.45),
+    "twist": ("-4%", "-5Hz", 0.50),
+    "dramatic": ("-4%", "-5Hz", 0.45),
+}
 
 
 def _write_wav(path, audio, sr=SR):
@@ -39,11 +64,11 @@ def _split_sentences(text):
     return [p.strip() for p in parts if p.strip()]
 
 
-def _pause_after(sentence):
+def _pause_after(sentence, base_pause=0.16):
     s = (sentence or "").strip()
     if s.endswith(("...", "—", "?")):
-        return 0.24
-    return 0.15
+        return max(base_pause, 0.28)
+    return base_pause
 
 
 def deepen(path):
@@ -73,10 +98,10 @@ def whisper_words(path):
     return out
 
 
-async def _edge_synth_one(text, mp3_path, voice_name, rate):
+async def _edge_synth_one(text, mp3_path, voice_name, rate, pitch="+0Hz"):
     import edge_tts
 
-    comm = edge_tts.Communicate(text, voice=voice_name, rate=rate, boundary="WordBoundary")
+    comm = edge_tts.Communicate(text, voice=voice_name, rate=rate, pitch=pitch, boundary="WordBoundary")
     word_events = []
     with open(mp3_path, "wb") as f:
         async for chunk in comm.stream():
@@ -93,21 +118,40 @@ async def _edge_synth_one(text, mp3_path, voice_name, rate):
     return word_events
 
 
+def _resolve_beat_delivery(item):
+    if isinstance(item, dict):
+        txt = (item.get("spoken") or "").strip()
+        vkey = str(item.get("voice") or "narrator").strip().lower()
+        tkey = str(item.get("tone") or "neutral").strip().lower()
+    else:
+        txt = (item or "").strip()
+        vkey = "narrator"
+        tkey = "neutral"
+    voice_name = VOICE_MAP.get(vkey, item.get("voice") if isinstance(item, dict) and "-" in str(item.get("voice", "")) else EDGE_DEFAULT_VOICE)
+    rate, pitch, base_pause = TONE_PRESETS.get(tkey, (EDGE_RATE, "+0Hz", 0.16))
+    if vkey == "deep" and pitch == "+0Hz":
+        pitch = "-6Hz"
+    return txt, voice_name, rate, pitch, base_pause
+
+
 def _edge_tts_segments(segments, out_wav):
-    """Synthesize a list of text segments with Edge TTS and return (words, total_dur, segment_timings)."""
+    """Synthesize text segments (strings or beat dicts) with Edge TTS and return (words, total_dur, segment_timings)."""
     import edge_tts  # noqa: F401
 
     chunks, words, seg_timings = [], [], []
     offset = 0.0
     with tempfile.TemporaryDirectory() as tmpdir:
         for i, seg in enumerate(segments):
-            txt = (seg or "").strip()
+            txt, voice_name, rate, pitch, base_pause = _resolve_beat_delivery(seg)
             if not txt:
                 seg_timings.append({"start": round(offset, 3), "end": round(offset + 0.3, 3)})
                 continue
             mp3_p = os.path.join(tmpdir, f"seg_{i}.mp3")
             wav_p = os.path.join(tmpdir, f"seg_{i}.wav")
-            wevents = asyncio.run(_edge_synth_one(txt, mp3_p, EDGE_DEFAULT_VOICE, EDGE_RATE))
+            try:
+                wevents = asyncio.run(_edge_synth_one(txt, mp3_p, voice_name, rate, pitch))
+            except Exception:
+                wevents = asyncio.run(_edge_synth_one(txt, mp3_p, EDGE_DEFAULT_VOICE, EDGE_RATE, "+0Hz"))
             subprocess.run(
                 ["ffmpeg", "-v", "error", "-y", "-i", mp3_p, "-ar", str(SR), "-ac", "1", wav_p],
                 check=True,
@@ -124,7 +168,7 @@ def _edge_tts_segments(segments, out_wav):
                     })
             chunks.append(audio)
             offset += seg_dur
-            pause = _pause_after(txt) if i < len(segments) - 1 else 0.0
+            pause = _pause_after(txt, base_pause) if i < len(segments) - 1 else 0.0
             if pause > 0:
                 chunks.append(np.zeros(int(pause * SR), dtype=np.float32))
                 offset += pause
@@ -136,7 +180,7 @@ def _edge_tts_segments(segments, out_wav):
 
 
 def _kokoro_tts_segments(segments, out_wav):
-    """Slowed, sentence-by-sentence Kokoro TTS with natural pauses between sentences."""
+    """Sentence-by-sentence Kokoro TTS fallback with natural pauses between sentences."""
     from kokoro import KPipeline
 
     pipe = KPipeline(lang_code="a")
@@ -145,7 +189,7 @@ def _kokoro_tts_segments(segments, out_wav):
     offset = 0.0
 
     for i, seg in enumerate(segments):
-        txt = (seg or "").strip()
+        txt = (seg.get("spoken") if isinstance(seg, dict) else seg or "").strip()
         if not txt:
             seg_timings.append({"start": round(offset, 3), "end": round(offset + 0.3, 3)})
             continue
@@ -225,9 +269,9 @@ def narrate(text, path, fake=False):
 
 
 def narrate_beats(beats, path, fake=False):
-    """Narrate each beat in sequence so every scene switch matches the exact spoken sentence."""
-    segments = [b.get("spoken", "").strip() for b in beats]
-    full_text = " ".join(s for s in segments if s)
+    """Narrate each beat in sequence with optional per-beat voice & tone."""
+    segments = [b for b in beats if (b.get("spoken") or "").strip()]
+    full_text = " ".join(b.get("spoken", "").strip() for b in segments)
     if fake:
         words, dur = fake_tts(full_text, path)
         return words, dur, None
