@@ -1,0 +1,176 @@
+{
+  "title": "The Man Who Vanished at 10,000 Feet",
+  "beats": [
+    {
+      "spoken": "On Thanksgiving Eve, a man in a cheap black suit handed a flight attendant a folded note, ordered a bourbon and soda, and calmly told her he had a bomb in his briefcase.",
+      "voice": "narrator",
+      "tone": "mystery",
+      "fx": ["impact", "chime"]
+    },
+    {
+      "spoken": "Four hours later, he lowered the back stairs of a flying Boeing 727 into a freezing thunderstorm at ten thousand feet, and vanished with two hundred thousand dollars.",
+      "voice": "narrator",
+      "tone": "tense",
+      "fx": ["thunder", "whoosh"]
+    },
+    {
+      "spoken": "For more than fifty years, the FBI has never solved it. Not a single parachute, not a single body, and almost none of the cash was ever seen again.",
+      "voice": "narrator",
+      "tone": "mystery",
+      "fx": ["impact"]
+    },
+    {
+      "spoken": "It started on a rainy Wednesday afternoon at Portland Airport. A quiet man in his mid-forties walked up to the counter, paid twenty dollars in cash for a one-way ticket to Seattle, and gave the name Dan Cooper.",
+      "voice": "narrator",
+      "tone": "neutral",
+      "fx": ["whoosh"]
+    },
+    {
+      "spoken": "He wore a dark suit, a clip-on black tie, wrap-around sunglasses, and carried a heavy black briefcase. Nobody gave him a second look.",
+      "voice": "narrator",
+      "tone": "mystery",
+      "fx": ["pop"]
+    },
+    {
+      "spoken": "He boarded Northwest Orient Flight 305, sat in the very last row, lit a cigarette, and ordered a bourbon and seven-up before the plane even left the runway.",
+      "voice": "narrator",
+      "tone": "neutral",
+      "fx": ["whoosh"]
+    },
+    {
+      "spoken": "Minutes after takeoff, he slipped a small white note into the hand of flight attendant Florence Schaffner. Thinking he was just another lonely businessman trying to give her his phone number, she dropped it straight into her purse without reading it.",
+      "voice": "narrator",
+      "tone": "neutral",
+      "fx": ["pop"]
+    },
+    {
+      "spoken": "Cooper leaned in closer, looked right at her, and whispered softly.",
+      "voice": "narrator",
+      "tone": "tense",
+      "fx": []
+    },
+    {
+      "spoken": "Miss, you had better look at that note. I have a bomb.",
+      "voice": "man",
+      "tone": "calm",
+      "fx": ["impact"],
+      "quote": true
+    },
+    {
+      "spoken": "Her heart stopped. She pulled the paper out and read the neat, all-caps handwriting: I have a bomb in my briefcase. I will use it if necessary. I want you to sit next to me. You are being hijacked.",
+      "voice": "narrator",
+      "tone": "panicked",
+      "fx": ["whoosh", "impact"]
+    },
+    {
+      "spoken": "When she asked to see it, Cooper cracked open his briefcase just enough for her to glimpse eight red cylinders, tangled wires, and a large battery.",
+      "voice": "narrator",
+      "tone": "tense",
+      "fx": ["pop"]
+    },
+    {
+      "spoken": "Then he dictated his demands without raising his voice once: two hundred thousand dollars in negotiable twenty-dollar bills, four parachutes, and a fuel truck waiting on the tarmac in Seattle.",
+      "voice": "narrator",
+      "tone": "mystery",
+      "fx": ["cash"]
+    },
+    {
+      "spoken": "For two tense hours, Flight 305 circled Puget Sound while FBI agents scrambled across Seattle banks, pulling ten thousand twenty-dollar bills and photographing every single serial number onto microfilm.",
+      "voice": "narrator",
+      "tone": "tense",
+      "fx": ["whoosh"]
+    },
+    {
+      "spoken": "Wait a second, why did he ask for four parachutes instead of one?",
+      "voice": "woman",
+      "tone": "tense",
+      "fx": ["pop"],
+      "quote": true
+    },
+    {
+      "spoken": "That was the genius of his bluff. By asking for four chutes, he tricked the FBI into thinking he might force a hostage to jump with him, which guaranteed they wouldn't dare sabotage the parachutes.",
+      "voice": "narrator",
+      "tone": "twist",
+      "fx": ["impact"]
+    },
+    {
+      "spoken": "At five thirty-nine PM, the plane touched down in Seattle. Cooper stayed completely calm, paid for his drink, even tried to tip the flight attendant, and let all thirty-six passengers walk off safely once the cash and chutes were brought aboard.",
+      "voice": "narrator",
+      "tone": "neutral",
+      "fx": ["chime", "cash"]
+    },
+    {
+      "spoken": "Only Cooper and four crew members remained. He ordered the pilots to fly toward Mexico City, stay below ten thousand feet, leave the landing gear down, and never pressurize the cabin.",
+      "voice": "narrator",
+      "tone": "tense",
+      "fx": ["whoosh"]
+    },
+    {
+      "spoken": "Then he sent the last flight attendant, Tina Mucklow, up into the cockpit and shut the curtain behind her. For the first time, Dan Cooper was completely alone in the dark cabin.",
+      "voice": "narrator",
+      "tone": "mystery",
+      "fx": ["impact"]
+    },
+    {
+      "spoken": "At eight PM, somewhere over the pitch-black forests of Washington, a red warning light flashed inside the cockpit. The rear airstair had just been lowered.",
+      "voice": "narrator",
+      "tone": "tense",
+      "fx": ["alarm", "thunder"]
+    },
+    {
+      "spoken": "The captain grabbed the intercom and yelled back into the howling cabin, asking if he needed any help.",
+      "voice": "narrator",
+      "tone": "tense",
+      "fx": ["whoosh"]
+    },
+    {
+      "spoken": "No!",
+      "voice": "man",
+      "tone": "calm",
+      "fx": ["impact"],
+      "quote": true
+    },
+    {
+      "spoken": "Thirteen minutes later, the pilots felt a sudden upward bump in the tail, as if someone had just stepped off the end of the stairs into two-hundred-mile-an-hour freezing wind.",
+      "voice": "narrator",
+      "tone": "twist",
+      "fx": ["whoosh", "thunder"]
+    },
+    {
+      "spoken": "When the plane finally landed in Reno with the stairs still scraping the runway, the FBI stormed the cabin. The briefcase, the money, two parachutes, and Dan Cooper were gone.",
+      "voice": "narrator",
+      "tone": "impact",
+      "fx": ["impact"]
+    },
+    {
+      "spoken": "All he left behind was his cheap clip-on tie, two cigarette butts, and a legend—because a reporter misheard the name Dan Cooper as D. B. Cooper.",
+      "voice": "narrator",
+      "tone": "mystery",
+      "fx": ["pop"]
+    },
+    {
+      "spoken": "For weeks, a thousand soldiers, helicopters, and bloodhounds combed the freezing Washington wilderness. They found nothing. Not a torn chute, not a single bill, not a footprint.",
+      "voice": "narrator",
+      "tone": "tense",
+      "fx": ["whoosh"]
+    },
+    {
+      "spoken": "Then, nine years later in 1980, an eight-year-old boy named Brian Ingram was digging a campfire pit on a sandy bank of the Columbia River called Tena Bar.",
+      "voice": "narrator",
+      "tone": "mystery",
+      "fx": ["pop"]
+    },
+    {
+      "spoken": "His hand hit three rotting bundles of twenty-dollar bills buried in the sand—nearly six thousand dollars held together by rubber bands. The FBI checked the serial numbers against their microfilm, and every single bill matched the Cooper ransom.",
+      "voice": "narrator",
+      "tone": "twist",
+      "fx": ["cash", "impact"]
+    },
+    {
+      "spoken": "To this day, nobody can explain how that cash ended up buried miles from the flight path. Did D. B. Cooper freeze to death in the storm—or did he bury a decoy and walk away into history?",
+      "voice": "narrator",
+      "tone": "mystery",
+      "fx": ["impact", "thunder"]
+    }
+  ]
+}
