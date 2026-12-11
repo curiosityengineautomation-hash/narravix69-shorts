@@ -16,7 +16,7 @@ import {
 import { COOPER, ATTENDANT, PILOT, FBI, CITIZEN, BOY, shades, notePaper, bourbonGlass, briefcaseHand, cashBundle, flashlight } from "./cparts";
 
 const L = LIGHTS.day;
-const tier = (d: number): [number, number, number] => (d < 1.8 ? [1800, 3000, 3.0] : d < 4.5 ? [1080, 1800, 1.8] : [600, 1000, 1.0]);
+const tier = (d: number): [number, number, number] => (d < 1.8 ? [900, 1500, 1.5] : d < 4.5 ? [600, 1000, 1.0] : [450, 750, 0.75]);
 const q = (v: number, n = 12) => Math.round(v * n) / n;
 const hh = (i: number, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
 
@@ -69,7 +69,7 @@ export class CWorld {
     this.hemi = new THREE.HemisphereLight("#d8e4ff", "#484058", 0.5);
     this.sun = new THREE.DirectionalLight("#ffe6c8", 2.0);
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.shadow.mapSize.set(1024, 1024);
     R.add(this.hemi, this.sun, this.sun.target);
 
     for (const [n, tx] of Object.entries(A.bd)) {
