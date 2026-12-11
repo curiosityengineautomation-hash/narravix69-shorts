@@ -5,13 +5,17 @@ const { chromium } = require("playwright");
 
 function parseArgs(argv) {
   let validate = false;
+  let width = 0;
+  let height = 0;
   const pos = [];
   for (let i = 2; i < argv.length; i++) {
     if (argv[i] === "--validate") validate = true;
+    else if (argv[i] === "--width" && argv[i + 1]) width = parseInt(argv[++i], 10);
+    else if (argv[i] === "--height" && argv[i + 1]) height = parseInt(argv[++i], 10);
     else pos.push(argv[i]);
   }
   if (pos.length < 3) {
-    throw new Error("Usage: node drive2d.js [--validate] <html_path> <out_mp4> <duration> [fps]");
+    throw new Error("Usage: node drive2d.js [--validate] [--width W] [--height H] <html_path> <out_mp4> <duration> [fps]");
   }
   return {
     validate,
@@ -19,8 +23,8 @@ function parseArgs(argv) {
     out: pos[1],
     duration: parseFloat(pos[2]),
     fps: parseInt(pos[3] || "30", 10),
-    width: 1080,
-    height: 1920,
+    width,
+    height,
   };
 }
 
@@ -71,6 +75,9 @@ function meanPixelDiff(a, b) {
 async function main() {
   const args = parseArgs(process.argv);
   const html = fs.readFileSync(args.scene, "utf8");
+  const isLong = /"format"\s*:\s*"long"/i.test(html);
+  if (!args.width) args.width = isLong ? 1920 : 1080;
+  if (!args.height) args.height = isLong ? 1080 : 1920;
   const isThree = html.includes("three.min.js") || html.includes("THREE.");
   const maxRenderMin = parseFloat(process.env.MAX_RENDER_MINUTES || "45");
   let scaleFactor = args.validate ? 1 : (isThree ? 0.75 : 1);
