@@ -58,7 +58,7 @@ export const BOY: Outfit = {
   cap: "#c84632",
   skin: "#f4cca8",
   buttons: "#e8e8ea",
-  build: "child",
+  build: "kid",
 };
 
 /** Cooper's iconic wrap-around dark sunglasses + black clip-on tie */
