@@ -3,7 +3,7 @@ import { SCENES, TOTAL_S, MOUTH, QUOTES, POPUPS } from "./ctime";
 import { smooth, ease, lerp, lerp3, clamp01 } from "../pigeon/pstory";
 export { SCENES, TOTAL_S, MOUTH, QUOTES, POPUPS, smooth, ease, lerp, lerp3, clamp01 };
 
-export const FPS = 30;
+export const FPS = 24;
 export const TOTAL = Math.ceil(TOTAL_S * FPS);
 export type V3 = [number, number, number];
 export const SHOTS = SCENES.map((s, i) => ({
