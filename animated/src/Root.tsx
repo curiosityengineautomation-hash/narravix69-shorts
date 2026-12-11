@@ -29,7 +29,7 @@ export const Root: React.FC = () => (
     <Composition id="EiffelShort" component={EiffelShort} durationInFrames={EIFFEL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="MonaShort" component={MonaShort} durationInFrames={MONA_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="GermsShort" component={GermsShort} durationInFrames={GERMS_FRAMES} fps={30} width={1080} height={1920} />
-    <Composition id="CooperLong" component={CooperLong} durationInFrames={COOPER_FRAMES} fps={30} width={1920} height={1080} />
+    <Composition id="CooperLong" component={CooperLong} durationInFrames={COOPER_FRAMES} fps={24} width={1920} height={1080} />
     <Composition id="TestCube" component={TestCube} durationInFrames={60} fps={30} width={1080} height={1920} />
   </>
 );
