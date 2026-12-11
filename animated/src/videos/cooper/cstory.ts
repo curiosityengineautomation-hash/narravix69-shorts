@@ -152,7 +152,7 @@ export function camAt(f: number): Cam {
     if (t < k.t) break;
     const prev = out;
     const next = k.c(t);
-    out = k.cut || !k.dur ? next : lerpCam(prev, next, ease(clamp01((t - k.t) / k.dur)));
+    out = k.cut || !k.dur ? next : lerpCam(prev, next, smooth(clamp01((t - k.t) / k.dur)));
   }
   return out;
 }
