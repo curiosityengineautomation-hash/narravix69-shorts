@@ -1,30 +1,96 @@
 // "The Man Who Vanished at 10,000 Feet" (D.B. Cooper, 1971): 16:9 widescreen 3D video.
 import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, continueRender, delayRender, useCurrentFrame } from "remotion";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { CWorld } from "./cworld";
 import { noInkFallback } from "../bridge/ink";
-import { Assets, loadAssets } from "../germs/gassets";
+import { Assets } from "../germs/gassets";
 import { TOTAL, FPS, SCENES, POPUPS } from "./cstory";
 
 export const COOPER_FRAMES = TOTAL;
 const ROOMS = [
-  "alte_veste_station",
+  "hamburg_hbf",
   "cinema_lobby",
   "blinds",
-  "qwantani_moonrise",
+  "winter_evening",
   "snowy_forest_path_01",
   "winter_river",
   "lythwood_room",
 ] as const;
 
+const COOPER_TEX = [
+  "metal_plate",
+  "velour_velvet",
+  "dirty_carpet",
+  "dark_paneled_wood",
+  "dirt_floor",
+] as const;
+
+const COOPER_MODELS = [
+  "vintage_suitcase",
+  "wall_clock",
+  "vintage_radio_transceiver",
+  "portable_searchlight",
+  "metal_office_desk",
+  "desk_lamp_arm_01",
+  "drawer_cabinet",
+] as const;
+
+let cooperAssetsPromise: Promise<Assets> | null = null;
+const loadCooperAssets = () => {
+  if (cooperAssetsPromise) return cooperAssetsPromise;
+  const tl = new THREE.TextureLoader();
+  const gl = new GLTFLoader();
+  const tex = (n: string) =>
+    Promise.all([
+      tl.loadAsync(staticFile(`ph/tex/${n}/diff.jpg`)),
+      tl.loadAsync(staticFile(`ph/tex/${n}/nor.jpg`)).catch(() => null),
+    ])
+      .then(([d, nr]) => {
+        d.colorSpace = THREE.SRGBColorSpace;
+        d.wrapS = d.wrapT = THREE.RepeatWrapping;
+        d.anisotropy = 8;
+        if (nr) nr.wrapS = nr.wrapT = THREE.RepeatWrapping;
+        return [n, { diff: d, nor: nr }] as const;
+      })
+      .catch(() => [n, null] as const);
+  const mod = (n: string) =>
+    gl
+      .loadAsync(staticFile(`ph/models/${n}/${n}.gltf`))
+      .then((g) => [n, g.scene] as const)
+      .catch(() => [n, null] as const);
+  const bdl = (n: string) =>
+    tl
+      .loadAsync(staticFile(`ph/backdrop/${n}.jpg`))
+      .then((x) => {
+        x.colorSpace = THREE.SRGBColorSpace;
+        x.anisotropy = 8;
+        x.generateMipmaps = true;
+        x.minFilter = THREE.LinearMipmapLinearFilter;
+        return [n, x] as const;
+      })
+      .catch(() => [n, null] as const);
+
+  cooperAssetsPromise = Promise.all([
+    Promise.all(COOPER_TEX.map(tex)),
+    Promise.all(COOPER_MODELS.map(mod)),
+    Promise.all(ROOMS.map(bdl)),
+  ]).then(([t, m, bd]) => ({
+    bd: Object.fromEntries(bd.filter((e) => e[1])) as Assets["bd"],
+    tex: Object.fromEntries(t.filter((e) => e[1])) as Assets["tex"],
+    models: Object.fromEntries(m.filter((e) => e[1])) as Assets["models"],
+  }));
+  return cooperAssetsPromise;
+};
+
 const useAssets = () => {
   const [a, setA] = useState<Assets | null>(null);
   const [handle] = useState(() => delayRender("cooper assets", { timeoutInMilliseconds: 180000 }));
   useEffect(() => {
-    loadAssets(ROOMS).then((x) => {
+    loadCooperAssets().then((x) => {
       setA(x);
       continueRender(handle);
     });

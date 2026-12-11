@@ -25,10 +25,10 @@ export const EVIDENCE: V3 = [360, 0, 0];   // FBI evidence room
 
 export const SHOT_BD: Record<number, [string, number]> = {
   1: ["cinema_lobby", 0.35],
-  2: ["qwantani_moonrise", 0.5],
+  2: ["winter_evening", 0.5],
   3: ["lythwood_room", 0.4],
-  4: ["alte_veste_station", 0.4],
-  5: ["alte_veste_station", 0.6],
+  4: ["hamburg_hbf", 0.4],
+  5: ["hamburg_hbf", 0.6],
   6: ["cinema_lobby", 0.25],
   7: ["cinema_lobby", 0.35],
   8: ["cinema_lobby", 0.5],
@@ -39,13 +39,13 @@ export const SHOT_BD: Record<number, [string, number]> = {
   13: ["lythwood_room", 0.45],
   14: ["lythwood_room", 0.5],
   15: ["lythwood_room", 0.35],
-  16: ["alte_veste_station", 0.5],
+  16: ["hamburg_hbf", 0.5],
   17: ["cinema_lobby", 0.35],
   18: ["cinema_lobby", 0.45],
   19: ["blinds", 0.35],
   20: ["blinds", 0.5],
-  21: ["qwantani_moonrise", 0.55],
-  22: ["qwantani_moonrise", 0.45],
+  21: ["winter_evening", 0.55],
+  22: ["winter_evening", 0.45],
   23: ["cinema_lobby", 0.4],
   24: ["lythwood_room", 0.45],
   25: ["snowy_forest_path_01", 0.5],
@@ -55,10 +55,10 @@ export const SHOT_BD: Record<number, [string, number]> = {
 };
 
 export const BD_CFG: Record<string, { h: number; r: number }> = {
-  alte_veste_station: { h: 1.8, r: 22 },
+  hamburg_hbf: { h: 1.8, r: 22 },
   cinema_lobby: { h: 1.7, r: 16 },
   blinds: { h: 1.65, r: 12 },
-  qwantani_moonrise: { h: 1.9, r: 45 },
+  winter_evening: { h: 1.9, r: 45 },
   snowy_forest_path_01: { h: 1.75, r: 28 },
   winter_river: { h: 1.75, r: 30 },
   lythwood_room: { h: 1.7, r: 14 },

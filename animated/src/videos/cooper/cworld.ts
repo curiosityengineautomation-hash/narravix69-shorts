@@ -104,12 +104,12 @@ export class CWorld {
       return g;
     };
 
-    const metal = surf(A, "metal_plate", 0, "#505a68", { nor: 1.2 });
-    const darkMetal = surf(A, "metal_plate", 0, "#242832", { nor: 1.0 });
-    const seatBlue = surf(A, "velour_velvet", 0, "#263c5e", { nor: 0.8 });
-    const carpet = surf(A, "dirty_carpet", 0, "#3a4254", { nor: 0.9 });
-    const wood = surf(A, "dark_paneled_wood", 0, "#7c583a", { nor: 1.0 });
-    const sand = surf(A, "dirt_floor", 0, "#8c7d66", { nor: 1.1 });
+    const metal = surf(A, "metal_plate", 0, "#505a68", { nor: 1.2, side: THREE.FrontSide });
+    const darkMetal = surf(A, "metal_plate", 0, "#242832", { nor: 1.0, side: THREE.FrontSide });
+    const seatBlue = surf(A, "velour_velvet", 0, "#263c5e", { nor: 0.8, side: THREE.FrontSide });
+    const carpet = surf(A, "dirty_carpet", 0, "#3a4254", { nor: 0.9, side: THREE.FrontSide });
+    const wood = surf(A, "dark_paneled_wood", 0, "#7c583a", { nor: 1.0, side: THREE.FrontSide });
+    const sand = surf(A, "dirt_floor", 0, "#8c7d66", { nor: 1.1, side: THREE.FrontSide });
     const cashMat = lam("co_cash", () => ({ color: "#6c9c62" }));
     const paper = lam("co_paper", () => ({ color: "#f6efe0" }));
     const redGlow = lam("co_red", () => ({ color: "#ff3030", emissive: "#ff2020", emissiveIntensity: 1.8 }));
