@@ -290,7 +290,7 @@ export class CWorld {
       const ht = opt.headTilt ?? Math.sin(t * 1.5 + opt.seed * 1.3) * 3;
       const qp = (a?: [number, number, boolean?]) => (a ? ([q(a[0], 20), q(a[1], 20), !!a[2]] as [number, number, boolean]) : undefined);
       const pose = opt.pose ? { l: qp(opt.pose.l), r: qp(opt.pose.r) } : undefined;
-      const key = `${name}|${expr}|${opt.mode ?? "stand"}|${opt.side ? 1 : 0}|${ph}|${q(ht, 1)}|${bl ? 1 : 0}|${light.toFixed(2)}|${opt.look ?? 0}|${opt.overKey ?? ""}|${pose ? JSON.stringify(pose) : ""}`;
+      const key = `${name}|${expr}\vert{}${opt.mode ?? "stand"}|${opt.side ? 1 : 0}\vert{}${ph}|${q(ht, 1)}\vert{}${bl ? 1 : 0}|${light.toFixed(2)}\vert{}${opt.look ?? 0}|${opt.overKey ?? ""}\vert{}${pose ? JSON.stringify(pose) : ""}`;
       const draw = (p: Pen) => {
         if (opt.side) bodySide(p, o, { phase: ph, expr, mode: opt.mode === "march" ? "march" : "stand", blink: bl, light, seed: opt.seed, stride: 1.1 });
         else bodyFront(p, o, { phase: ph, expr, mode: opt.mode ?? "stand", blink: bl, light, seed: opt.seed, headTilt: q(ht, 1), look: opt.look, facing: 0, pose });
@@ -321,29 +321,29 @@ export class CWorld {
     this.cashPile.visible = id === 26 || id === 27;
 
     if (id === 1) {
-      person("cooper", COOPER, CABIN[0] - 0.35, -2.0, "smug", { seed: 1, overKey: "shades_note", over: (p) => { shades(p); notePaper(p, "r"); bourbonGlass(p, "l"); } });
+      person("cooper", COOPER, CABIN[0] - 0.35, -2.0, "grin", { seed: 1, overKey: "shades_note", over: (p) => { shades(p); notePaper(p, "r"); bourbonGlass(p, "l"); } });
       person("att", ATTENDANT, CABIN[0] + 0.5, -1.9, "neutral", { seed: 2, look: -1, pose: { l: [0.4, 0.2, true], r: [0.2, 0.4, true] } });
     } else if (id === 2 || id === 21 || id === 22) {
       rain(SKY[0]);
       const drop = id === 22 ? clamp01((t - T0) / 4.5) : 0;
       const py = id === 22 ? lerp(0.95, -1.6, drop) : 1.05;
       const pz = id === 22 ? lerp(-1.2, 0.2, drop) : -1.3;
-      person("cooper", COOPER, SKY[0], pz, id === 21 && talking ? "open" : "smug", {
+      person("cooper", COOPER, SKY[0], pz, id === 21 && talking ? "shock" : "grin", {
         seed: 1, y: py, lean: Math.sin(t * 5) * 0.04,
         overKey: "shades_cash", over: (p) => { shades(p); briefcaseHand(p, "r"); },
       });
     } else if (id === 3 || id === 13 || id === 14 || id === 15 || id === 24 || id === 28) {
       const X = EVIDENCE[0];
-      person("fbi1", FBI, X - 0.55, -2.05, id === 14 && talking ? "open" : "nervous", {
+      person("fbi1", FBI, X - 0.55, -2.05, id === 14 && talking ? "shock" : "nervous", {
         seed: 4, overKey: id >= 14 ? "cash" : undefined,
         over: id >= 14 ? (p) => cashBundle(p, "r") : undefined,
       });
-      person("fbi2", FBI, X + 0.65, -2.15, id === 28 ? "shock" : "deadpan", { seed: 5, look: -1 });
+      person("fbi2", FBI, X + 0.65, -2.15, id === 28 ? "shock" : "neutral", { seed: 5, look: -1 });
       if (id === 14 || id === 28) sweat([X - 0.3, 1.82, -2.0]);
     } else if (id === 4 || id === 5 || id === 16) {
       const X = TERMINAL[0];
       const u = clamp01((t - T0) / 3.5);
-      person("cooper", COOPER, id === 4 ? lerp(X - 1.6, X - 0.2, u) : X - 0.25, -2.0, "deadpan", {
+      person("cooper", COOPER, id === 4 ? lerp(X - 1.6, X - 0.2, u) : X - 0.25, -2.0, "neutral", {
         seed: 1, side: id === 4 && u < 0.85, mode: id === 4 && u < 0.85 ? "march" : "stand", phase: t * 3,
         overKey: "shades_case", over: (p) => { shades(p); briefcaseHand(p, "r"); },
       });
@@ -351,7 +351,7 @@ export class CWorld {
     } else if (id >= 6 && id <= 12) {
       const X = CABIN[0];
       const panic = id >= 9;
-      person("cooper", COOPER, X - 0.35, -2.0, id === 9 && talking ? "smug" : "deadpan", {
+      person("cooper", COOPER, X - 0.35, -2.0, id === 9 && talking ? "grin" : "neutral", {
         seed: 1, overKey: id <= 8 ? "shades_note" : "shades_case",
         over: (p) => { shades(p); if (id <= 8) notePaper(p, "r"); else briefcaseHand(p, "r"); },
       });
@@ -363,7 +363,7 @@ export class CWorld {
     } else if (id === 17 || id === 18 || id === 23) {
       const X = CABIN[0];
       if (id !== 23) {
-        person("cooper", COOPER, X - 0.1, -2.0, "smug", { seed: 1, overKey: "shades", over: shades });
+        person("cooper", COOPER, X - 0.1, -2.0, "grin", { seed: 1, overKey: "shades", over: shades });
       }
       if (id === 17) {
         person("att", ATTENDANT, X + 0.85, -1.95, "nervous", { seed: 2, side: true, mode: "march", phase: t * 3.5 });
@@ -374,13 +374,13 @@ export class CWorld {
     } else if (id === 19 || id === 20) {
       const X = COCKPIT[0];
       person("pilot1", PILOT, X - 0.45, -2.0, "shock", { seed: 7 });
-      person("pilot2", PILOT, X + 0.45, -2.0, id === 20 && talking ? "open" : "nervous", { seed: 8, look: -1 });
+      person("pilot2", PILOT, X + 0.45, -2.0, id === 20 && talking ? "shock" : "nervous", { seed: 8, look: -1 });
       sweat([X - 0.25, 1.82, -1.95]);
     } else if (id === 25) {
       rain(WOODS[0]);
       const X = WOODS[0];
       person("fbi1", FBI, X - 0.7, -2.1, "nervous", { seed: 4, overKey: "fl", over: (p) => flashlight(p, "r") });
-      person("fbi2", FBI, X + 0.7, -2.2, "deadpan", { seed: 5, look: -1 });
+      person("fbi2", FBI, X + 0.7, -2.2, "neutral", { seed: 5, look: -1 });
     } else if (id === 26 || id === 27) {
       const X = RIVER[0];
       person("boy", BOY, X - 0.35, -2.0, id === 27 ? "shock" : "smile", {
