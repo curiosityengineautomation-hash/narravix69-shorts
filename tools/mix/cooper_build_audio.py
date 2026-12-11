@@ -21,7 +21,7 @@ MIX_WAV = OUT_DIR / "cooper_mix.wav"
 CAPS_ASS = OUT_DIR / "cooper_caps.ass"
 
 SR = 48000
-FPS = 30
+FPS = 24
 rng = np.random.default_rng(71)
 
 
