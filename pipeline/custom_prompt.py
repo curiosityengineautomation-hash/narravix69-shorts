@@ -115,6 +115,17 @@ STYLE_GUIDES = {
             "with snappy camera zooms, pans, and impact shakes."
         ),
     },
+    "brain_game_2d": {
+        "mode": "2d",
+        "label": "Spot-the-Odd-One-Out Brain Game 2D (high-retention comment bait)",
+        "topic_hint": "15-25 second visual observation puzzle with numbered items (e.g., grid of traffic lights where one never turns green, bouncing cats where one never jumps, or shuffling cups with a ball) that ends asking viewers to comment the number",
+        "rules": (
+            "Use pure 2D HTML5 Canvas (1080x1920) on a clean, high-contrast background. "
+            "Draw a neat grid (3x3 or 3x4) of numbered items (#1, #2, #3...) OR 3-5 labeled shuffling cups (A, B, C, D) with bold readable numbers/letters right beside each one. "
+            "Animate ALL items deterministically from t so the puzzle is genuinely solvable and fair: every item follows the pattern EXCEPT ONE secret target (e.g., all traffic lights cycle Red->Yellow->Green at staggered offsets except #7 which only cycles Red->Yellow; or all cats jump except #9 which only wiggles; or track the ball under smoothly swapping cups). "
+            "Include a bright animated countdown bar at the top (15s -> 0s) during the challenge, and DO NOT spoil the answer at the end—instead flash 'COMMENT WHICH ONE!' (and replace #end text with 'COMMENT YOUR ANSWER!') so viewers rewatch and comment."
+        ),
+    },
     "chaotic_stickman_2d": {
         "mode": "2d",
         "label": "Chaotic POV Stickman Twist (viral second-person comedy)",
@@ -172,6 +183,11 @@ FALLBACK_TOPICS = {
     "stickman_2d": [
         "Why scrolling for 5 minutes steals 2 hours of your focus",
         "The 2-minute rule that tricks your brain out of procrastination",
+    ],
+    "brain_game_2d": [
+        "11 traffic lights turn green, 1 never does—spot which number in 15 seconds",
+        "12 cats are moving, only 1 never jumps—comment which number before time runs out",
+        "Track the golden ball under 4 shuffling cups without blinking",
     ],
     "chaotic_stickman_2d": [
         "You accidentally send a screenshot of someone's chat right back to them",
