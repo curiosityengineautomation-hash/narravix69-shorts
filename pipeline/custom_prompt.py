@@ -267,6 +267,9 @@ def _pick_fresh_topic(style_key, custom_topic, used_topics, series_chain):
 
 
 def build_prompt():
+    fmt = (config.env("CUSTOM_FORMAT", "short") or "short").strip().lower()
+    if fmt not in ("short", "long"):
+        fmt = "short"
     mode = (config.env("CUSTOM_MODE", "3d") or "3d").strip().lower()
     style = (config.env("CUSTOM_STYLE", "") or "").strip()
     if style not in STYLE_GUIDES:
@@ -288,7 +291,15 @@ def build_prompt():
         recap = " -> ".join(f"Part {p.get('part', 1)}: {p.get('title', '')}" for p in series_chain)
         series_note = f"\nSERIES CONTINUATION ({sid}): {recap}\nInclude \"series_id\": \"{sid}\" inside job-meta.\n"
 
-    prompt = f"""Create ONE complete, self-contained HTML5 file for a 1080x1920 vertical YouTube Short (40-55 seconds, 10-12 fast-paced beats) on this topic:
+    dims = "1920x1080 widescreen horizontal YouTube video (3-5 minutes, 22-30 rich chaptered beats)" if fmt == "long" else "1080x1920 vertical YouTube Short (40-55 seconds, 10-12 fast-paced beats)"
+    cap_rule = "Show `#caption` word-by-word in bold uppercase Anton (56px white with thick black outline, centered near bottom: 72px)" if fmt == "long" else "Show `#caption` word-by-word from `window.__WORDS__` in bold uppercase Anton (86px white with thick black outline, centered near bottom: 380px)"
+    end_rule = "Skip `#end` or show a clean 'SUBSCRIBE FOR MORE' card during `t > DUR - 2.5`" if fmt == "long" else 'Show `#end` ("FOLLOW FOR PART 2") during `t > DUR - 2.0`'
+    ret_rule = (
+        "- RETENTION STRUCTURE (LONG-FORM): Open with a gripping 10-second mystery/stakes hook (never 'In today\\'s video...'). Split into 3-4 chapters with brief visual chapter cards, a visual reset/camera move every beat, and an eerie or thought-provoking ending.\n"
+        if fmt == "long" else ""
+    )
+
+    prompt = f"""Create ONE complete, self-contained HTML5 file for a {dims} on this topic:
 TOPIC: {topic}
 STYLE: {guide['label']}
 MODE: {mode}
@@ -298,6 +309,7 @@ OUTPUT CONTRACT (FOLLOW STRICTLY):
 2. Right inside <head>, include this exact JSON metadata block:
 <script id="job-meta" type="application/json">
 {{
+  "format": "{fmt}",
   "mode": "{mode}",
   "style": "{style}",
   "title": "SHORT PUNCHY TITLE (<= 6 words)",
@@ -305,12 +317,12 @@ OUTPUT CONTRACT (FOLLOW STRICTLY):
   "topic": "{topic.replace('"', "'")}",
   "hashtags": ["shorts", "storytime", "animation"],
   "beats": [
-    {{ "spoken": "Hook sentence that grabs attention in 2 seconds.", "fx": ["impact"] }},
-    {{ "spoken": "Escalation sentence with clear visual action.", "fx": ["whoosh"] }}
+    {{ "spoken": "Hook sentence that grabs attention in 2 seconds.", "fx": ["impact"], "voice": "narrator", "tone": "mystery" }},
+    {{ "spoken": "Escalation sentence with clear visual action.", "fx": ["whoosh"], "voice": "narrator", "tone": "tense" }}
   ]
 }}
 </script>
-Valid "fx" tags for each beat: "whoosh", "pop", "impact". End the final beat on a sharp twist or cliffhanger!
+Valid "fx": "whoosh", "pop", "impact". Optional "voice": "narrator", "woman", "man", "kid", "deep". Optional "tone": "neutral", "hype", "tense", "panicked", "mystery", "calm", "sleep", "twist". End the final beat on a sharp twist or cliffhanger!
 
 3. VISUAL & ANIMATION RULES ({guide['label']}):
 {guide['rules']}
@@ -321,14 +333,14 @@ Valid "fx" tags for each beat: "whoosh", "pop", "impact". End the final beat on 
 - Keep the main action and faces cleanly inside the middle vertical band so `#title` (top) and `#caption` (bottom) never block them.
 
 5. TECHNICAL RENDERING CONTRACT (REQUIRED FOR GITHUB CHROMIUM RENDERER):
-- Viewport: 1080x1920 (overflow: hidden; margin: 0;). Load Google Fonts Anton + Poppins.
+{ret_rule}- Viewport: {"1920x1080" if fmt == "long" else "1080x1920"} (overflow: hidden; margin: 0;). Load Google Fonts Anton + Poppins. If a 2D rule mentions 1080x1920, adapt the layout cleanly to {"1920x1080 widescreen" if fmt == "long" else "1080x1920"}.
 - Zero external images (<img>) or external audio/video URLs. Draw everything in code!
 - Our runner will inject `window.__TIMED_BEATS__` (array of {{start, end, spoken, fx}}), `window.__WORDS__` (array of {{word, start, end}}), `window.__DUR__` (total seconds), and `window.__TITLE_LINES__`. Fall back to parsing `#job-meta` if those globals aren't injected yet.
 - Define `window.__setTime = function(t) {{ ... }}` (NO requestAnimationFrame loop, NO Math.random() inside __setTime—use deterministic math on `t`).
 - Render smoothly at any `t` from 0 to DUR:
   * Show `#title` overlay for `t < 2.2`
-  * Show `#caption` word-by-word from `window.__WORDS__` in bold uppercase Anton (86px white with thick black outline, centered near bottom: 380px)
-  * Show `#end` ("FOLLOW FOR PART 2") during `t > DUR - 2.0`
+  * {cap_rule}
+  * {end_rule}
   * If using Three.js, call `renderer.render(scene, camera)` at the end of `window.__setTime(t)`.
 """
 
