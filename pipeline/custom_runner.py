@@ -63,7 +63,7 @@ def _try_gemini_fix(html_text, err_text):
     if not config.GEMINI_API_KEY:
         return None
     prompt = (
-        "Fix ONLY the JavaScript/HTML error below in this 1080x1920 animation HTML file. "
+        "Fix ONLY the JavaScript/HTML error below in this animation HTML file. "
         "Keep <script id=\"job-meta\"> and the entire visual scene intact. "
         "Return ONLY the complete fixed HTML starting with <!DOCTYPE html>.\n\n"
         f"ERROR:\n{err_text[:1000]}\n\nHTML:\n{html_text}"
@@ -119,6 +119,9 @@ def main():
         return 0
 
     dry = bool(a.dry_run or config.DRY_RUN or meta.get("dry_run", False))
+    fmt = str(meta.get("format", "short")).lower()
+    is_long = fmt == "long"
+    vw, vh = (1920, 1080) if is_long else (1080, 1920)
     mode = str(meta.get("mode", "2d")).lower()
     style = meta.get("style", "custom")
 
@@ -133,7 +136,7 @@ def main():
     random.seed(seed)
 
     try:
-        base_main.log(f"Custom mode={mode} | style={style} | dry={dry} | title={meta['title']}")
+        base_main.log(f"Custom format={fmt} | mode={mode} | style={style} | dry={dry} | title={meta['title']}")
         name = f"{dt.datetime.now(dt.timezone.utc):%Y%m%d_%H%M}_{base_main.slug(meta['title'])}_{mode}"
         main_2d._save_script_and_summary({**meta, "visual_style": style}, name)
 
@@ -148,9 +151,10 @@ def main():
         html_path.write_text(html_with_timings, encoding="utf-8")
 
         drive_js = config.ROOT / "engine2d" / "drive2d.js"
+        dim_args = ["--width", str(vw), "--height", str(vh)]
         base_main.log("running 4-frame + freeze safety check")
         chk = subprocess.run(
-            ["node", str(drive_js), "--validate", str(html_path), "unused.mp4", f"{duration:.2f}", str(config.FPS)],
+            ["node", str(drive_js), "--validate", *dim_args, str(html_path), "unused.mp4", f"{duration:.2f}", str(config.FPS)],
             capture_output=True, text=True,
         )
         if chk.returncode != 0:
@@ -160,7 +164,7 @@ def main():
             if fixed:
                 html_path.write_text(fixed, encoding="utf-8")
                 chk2 = subprocess.run(
-                    ["node", str(drive_js), "--validate", str(html_path), "unused.mp4", f"{duration:.2f}", str(config.FPS)],
+                    ["node", str(drive_js), "--validate", *dim_args, str(html_path), "unused.mp4", f"{duration:.2f}", str(config.FPS)],
                     capture_output=True, text=True,
                 )
                 if chk2.returncode != 0:
@@ -173,10 +177,12 @@ def main():
                 raise RuntimeError(f"Scene validation failed: {err1}")
 
         silent = config.OUT / f"{name}_silent.mp4"
-        base_main.log(f"rendering {mode.upper()} video ({duration:.1f}s @ {config.FPS}fps)")
+        base_main.log(f"rendering {mode.upper()} {fmt} video ({duration:.1f}s @ {config.FPS}fps)")
+        run_env = {**os.environ, "MAX_RENDER_MINUTES": "120" if is_long else os.environ.get("MAX_RENDER_MINUTES", "45")}
         subprocess.run(
-            ["node", str(drive_js), str(html_path), str(silent), f"{duration:.2f}", str(config.FPS)],
+            ["node", str(drive_js), *dim_args, str(html_path), str(silent), f"{duration:.2f}", str(config.FPS)],
             check=True,
+            env=run_env,
         )
 
         mixwav = config.OUT / f"{name}_mix.wav"
@@ -192,6 +198,10 @@ def main():
         problems, dur = base_main.quality_checks(final, samples)
         if dur >= 15:
             problems = [p for p in problems if not p.startswith("duration ")]
+        if is_long:
+            problems = [p for p in problems if not p.startswith("resolution ") and p != "file over 100 MB"]
+            if final.stat().st_size > 500 * 1024 * 1024:
+                problems.append("file over 500 MB")
         if problems:
             raise RuntimeError("quality check failed: " + "; ".join(problems))
         base_main.log(f"video ready: {final.name} ({dur:.1f}s)")
@@ -211,7 +221,8 @@ def main():
             return 0
 
         results = {}
-        for plat, fn in (("youtube", upload.youtube), ("instagram", upload.instagram), ("tiktok", upload.tiktok)):
+        plats = (("youtube", upload.youtube),) if is_long else (("youtube", upload.youtube), ("instagram", upload.instagram), ("tiktok", upload.tiktok))
+        for plat, fn in plats:
             try:
                 results[plat] = fn(final, meta)
             except Exception as e:  # noqa: BLE001
