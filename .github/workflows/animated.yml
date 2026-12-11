@@ -58,7 +58,7 @@ jobs:
         run: node scripts/stills.mjs ${{ inputs.comp }} out/still_ ${{ inputs.frames }}
       - name: Video
         if: ${{ inputs.mode == 'video' }}
-        run: npx remotion render src/index.ts ${{ inputs.comp }} out/video.mp4 --gl=swangle --codec h264 --crf 18 --concurrency=2 --timeout=600000
+        run: npx remotion render src/index.ts ${{ inputs.comp }} out/video.mp4 --gl=swangle --codec h264 --crf 18 --concurrency=1 --timeout=600000
       - name: Mix Cooper audio & captions
         if: ${{ inputs.comp == 'CooperLong' && inputs.mode == 'video' }}
         working-directory: ${{ github.workspace }}
@@ -70,7 +70,7 @@ jobs:
           mv animated/out/video_final.mp4 animated/out/video.mp4
       - name: Video range
         if: ${{ inputs.mode == 'range' }}
-        run: npx remotion render src/index.ts ${{ inputs.comp }} out/video.mp4 --gl=swangle --codec h264 --crf 18 --concurrency=2 --timeout=600000 --frames=${{ inputs.frames }}
+        run: npx remotion render src/index.ts ${{ inputs.comp }} out/video.mp4 --gl=swangle --codec h264 --crf 18 --concurrency=1 --timeout=600000 --frames=${{ inputs.frames }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
