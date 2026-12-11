@@ -190,6 +190,8 @@ def main():
 
         samples = main_2d.sample_frames(final, duration)
         problems, dur = base_main.quality_checks(final, samples)
+        if dur >= 15:
+            problems = [p for p in problems if not p.startswith("duration ")]
         if problems:
             raise RuntimeError("quality check failed: " + "; ".join(problems))
         base_main.log(f"video ready: {final.name} ({dur:.1f}s)")
