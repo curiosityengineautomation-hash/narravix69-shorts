@@ -3,6 +3,13 @@ name: 1. Build Top-AI Prompt
 on:
   workflow_dispatch:
     inputs:
+      format:
+        description: "Video shape & length (short = 9:16 vertical, long = 16:9 widescreen 3-5 min)"
+        type: choice
+        default: "short"
+        options:
+          - "short"
+          - "long"
       mode:
         description: "2D or 3D"
         type: choice
@@ -52,6 +59,7 @@ jobs:
 
       - name: Generate ready-to-copy prompt
         env:
+          CUSTOM_FORMAT: ${{ inputs.format }}
           CUSTOM_MODE: ${{ inputs.mode }}
           CUSTOM_STYLE: ${{ inputs.style }}
           CUSTOM_TOPIC: ${{ inputs.topic }}
