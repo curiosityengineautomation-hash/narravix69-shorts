@@ -1,4 +1,4 @@
-// "The Man Who Vanished at 10,000 Feet" (D.B. Cooper, 1971): 16:9 widescreen 3D video.
+// "The Man Who Vanished at 10,000 Feet" (D.B. Cooper, 1971): Hybrid Documentary + Rick's Clips 3D.
 import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -6,19 +6,19 @@ import { AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame 
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { CWorld } from "./cworld";
+import { CooperBoard } from "./CooperBoard";
 import { noInkFallback } from "../bridge/ink";
 import { Assets } from "../germs/gassets";
-import { TOTAL, FPS, SCENES, POPUPS } from "./cstory";
+import { TOTAL, TOTAL_S, FPS, SCENES, POPUPS, BEAT_MODE, shotAt } from "./cstory";
 
 export const COOPER_FRAMES = TOTAL;
-const ROOMS = [
-  "hamburg_hbf",
-  "cinema_lobby",
-  "blinds",
-  "winter_evening",
+const BACKDROPS = [
+  "cooper_airport_1971",
+  "cooper_cabin_1971",
+  "cooper_cockpit_1971",
+  "cooper_fbi_1971",
   "snowy_forest_path_01",
   "winter_river",
-  "lythwood_room",
 ] as const;
 
 const COOPER_TEX = [
@@ -98,7 +98,7 @@ const loadCooperAssets = () => {
   cooperAssetsPromise = Promise.all([
     Promise.all(COOPER_TEX.map(tex)),
     Promise.all(COOPER_MODELS.map(mod)),
-    Promise.all(ROOMS.map(bdl)),
+    Promise.all(BACKDROPS.map(bdl)),
   ]).then(([t, m, bd]) => ({
     bd: Object.fromEntries(bd.filter((e) => e[1])) as Assets["bd"],
     tex: Object.fromEntries(t.filter((e) => e[1])) as Assets["tex"],
@@ -137,32 +137,38 @@ export const CooperLong: React.FC = () => {
   const f = useCurrentFrame();
   const t = f / FPS;
   const A = useAssets();
-  const beatFlash = [SCENES[1], SCENES[9], SCENES[18], SCENES[21], SCENES[26]];
-  const flash = Math.max(0, ...beatFlash.map((k) => 1 - Math.abs(t - k) * 9)) * 0.45;
-  const pop = POPUPS.find((p) => t >= p.t0 && t <= p.t1);
+  const s = shotAt(f);
+  const mode = BEAT_MODE[s.id] ?? "board";
+  const p = Math.min(1, Math.max(0, (t - s.t0) / Math.max(0.1, s.t1 - s.t0)));
+  const beatFlash = [SCENES[0], SCENES[8], SCENES[17], SCENES[20], SCENES[25], SCENES[27]];
+  const flash = Math.max(0, ...beatFlash.map((k) => 1 - Math.abs(t - k) * 9)) * 0.4;
+  const pop = POPUPS.find((q) => t >= q.t0 && t <= q.t1);
+  const outroFade = Math.max(0, Math.min(1, (t - (TOTAL_S - 2.0)) / 1.8));
   return (
-    <AbsoluteFill style={{ background: "#141824" }}>
-      {A && (
+    <AbsoluteFill style={{ background: "#0b0e16" }}>
+      {mode === "3d" && A ? (
         <ThreeCanvas
           width={1920}
           height={1080}
           shadows
-          camera={{ fov: 46, near: 0.03, far: 200 }}
+          camera={{ fov: 44, near: 0.03, far: 200 }}
           gl={{ preserveDrawingBuffer: true, antialias: true, stencil: false, powerPreference: "high-performance" }}
         >
           <Inner A={A} />
         </ThreeCanvas>
+      ) : (
+        <CooperBoard id={s.id} p={p} t={t} />
       )}
       {pop && (
         <div
           style={{
             position: "absolute",
-            top: 64,
+            top: 56,
             left: 0,
             right: 0,
             textAlign: "center",
             fontFamily: "Impact, Arial Black, sans-serif",
-            fontSize: 66,
+            fontSize: 64,
             letterSpacing: 3,
             color: "#ffd84d",
             textShadow: "0 5px 0 #111, 4px 0 0 #111, -4px 0 0 #111, 0 -4px 0 #111",
@@ -172,6 +178,7 @@ export const CooperLong: React.FC = () => {
         </div>
       )}
       {flash > 0 && <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} />}
+      {outroFade > 0 && <AbsoluteFill style={{ background: "#000000", opacity: outroFade }} />}
     </AbsoluteFill>
   );
 };

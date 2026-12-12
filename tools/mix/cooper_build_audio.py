@@ -1,6 +1,5 @@
-"""Generate synced Edge TTS narration, ctime.ts lip-sync/timings, SFX + mystery bed, and 16:9 captions for CooperLong."""
+"""Generate synced Edge TTS narration, ctime.ts timings, dynamic music + SFX, and 16:9 captions for CooperLong."""
 import json
-import os
 import re
 import subprocess
 import sys
@@ -12,6 +11,15 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from pipeline import voice  # noqa: E402
+
+# Faster, snappier documentary pacing (overrides slow -6%/-8% defaults)
+voice.TONE_PRESETS.update({
+    "neutral": ("+10%", "+0Hz", 0.11),
+    "tense": ("+12%", "+2Hz", 0.10),
+    "mystery": ("+6%", "-2Hz", 0.16),
+    "calm": ("+4%", "-2Hz", 0.16),
+    "twist": ("+5%", "-3Hz", 0.22),
+})
 
 SCRIPT_JSON = ROOT / "animated/src/videos/cooper/cooper_script.json"
 CTIME_TS = ROOT / "animated/src/videos/cooper/ctime.ts"
@@ -59,43 +67,65 @@ def _lp(x: np.ndarray, k: int) -> np.ndarray:
 
 def _sfx(kind: str) -> np.ndarray:
     if kind == "impact":
-        x = _t(0.55)
-        boom = np.sin(2 * np.pi * (88 * np.exp(-x * 5.0) + 32) * x) * np.exp(-x * 6.5) * 0.55
-        hit = _lp(rng.standard_normal(len(x)).astype(np.float32), 6) * np.exp(-x * 18.0) * 0.35
+        x = _t(0.65)
+        boom = np.sin(2 * np.pi * (92 * np.exp(-x * 5.2) + 34) * x) * np.exp(-x * 6.0) * 0.58
+        hit = _lp(rng.standard_normal(len(x)).astype(np.float32), 6) * np.exp(-x * 16.0) * 0.35
         return boom + hit
     if kind == "whoosh":
-        x = _t(0.38)
+        x = _t(0.42)
         n = rng.standard_normal(len(x)).astype(np.float32)
-        env = np.sin(np.pi * x / 0.38) ** 1.4
-        return (_lp(n, 3) - _lp(n, 16)) * env * 0.30
+        env = np.sin(np.pi * x / 0.42) ** 1.4
+        return (_lp(n, 3) - _lp(n, 16)) * env * 0.32
     if kind == "thunder":
-        x = _t(1.4)
+        x = _t(1.6)
         n = _lp(rng.standard_normal(len(x)).astype(np.float32), 28)
-        env = np.minimum(1.0, x / 0.08) * np.exp(-x * 1.6)
-        return n * env * 0.45
-    if kind == "chime":
-        x = _t(0.65)
-        return (np.sin(2 * np.pi * 880 * x) + 0.5 * np.sin(2 * np.pi * 1320 * x)) * np.exp(-x * 6.0) * 0.18
-    if kind == "cash":
-        x = _t(0.28)
+        env = np.minimum(1.0, x / 0.08) * np.exp(-x * 1.45)
+        return n * env * 0.48
+    if kind == "wind":
+        x = _t(1.8)
         n = rng.standard_normal(len(x)).astype(np.float32)
-        return (_lp(n, 2) - _lp(n, 8)) * np.exp(-x * 12.0) * 0.25
-    if kind == "alarm":
+        band = _lp(n, 12) - _lp(n, 48)
+        env = np.sin(np.pi * x / 1.8) ** 0.8
+        return band * env * 0.34
+    if kind == "chime":
         x = _t(0.75)
-        pulse = (np.sin(2 * np.pi * 6.0 * x) > 0).astype(np.float32)
-        return np.sin(2 * np.pi * 740 * x) * pulse * np.exp(-x * 1.5) * 0.18
+        return (np.sin(2 * np.pi * 880 * x) + 0.5 * np.sin(2 * np.pi * 1318.5 * x)) * np.exp(-x * 5.2) * 0.20
+    if kind == "cash":
+        x = _t(0.32)
+        n = rng.standard_normal(len(x)).astype(np.float32)
+        return (_lp(n, 2) - _lp(n, 8)) * np.exp(-x * 11.0) * 0.28
+    if kind == "paper":
+        x = _t(0.35)
+        n = rng.standard_normal(len(x)).astype(np.float32)
+        return (_lp(n, 2) - _lp(n, 6)) * np.sin(np.pi * x / 0.35) * 0.24
+    if kind == "alarm":
+        x = _t(0.85)
+        pulse = (np.sin(2 * np.pi * 6.5 * x) > 0).astype(np.float32)
+        return np.sin(2 * np.pi * 760 * x) * pulse * np.exp(-x * 1.4) * 0.20
+    if kind == "radar":
+        x = _t(0.55)
+        return np.sin(2 * np.pi * 1240 * x) * np.exp(-x * 8.5) * 0.18
+    if kind == "string":
+        x = _t(0.45)
+        return np.sin(2 * np.pi * (196 + 140 * np.exp(-x * 18.0)) * x) * np.exp(-x * 7.5) * 0.26
+    if kind == "camera":
+        x = _t(0.14)
+        n = rng.standard_normal(len(x)).astype(np.float32)
+        return (_lp(n, 2) - _lp(n, 10)) * np.exp(-x * 28.0) * 0.35
     # pop
     x = _t(0.12)
     return np.sin(2 * np.pi * (420 + 500 * np.exp(-x * 30.0)) * x) * np.exp(-x * 26.0) * 0.22
 
 
-def _mystery_bed(dur: float) -> np.ndarray:
-    x = _t(dur + 1.0)
-    drone = 0.035 * np.sin(2 * np.pi * 55.0 * x) + 0.022 * np.sin(2 * np.pi * 82.41 * x)
-    pulse = 0.5 + 0.5 * np.sin(2 * np.pi * 0.45 * x)
-    pad = 0.018 * np.sin(2 * np.pi * 164.81 * x) * pulse
-    fade = np.minimum(1.0, x / 1.5) * np.minimum(1.0, np.maximum(0.0, (dur + 0.8 - x) / 1.5))
-    return (drone + pad) * fade
+def _dynamic_music(dur: float) -> np.ndarray:
+    x = _t(dur + 0.5)
+    # Deep investigative bass + subtle rhythmic pulse + evolving tension pad
+    bass = 0.042 * np.sin(2 * np.pi * 55.0 * x) + 0.025 * np.sin(2 * np.pi * 82.41 * x)
+    pulse_env = 0.5 + 0.5 * np.sin(2 * np.pi * 1.8 * x)
+    tick = 0.014 * np.sin(2 * np.pi * 110.0 * x) * (pulse_env ** 4)
+    mid = 0.020 * np.sin(2 * np.pi * 164.81 * x) * (0.4 + 0.6 * np.sin(2 * np.pi * 0.18 * x))
+    fade = np.minimum(1.0, x / 1.2) * np.minimum(1.0, np.maximum(0.0, (dur - x) / 2.2))
+    return (bass + tick + mid) * fade
 
 
 def _ass_ts(s: float) -> str:
@@ -121,25 +151,26 @@ def main():
     ]
 
     popup_map = {
-        1: "10,000 FEET",
-        2: "50+ YEARS UNSOLVED",
-        9: "I HAVE A BOMB.",
-        11: "$200,000 CASH",
-        14: "4 PARACHUTES",
-        18: "REAR STAIRS OPEN",
-        25: "9 YEARS LATER",
-        26: "$6,000 IN THE SAND",
+        0: "10,000 FEET",
+        1: "50+ YEARS UNSOLVED",
+        7: "I HAVE A BOMB.",
+        10: "$200,000 CASH",
+        12: "4 PARACHUTES",
+        17: "REAR STAIRS OPEN",
+        26: "9 YEARS LATER",
+        27: "SPRING DIATOM ALGAE",
     }
     popups = []
     for idx, label in popup_map.items():
         if idx < len(seg_timings):
             t0 = round(float(seg_timings[idx]["start"]) + 0.2, 3)
-            t1 = round(min(float(seg_timings[idx]["end"]), t0 + 4.2), 3)
+            t1 = round(min(float(seg_timings[idx]["end"]), t0 + 4.0), 3)
             if t1 > t0:
                 popups.append({"t0": t0, "t1": t1, "text": label})
 
     v_samples = _read_wav_48k(VOICE_WAV)
-    total_s = round(max(dur, len(v_samples) / SR) + 0.6, 3)
+    # Clean 2.5s outro tail so the ending never cuts off abruptly
+    total_s = round(max(dur, len(v_samples) / SR) + 2.5, 3)
     n_frames = int(np.ceil(total_s * FPS))
     sp_frame = SR // FPS
     mouth_chars = []
@@ -159,7 +190,7 @@ def main():
     )
     CTIME_TS.write_text(ctime_src, encoding="utf-8")
 
-    mix = _mystery_bed(total_s)
+    mix = _dynamic_music(total_s)
     n_mix = len(mix)
     n_v = min(len(v_samples), n_mix)
     mix[:n_v] += v_samples[:n_v] * 1.15
@@ -177,7 +208,7 @@ def main():
 
     _write_wav_16(MIX_WAV, mix)
 
-    # 1920x1080 widescreen ASS captions (2-3 words at a time)
+    # Clean 1920x1080 widescreen ASS captions (NO watermark)
     ass = [
         "[Script Info]",
         "ScriptType: v4.00+",
@@ -187,7 +218,6 @@ def main():
         "[V4+ Styles]",
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
         "Style: W,Montserrat ExtraBold,72,&H00FFFFFF,&H00FFFFFF,&H00121212,&H90000000,1,0,0,0,100,100,1,0,1,6,2,2,120,120,76,1",
-        "Style: M,Montserrat ExtraBold,26,&H70FFFFFF,&H70FFFFFF,&H70000000,&H00000000,1,0,0,0,100,100,1,0,1,2,0,3,40,40,28,1",
         "",
         "[Events]",
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
@@ -213,7 +243,6 @@ def main():
         txt = " ".join(re.sub(r'^[".…]+|[".,!?…]+$', "", w).strip().upper() for w, _, _ in ch).strip()
         if txt:
             ass.append(f"Dialogue: 0,{_ass_ts(a)},{_ass_ts(end)},W,,0,0,0,,{txt}")
-    ass.append(f"Dialogue: 0,{_ass_ts(0)},{_ass_ts(total_s)},M,,0,0,0,,narravix69")
     CAPS_ASS.write_text("\n".join(ass) + "\n", encoding="utf-8")
 
     print(f"[CooperAudio] Built ctime.ts ({total_s:.1f}s, {len(scenes)} scenes), {MIX_WAV}, {CAPS_ASS}", flush=True)
