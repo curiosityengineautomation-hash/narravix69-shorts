@@ -29,6 +29,20 @@ def _extract_engine3d_scene(html_text):
     return m.group(1).strip() if m else None
 
 
+def _pick_custom_music(seed, music_pref=None):
+    music_dir = config.ROOT / "assets" / "music"
+    tracks = sorted(
+        list(music_dir.glob("*.mp3")) + list(music_dir.glob("*.wav"))
+    ) if music_dir.exists() else []
+    if not tracks:
+        return None
+    if music_pref:
+        for tr in tracks:
+            if music_pref.lower() in tr.stem.lower():
+                return tr
+    return random.Random(seed).choice(tracks)
+
+
 def _parse_job_html(html_text):
     m = re.search(
         r'<script[^>]*id=["\']job-meta["\'][^>]*>([\s\S]*?)</script>',
@@ -209,7 +223,10 @@ def main():
 
         mixwav = config.OUT / f"{name}_mix.wav"
         base_main.log("mixing Openverse + procedural SFX & music")
-        main_2d.mix_with_openverse(vwav, timed_beats, duration, mixwav, seed)
+        custom_bgm = _pick_custom_music(seed, meta.get("music"))
+        if custom_bgm:
+            base_main.log(f"using custom music: {custom_bgm.name}")
+        main_2d.mix_with_openverse(vwav, timed_beats, duration, mixwav, seed, custom_music=custom_bgm)
         final = config.OUT / f"{name}.mp4"
         sound.mux(silent, mixwav, final)
 

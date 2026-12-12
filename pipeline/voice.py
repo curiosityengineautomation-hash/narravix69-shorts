@@ -11,12 +11,12 @@ import numpy as np
 from . import config
 
 SR = 24000
-EDGE_DEFAULT_VOICE = os.environ.get("EDGE_VOICE", "en-US-BrianMultilingualNeural").strip() or "en-US-BrianMultilingualNeural"
+EDGE_DEFAULT_VOICE = os.environ.get("EDGE_VOICE", "en-US-GuyNeural").strip() or "en-US-GuyNeural"
 EDGE_RATE = os.environ.get("EDGE_RATE", "+2%").strip() or "+2%"
 
 VOICE_MAP = {
     "narrator": EDGE_DEFAULT_VOICE,
-    "storyteller": "en-US-BrianMultilingualNeural",
+    "storyteller": "en-US-GuyNeural",
     "woman": "en-US-AvaMultilingualNeural",
     "mom": "en-US-AvaMultilingualNeural",
     "mum": "en-US-AvaMultilingualNeural",
@@ -27,16 +27,16 @@ VOICE_MAP = {
 }
 
 TONE_PRESETS = {
-    "neutral": ("+2%", "+0Hz", 0.16),
-    "hype": ("+8%", "+4Hz", 0.12),
-    "excited": ("+8%", "+4Hz", 0.12),
-    "tense": ("+9%", "+4Hz", 0.14),
-    "panicked": ("+12%", "+6Hz", 0.12),
-    "mystery": ("-6%", "-4Hz", 0.35),
-    "calm": ("-8%", "-3Hz", 0.32),
-    "sleep": ("-12%", "-5Hz", 0.45),
-    "twist": ("-4%", "-5Hz", 0.50),
-    "dramatic": ("-4%", "-5Hz", 0.45),
+    "neutral": ("+10%", "+8Hz", 0.11),
+    "hype": ("+13%", "+10Hz", 0.09),
+    "excited": ("+13%", "+10Hz", 0.09),
+    "tense": ("+12%", "+9Hz", 0.10),
+    "panicked": ("+15%", "+12Hz", 0.09),
+    "mystery": ("+6%", "+5Hz", 0.16),
+    "calm": ("+4%", "+4Hz", 0.16),
+    "sleep": ("-8%", "-3Hz", 0.35),
+    "twist": ("+6%", "+4Hz", 0.22),
+    "dramatic": ("+6%", "+4Hz", 0.20),
 }
 
 

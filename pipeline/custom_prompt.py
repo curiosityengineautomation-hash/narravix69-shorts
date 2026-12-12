@@ -324,7 +324,8 @@ OUTPUT CONTRACT (FOLLOW STRICTLY):
   ]
 }}
 </script>
-Use {beat_target}. Valid "fx": "whoosh", "pop", "impact". Optional "voice": "narrator", "woman", "man", "kid", "deep". Optional "tone": "neutral", "hype", "tense", "panicked", "mystery", "calm", "sleep", "twist". End the final beat on a sharp twist or cliffhanger!
+Use {beat_target}. Valid "fx": "whoosh", "pop", "impact". Optional "voice": "narrator", "woman", "man", "kid", "deep" (keep "narrator" on ALL narration beats; only switch voice when a character speaks quoted dialogue). Optional "tone": "neutral", "hype", "tense", "panicked", "mystery", "calm", "sleep", "twist".
+STORYTELLING RULE (HIGH-RETENTION): Make the premise high-stakes, weird, or unsettling (never boring or mild), move characters across 2-3 distinct locations/sets instead of staying in one spot, and end the final beat on a sharp twist!
 
 3. Right after <script id="job-meta">, include the Python scene script inside:
 <script id="engine3d-scene" type="text/python">

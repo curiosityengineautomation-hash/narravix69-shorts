@@ -1,3 +1,4 @@
+import pathlib
 import argparse
 import datetime as dt
 import json
@@ -133,7 +134,7 @@ def fetch_openverse_audio(query, category, dest_path, min_ms=0, max_ms=60000):
     return None
 
 
-def mix_with_openverse(vwav, timed_beats, duration, out_wav, seed):
+def mix_with_openverse(vwav, timed_beats, duration, out_wav, seed, custom_music=None):
     sfx_dir = config.OUT / "sfx_tmp"
     sfx_dir.mkdir(exist_ok=True)
     rng = np.random.default_rng(seed)
@@ -142,7 +143,7 @@ def mix_with_openverse(vwav, timed_beats, duration, out_wav, seed):
     whoosh = fetch_openverse_audio("whoosh", "sound_effect", sfx_dir / "whoosh.audio", 150, 2200)
     pop = fetch_openverse_audio("pop click", "sound_effect", sfx_dir / "pop.audio", 50, 1200)
     impact = fetch_openverse_audio("boom impact", "sound_effect", sfx_dir / "impact.audio", 200, 3000)
-    music = fetch_openverse_audio(mood_q, "music", sfx_dir / "music.audio", 15000, 300000)
+    music = custom_music if (custom_music and pathlib.Path(custom_music).exists()) else fetch_openverse_audio(mood_q, "music", sfx_dir / "music.audio", 15000, 300000)
 
     if not whoosh:
         whoosh = sfx_dir / "whoosh_syn.wav"
