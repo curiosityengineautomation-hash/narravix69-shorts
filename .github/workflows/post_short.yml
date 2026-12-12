@@ -3,7 +3,7 @@ name: Post a short
 on:
   schedule:
     # 3 posts a day (UTC) = 7:48 AM, 1:48 PM, and 7:48 PM Adelaide (ACDT)
-    - cron: "18 21 * * *"
+
 
   workflow_dispatch:
     inputs:
