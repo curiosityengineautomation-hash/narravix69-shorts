@@ -1,10 +1,6 @@
 name: Post a short
 
 on:
-  schedule:
-    # 3 posts a day (UTC) = 7:48 AM, 1:48 PM, and 7:48 PM Adelaide (ACDT)
-
-
   workflow_dispatch:
     inputs:
       topic:
