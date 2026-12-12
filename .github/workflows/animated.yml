@@ -84,5 +84,5 @@ jobs:
           mkdir -p /tmp/o && cp -r animated/out/. /tmp/o/ 2>/dev/null || true
           find /tmp/o -type f -size +95M -delete
           cd /tmp/o && git init -q && git checkout -q -b x && git add -A
-          git -c user.name=narravix69-bot -c user.email=bot@users.noreply.github.com commit -qm "outputs ${{ github.run_id }}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" x:refs/heads/outputs/${{ github.run_id }}
+          git diff --cached --quiet || git -c user.name=narravix69-bot -c user.email=bot@users.noreply.github.com commit -qm "outputs ${{ github.run_id }}"
+          git diff --cached --quiet && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" x:refs/heads/outputs/${{ github.run_id }} || true
