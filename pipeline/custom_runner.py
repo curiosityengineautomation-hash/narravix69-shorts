@@ -15,8 +15,18 @@ import requests
 
 from . import config, main as base_main, main_2d, sound, upload, voice
 from engine2d import generate2d
+from engine3d import custom_director
 
 DEFAULT_JOB = config.ROOT / "inbox" / "job.html"
+
+
+def _extract_engine3d_scene(html_text):
+    m = re.search(
+        r'<script[^>]*id=["\']engine3d-scene["\'][^>]*>([\s\S]*?)</script>',
+        html_text,
+        re.I,
+    )
+    return m.group(1).strip() if m else None
 
 
 def _parse_job_html(html_text):
@@ -146,44 +156,56 @@ def main():
         duration = vdur + 2.2
         timed_beats = generate2d.group_word_timings(words, meta["beats"], duration, beat_timings=beat_timings)
 
-        html_path = config.OUT / f"{name}_scene.html"
-        html_with_timings = _inject_timings(raw_html, timed_beats, words, duration, meta)
-        html_path.write_text(html_with_timings, encoding="utf-8")
-
-        drive_js = config.ROOT / "engine2d" / "drive2d.js"
-        dim_args = ["--width", str(vw), "--height", str(vh)]
-        base_main.log("running 4-frame + freeze safety check")
-        chk = subprocess.run(
-            ["node", str(drive_js), "--validate", *dim_args, str(html_path), "unused.mp4", f"{duration:.2f}", str(config.FPS)],
-            capture_output=True, text=True,
-        )
-        if chk.returncode != 0:
-            err1 = (chk.stderr or chk.stdout)[-1000:]
-            base_main.log(f"validation failed: {err1}")
-            fixed = _try_gemini_fix(html_with_timings, err1)
-            if fixed:
-                html_path.write_text(fixed, encoding="utf-8")
-                chk2 = subprocess.run(
-                    ["node", str(drive_js), "--validate", *dim_args, str(html_path), "unused.mp4", f"{duration:.2f}", str(config.FPS)],
-                    capture_output=True, text=True,
-                )
-                if chk2.returncode != 0:
-                    err2 = (chk2.stderr or chk2.stdout)[-1000:]
-                    _write_summary_error(meta["title"], err2)
-                    raise RuntimeError(f"Scene validation failed after Gemini fix attempt: {err2}")
-                base_main.log("Gemini auto-fix passed validation!")
-            else:
-                _write_summary_error(meta["title"], err1)
-                raise RuntimeError(f"Scene validation failed: {err1}")
-
         silent = config.OUT / f"{name}_silent.mp4"
-        base_main.log(f"rendering {mode.upper()} {fmt} video ({duration:.1f}s @ {config.FPS}fps)")
-        run_env = {**os.environ, "MAX_RENDER_MINUTES": "120" if is_long else os.environ.get("MAX_RENDER_MINUTES", "45")}
-        subprocess.run(
-            ["node", str(drive_js), *dim_args, str(html_path), str(silent), f"{duration:.2f}", str(config.FPS)],
-            check=True,
-            env=run_env,
-        )
+        engine3d_code = _extract_engine3d_scene(raw_html)
+        if engine3d_code:
+            base_main.log(f"detected classic engine3d scene -> rendering via renderer.html ({duration:.1f}s)")
+            try:
+                custom_director.render_custom_engine3d(
+                    engine3d_code, meta, timed_beats, words, duration, silent,
+                    vw=vw, vh=vh, progress=base_main.log,
+                )
+            except Exception as e3d:
+                _write_summary_error(meta["title"], traceback.format_exc()[-1500:])
+                raise RuntimeError(f"Classic engine3d scene failed: {e3d}") from e3d
+        else:
+            html_path = config.OUT / f"{name}_scene.html"
+            html_with_timings = _inject_timings(raw_html, timed_beats, words, duration, meta)
+            html_path.write_text(html_with_timings, encoding="utf-8")
+
+            drive_js = config.ROOT / "engine2d" / "drive2d.js"
+            dim_args = ["--width", str(vw), "--height", str(vh)]
+            base_main.log("running 4-frame + freeze safety check")
+            chk = subprocess.run(
+                ["node", str(drive_js), "--validate", *dim_args, str(html_path), "unused.mp4", f"{duration:.2f}", str(config.FPS)],
+                capture_output=True, text=True,
+            )
+            if chk.returncode != 0:
+                err1 = (chk.stderr or chk.stdout)[-1000:]
+                base_main.log(f"validation failed: {err1}")
+                fixed = _try_gemini_fix(html_with_timings, err1)
+                if fixed:
+                    html_path.write_text(fixed, encoding="utf-8")
+                    chk2 = subprocess.run(
+                        ["node", str(drive_js), "--validate", *dim_args, str(html_path), "unused.mp4", f"{duration:.2f}", str(config.FPS)],
+                        capture_output=True, text=True,
+                    )
+                    if chk2.returncode != 0:
+                        err2 = (chk2.stderr or chk2.stdout)[-1000:]
+                        _write_summary_error(meta["title"], err2)
+                        raise RuntimeError(f"Scene validation failed after Gemini fix attempt: {err2}")
+                    base_main.log("Gemini auto-fix passed validation!")
+                else:
+                    _write_summary_error(meta["title"], err1)
+                    raise RuntimeError(f"Scene validation failed: {err1}")
+
+            base_main.log(f"rendering {mode.upper()} {fmt} video ({duration:.1f}s @ {config.FPS}fps)")
+            run_env = {**os.environ, "MAX_RENDER_MINUTES": "120" if is_long else os.environ.get("MAX_RENDER_MINUTES", "45")}
+            subprocess.run(
+                ["node", str(drive_js), *dim_args, str(html_path), str(silent), f"{duration:.2f}", str(config.FPS)],
+                check=True,
+                env=run_env,
+            )
 
         mixwav = config.OUT / f"{name}_mix.wav"
         base_main.log("mixing Openverse + procedural SFX & music")

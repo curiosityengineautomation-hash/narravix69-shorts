@@ -299,50 +299,109 @@ def build_prompt():
         if fmt == "long" else ""
     )
 
-    prompt = f"""Create ONE complete, self-contained HTML5 file for a {dims} on this topic:
+    if style == "roblox_3d":
+        beat_target = "22-30 rich chaptered beats (3-5 minutes)" if fmt == "long" else "10-12 fast-paced beats (40-55 seconds)"
+        prompt = f"""Create ONE complete, self-contained HTML file for a {dims} using our **Classic Roblox WebGL2 Engine (`engine3d.engine`)** on this topic:
 TOPIC: {topic}
 STYLE: {guide['label']}
 MODE: {mode}
 {series_note}
 OUTPUT CONTRACT (FOLLOW STRICTLY):
 1. Output ONLY one raw HTML file starting with <!DOCTYPE html> and ending with </html> (no markdown explanation outside it).
-2. Right inside <head>, include this exact JSON metadata block:
+2. Inside <head>, include this exact JSON metadata block:
 <script id="job-meta" type="application/json">
 {{
   "format": "{fmt}",
-  "mode": "{mode}",
-  "style": "{style}",
+  "mode": "3d",
+  "style": "roblox_3d",
   "title": "SHORT PUNCHY TITLE (<= 6 words)",
   "title_lines": ["LINE 1", "LINE 2"],
   "topic": "{topic.replace('"', "'")}",
-  "hashtags": ["shorts", "storytime", "animation"],
+  "hashtags": ["shorts", "storytime", "animation", "roblox"],
   "beats": [
     {{ "spoken": "Hook sentence that grabs attention in 2 seconds.", "fx": ["impact"], "voice": "narrator", "tone": "mystery" }},
     {{ "spoken": "Escalation sentence with clear visual action.", "fx": ["whoosh"], "voice": "narrator", "tone": "tense" }}
   ]
 }}
 </script>
-Valid "fx": "whoosh", "pop", "impact". Optional "voice": "narrator", "woman", "man", "kid", "deep". Optional "tone": "neutral", "hype", "tense", "panicked", "mystery", "calm", "sleep", "twist". End the final beat on a sharp twist or cliffhanger!
+Use {beat_target}. Valid "fx": "whoosh", "pop", "impact". Optional "voice": "narrator", "woman", "man", "kid", "deep". Optional "tone": "neutral", "hype", "tense", "panicked", "mystery", "calm", "sleep", "twist". End the final beat on a sharp twist or cliffhanger!
 
-3. VISUAL & ANIMATION RULES ({guide['label']}):
-{guide['rules']}
+3. Right after <script id="job-meta">, include the Python scene script inside:
+<script id="engine3d-scene" type="text/python">
+# Define build_frame(sc, bi, t, bt, p, dur, state) here!
+</script>
+(Leave <body> minimal like `<body></body>` — our `engine3d/renderer.html` automatically draws the CURIOSITY ENGINE title card, word-by-word captions, watermark, and end card!)
 
-4. QUALITY BAR (DO NOT WRITE A MINIMAL SKETCH):
-- Write rich, detailed animation code (~350-600+ lines of clean JS). Do NOT take shortcuts with static boxes or motionless characters.
-- EVERY beat (0..N-1) must have its own distinct visual event, character pose/expression change, prop interaction, and camera movement (zoom, pan, cut, or impact shake).
-- Keep the main action and faces cleanly inside the middle vertical band so `#title` (top) and `#caption` (bottom) never block them.
+4. CLASSIC ENGINE3D PYTHON API (ALREADY IMPORTED IN NAMESPACE):
+- `sc` is `engine.Scene()` (fresh per frame). Set:
+  * `sc.sky = (C('#1b4f9c'), C('#bfe6ff'))` (top, bottom hex colors)
+  * `sc.ambient = C((0.55, 0.55, 0.62))`
+  * `sc.sun = np.array([-0.4, -1.0, -0.5])`; `sc.suncol = C((0.85, 0.80, 0.72))`
+  * `sc.fog = C('#6ec6ff')`; `sc.fogd = 0.008` (0 = no fog)
+  * `sc.cam = dict(pos=(x, y, z), target=(tx, ty, tz), fov=52, roll=0)`
+  * `sc.lights.append(dict(pos=(x, y, z), col='#00f5d4', I=2.0, r=14.0))` (up to 10 point lights)
+- `box(pos, size, color, R=None, parent=None, mat='plastic', rl=1, emit=0.0, shade=True, nocast=False)` -> add via `sc.add(...)` (or store static props in `state` once and assign `sc.static = state['static']` for super-fast rendering!).
+  * `mat` options: `'plastic'`, `'wood'`, `'carpet'`, `'grass'`, `'concrete'`, `'tile'`, `'wall'`, `'locker'`, `'asphalt'`, `'checker'`, `'facade'`, `'curtain'`, `'brick'`.
+  * `rl`: `0` (sharp), `1` (Roblox bevel), `2` (smooth), `3` (rounded). Always use `rl=1` or `rl=2` for props/vehicles/furniture!
+  * `R`: `rot(yaw=0, pitch=0, roll=0)` (degrees). `M4(pos, R)` for parent transforms.
+- `character(sc, pos, yaw=0, pose=None, skin='#f5cd30', shirt='#2563eb', pants='#1e293b', hair='dreads', haircol='#121212', face='neutral', design='hoodie', shoes='#1b1b1f', scale=1.0)`
+  * `face`: `'neutral'`, `'happy'`, `'worried'`, `'scared'`, `'terror'`, `'shout'`, `'sad'`, `'tears'`.
+  * `design`: `'hoodie'`, `'tee'`, `'tee_logo'`, `'jersey'`, `'flannel'`, `'collar'`, `'tank'`, `'torn'`.
+  * `pose` keys (degrees): `ll`, `rl` (left/right leg forward/back), `lk`, `rk` (knees), `la`, `ra` (arms pitch), `lar`, `rar` (arms outward roll), `le`, `re` (elbows), `hy`, `hp` (head yaw/pitch), `lean` (torso lean), `sit=True/False`, `y` (vertical offset).
 
-5. TECHNICAL RENDERING CONTRACT (REQUIRED FOR GITHUB CHROMIUM RENDERER):
-{ret_rule}- Viewport: {"1920x1080" if fmt == "long" else "1080x1920"} (overflow: hidden; margin: 0;). Load Google Fonts Anton + Poppins. If a 2D rule mentions 1080x1920, adapt the layout cleanly to {"1920x1080 widescreen" if fmt == "long" else "1080x1920"}.
-- Zero external images (<img>) or external audio/video URLs. Draw everything in code!
-- Our runner will inject `window.__TIMED_BEATS__` (array of {{start, end, spoken, fx}}), `window.__WORDS__` (array of {{word, start, end}}), `window.__DUR__` (total seconds), and `window.__TITLE_LINES__`. Fall back to parsing `#job-meta` if those globals aren't injected yet.
-- Define `window.__setTime = function(t) {{ ... }}` (NO requestAnimationFrame loop, NO Math.random() inside __setTime—use deterministic math on `t`).
-- Render smoothly at any `t` from 0 to DUR:
-  * Show `#title` overlay for `t < 2.2`
-  * {cap_rule}
-  * {end_rule}
-  * If using Three.js, call `renderer.render(scene, camera)` at the end of `window.__setTime(t)`.
+5. QUALITY BAR:
+- Write 200-400+ lines of clean Python inside `<script id="engine3d-scene" type="text/python">` defining `build_frame(sc, bi, t, bt, p, dur, state)`.
+- Cache static world geometry in `state['static']` on first call so `sc.static = state['static']` runs fast, while dynamic props, vehicles, particles, `character(...)` calls, `sc.sky`, `sc.fog`, and `sc.cam` animate smoothly with `bi` (beat index), `t` (global seconds), `bt` (beat seconds), and `p` (0..1 beat progress).
+- NEVER use `random.random()` inside `build_frame` — use deterministic math on `t` and `p` (e.g. `math.sin`, `math.cos`, or pre-seeded lists in `state`).
+- Give EVERY beat `0..N-1` its own distinct visual event, character pose/face change, custom props, and dynamic camera cut/pan/zoom/shake.
+- CAMERA FRAMING: Keep `sc.cam` pulled back at medium-wide distance (typically 9-18 units away from characters with `fov=52-60`) so you can clearly see full Roblox bodies, limbs, AND the surrounding environment—avoid super-zoomed-in face close-ups.
 """
+    else:
+                prompt = f"""Create ONE complete, self-contained HTML5 file for a {dims} on this topic:
+    TOPIC: {topic}
+    STYLE: {guide['label']}
+    MODE: {mode}
+    {series_note}
+    OUTPUT CONTRACT (FOLLOW STRICTLY):
+    1. Output ONLY one raw HTML file starting with <!DOCTYPE html> and ending with </html> (no markdown explanation outside it).
+    2. Right inside <head>, include this exact JSON metadata block:
+    <script id="job-meta" type="application/json">
+    {{
+      "format": "{fmt}",
+      "mode": "{mode}",
+      "style": "{style}",
+      "title": "SHORT PUNCHY TITLE (<= 6 words)",
+      "title_lines": ["LINE 1", "LINE 2"],
+      "topic": "{topic.replace('"', "'")}",
+      "hashtags": ["shorts", "storytime", "animation"],
+      "beats": [
+        {{ "spoken": "Hook sentence that grabs attention in 2 seconds.", "fx": ["impact"], "voice": "narrator", "tone": "mystery" }},
+        {{ "spoken": "Escalation sentence with clear visual action.", "fx": ["whoosh"], "voice": "narrator", "tone": "tense" }}
+      ]
+    }}
+    </script>
+    Valid "fx": "whoosh", "pop", "impact". Optional "voice": "narrator", "woman", "man", "kid", "deep". Optional "tone": "neutral", "hype", "tense", "panicked", "mystery", "calm", "sleep", "twist". End the final beat on a sharp twist or cliffhanger!
+
+    3. VISUAL & ANIMATION RULES ({guide['label']}):
+    {guide['rules']}
+
+    4. QUALITY BAR (DO NOT WRITE A MINIMAL SKETCH):
+    - Write rich, detailed animation code (~350-600+ lines of clean JS). Do NOT take shortcuts with static boxes or motionless characters.
+    - EVERY beat (0..N-1) must have its own distinct visual event, character pose/expression change, prop interaction, and camera movement (zoom, pan, cut, or impact shake).
+    - Keep the main action and faces cleanly inside the middle vertical band so `#title` (top) and `#caption` (bottom) never block them.
+
+    5. TECHNICAL RENDERING CONTRACT (REQUIRED FOR GITHUB CHROMIUM RENDERER):
+    {ret_rule}- Viewport: {"1920x1080" if fmt == "long" else "1080x1920"} (overflow: hidden; margin: 0;). Load Google Fonts Anton + Poppins. If a 2D rule mentions 1080x1920, adapt the layout cleanly to {"1920x1080 widescreen" if fmt == "long" else "1080x1920"}.
+    - Zero external images (<img>) or external audio/video URLs. Draw everything in code!
+    - Our runner will inject `window.__TIMED_BEATS__` (array of {{start, end, spoken, fx}}), `window.__WORDS__` (array of {{word, start, end}}), `window.__DUR__` (total seconds), and `window.__TITLE_LINES__`. Fall back to parsing `#job-meta` if those globals aren't injected yet.
+    - Define `window.__setTime = function(t) {{ ... }}` (NO requestAnimationFrame loop, NO Math.random() inside __setTime—use deterministic math on `t`).
+    - Render smoothly at any `t` from 0 to DUR:
+      * Show `#title` overlay for `t < 2.2`
+      * {cap_rule}
+      * {end_rule}
+      * If using Three.js, call `renderer.render(scene, camera)` at the end of `window.__setTime(t)`.
+    """
+
 
     config.OUT.mkdir(exist_ok=True)
     out_file = config.OUT / "custom_prompt.txt"
