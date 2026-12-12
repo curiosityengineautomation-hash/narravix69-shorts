@@ -1,8 +1,6 @@
 name: Test 2D Short
 
 on:
-  schedule:
- 
   workflow_dispatch:
     inputs:
       topic:
