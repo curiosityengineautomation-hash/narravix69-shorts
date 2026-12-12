@@ -1,328 +1,452 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta charset="utf-8">
 <script id="job-meta" type="application/json">
 {
-"format": "short",
-"mode": "3d",
-"style": "roblox_3d",
-"title": "The Ocean Turned Invisible",
-"title_lines": ["THE OCEAN", "TURNED CLEAR"],
-"topic": "What if the ocean suddenly turned completely clear",
-"hashtags": ["shorts", "storytime", "animation"],
-"beats": [
-{"spoken":"The ocean just turned completely clear. Look down.","fx":["impact"],"voice":"narrator","tone":"mystery"},
-{"spoken":"Your boat now looks like it is floating on nothing.","fx":["whoosh"],"voice":"narrator","tone":"tense"},
-{"spoken":"Under your feet is a drop miles deep.","fx":["whoosh"],"voice":"narrator","tone":"tense"},
-{"spoken":"At the beach, every swimmer starts screaming.","fx":["impact"],"voice":"narrator","tone":"panicked"},
-{"spoken":"Because now they can see who was swimming with them.","fx":["impact"],"voice":"narrator","tone":"panicked"},
-{"spoken":"Lost shipwrecks appear, hidden in the dark for centuries.","fx":["whoosh"],"voice":"narrator","tone":"mystery"},
-{"spoken":"Divers race for the gold. Everyone is getting rich!","fx":["pop"],"voice":"narrator","tone":"hype"},
-{"spoken":"But small fish have lost their murky hiding places.","fx":["whoosh"],"voice":"narrator","tone":"tense"},
-{"spoken":"Then strange glowing things start rising from below.","fx":["pop"],"voice":"narrator","tone":"mystery"},
-{"spoken":"And you notice a mountain that was never on any map.","fx":["impact"],"voice":"deep","tone":"mystery"},
-{"spoken":"It just opened its eye. And it is looking at you.","fx":["impact"],"voice":"deep","tone":"twist"}
-]
+  "format": "short",
+  "mode": "3d",
+  "style": "roblox_3d",
+  "title": "The Heaviest Hero In Town",
+  "title_lines": ["IN THIS TOWN", "HAPPY PEOPLE FLOAT"],
+  "topic": "In this town...",
+  "hashtags": ["shorts", "storytime", "animation", "roblox"],
+  "beats": [
+    { "spoken": "In this town, everyone floats when they're happy.", "fx": ["pop"], "voice": "narrator", "tone": "mystery" },
+    { "spoken": "Except Milo. When he's embarrassed, he gets heavy as a truck.", "fx": ["impact"], "voice": "narrator", "tone": "neutral" },
+    { "spoken": "Everyone laughed so hard, he sank into the sidewalk.", "fx": ["impact"], "voice": "narrator", "tone": "tense" },
+    { "spoken": "Then a laughing gas truck crashed on Main Street!", "fx": ["whoosh", "impact"], "voice": "narrator", "tone": "panicked" },
+    { "spoken": "Suddenly, the whole town got way too happy.", "fx": ["pop"], "voice": "narrator", "tone": "tense" },
+    { "spoken": "They floated higher and higher, and couldn't stop smiling.", "fx": ["whoosh"], "voice": "narrator", "tone": "panicked" },
+    { "spoken": "The mayor, the cops, even grandma, drifting into space!", "fx": ["whoosh"], "voice": "narrator", "tone": "panicked" },
+    { "spoken": "Milo grabbed their ropes, but the gas lifted him too.", "fx": ["whoosh"], "voice": "narrator", "tone": "tense" },
+    { "spoken": "So he screamed, I still sleep with Mister Snuggles!", "fx": ["pop"], "voice": "kid", "tone": "panicked" },
+    { "spoken": "BOOM! Milo got so heavy, he yanked the whole town down.", "fx": ["impact"], "voice": "narrator", "tone": "hype" },
+    { "spoken": "Everyone cheered. Milo was finally a hero.", "fx": ["pop"], "voice": "narrator", "tone": "hype" },
+    { "spoken": "Then the mayor pulled out his baby photos. Same time tomorrow?", "fx": ["impact"], "voice": "deep", "tone": "twist" }
+  ]
 }
 </script>
-<meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@800&display=swap" rel="stylesheet">
-<style>
-html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
-canvas{position:absolute;left:0;top:0;width:1080px;height:1920px}
-.o{position:absolute;left:40px;width:1000px;text-align:center;color:#fff;font-family:Anton,Impact,sans-serif;text-transform:uppercase;-webkit-text-stroke:14px #000;paint-order:stroke fill;text-shadow:0 10px 0 rgba(0,0,0,.45);z-index:2}
-#title{top:150px;font-size:118px;line-height:1.15}
-#title div+div{color:#ffe13b}
-#caption{bottom:380px;font-size:86px}
-#end{top:290px;font-size:82px;color:#ffe13b;display:none}
-</style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script id="engine3d-scene" type="text/python">
+import math
+import numpy as np
+
+def clamp(v):
+    return max(0.0, min(1.0, v))
+
+def ease(v):
+    v = clamp(v)
+    return v * v * (3 - 2 * v)
+
+def mix(a, b, k):
+    return a + (b - a) * k
+
+def hsh(i):
+    v = math.sin(i * 127.1 + 31.7) * 43758.5453
+    return v - math.floor(v)
+
+def B(sc, pos, size, col, **kw):
+    sc.add(box(pos, size, C(col), **kw))
+
+def FX(sc, pos, size, col, emit=0.7, R=None):
+    sc.add(box(pos, size, C(col), R=R, rl=1, emit=emit, shade=False, nocast=True))
+
+def build_town():
+    out = []
+    def S(pos, size, col, mat='plastic', rl=1, emit=0.0):
+        out.append(box(pos, size, C(col), mat=mat, rl=rl, emit=emit))
+    S((0, -3.2, 0), (90, 1, 90), '#4f9d45', 'grass', 0)
+    S((0, -0.55, 1), (22, 1, 16), '#b9bec7', 'concrete', 0)
+    S((0, -0.5, 14), (60, 1, 10), '#343a46', 'asphalt', 0)
+    for x in range(-28, 29, 6):
+        S((x, 0.03, 14), (3, 0.08, 0.35), '#ffe066')
+    cols = ['#d9534f', '#f2a541', '#4a90d9', '#8e6bbf', '#3bb273', '#e76f9b', '#e9c46a']
+    for i, x in enumerate(range(-21, 22, 7)):
+        h = 9 + (i * 5) % 8
+        S((x, h / 2, -13), (6.4, h, 5), cols[i], 'brick' if i % 2 else 'wall')
+        S((x, h + 0.3, -13), (7, 0.7, 5.6), '#5b3a29', 'wood')
+        for wy in range(3, h - 1, 3):
+            for wx in (-1.7, 1.7):
+                S((x + wx, wy, -10.4), (1.6, 1.7, 0.2), '#bfe9ff', emit=0.15)
+                S((x + wx, wy - 1.0, -10.3), (2.0, 0.25, 0.4), '#ffffff')
+        S((x, 1.3, -10.4), (1.6, 2.6, 0.25), '#4b2e1f', 'wood')
+        S((x, 2.9, -9.9), (3.4, 0.3, 1.3), cols[(i + 3) % 7], 'curtain')
+    S((0, 19, -18), (5, 14, 4), '#d8c3a5', 'brick')
+    S((0, 24, -15.8), (3.2, 3.2, 0.3), '#ffffff', rl=3)
+    S((0, 24.5, -15.6), (0.2, 1.3, 0.1), '#222222')
+    S((0.5, 24, -15.6), (1.1, 0.2, 0.1), '#222222')
+    S((0, 27, -18), (6, 1.4, 5), '#b83b3b', 'wood')
+    for x in (-9, 9):
+        S((x, 3.5, 6), (0.35, 7, 0.35), '#2b2f3a', rl=2)
+        S((x, 7.2, 6), (1.1, 0.9, 1.1), '#fff3b0', rl=3, emit=0.9)
+        S((x, 1.6, -6), (0.9, 3.2, 0.9), '#7a4a24', 'wood')
+        S((x, 4.4, -6), (3.4, 3, 3.4), '#2f9e44', 'grass', 3)
+        S((x, 6.3, -6), (2.2, 1.6, 2.2), '#40b556', 'grass', 3)
+        S((x * 0.8, 0.8, 7), (2.6, 0.35, 1), '#a8713d', 'wood')
+        S((x * 0.8, 1.6, 6.55), (2.6, 1, 0.25), '#a8713d', 'wood')
+    for k in range(25):
+        x = -12 + k
+        S((x, 9.5 - 1.2 * math.cos(x / 12 * 1.57), -9), (0.55, 0.75, 0.1),
+          ['#ff4d6d', '#ffd60a', '#4cc9f0'][k % 3])
+    return out
+
+def crater(sc, cx, cz, k):
+    if k <= 0:
+        return
+    B(sc, (cx, 0.02, cz), (3.4 * k, 0.08, 3.4 * k), '#3f434b', rl=2)
+    for j in range(10):
+        a = j * 0.628 + hsh(j)
+        for s in range(1, 4):
+            d = (1.4 + s * 0.9) * k
+            B(sc, (cx + math.cos(a + s * 0.12 * (j % 2)) * d, 0.07, cz + math.sin(a) * d),
+              (0.5 - s * 0.1, 0.1, 0.5 - s * 0.1), '#24272d')
+        B(sc, (cx + math.cos(a) * 2.2 * k, 0.3 * k, cz + math.sin(a) * 2.2 * k),
+          (0.8, 0.5, 0.7), '#9aa0aa', R=rot(j * 37, 20, 15), mat='concrete')
+
+def burst(sc, centre, k, col, n=28, spread=7.0):
+    if k <= 0 or k >= 1:
+        return
+    x, y, z = centre
+    for j in range(n):
+        a = j * 2.399
+        d = spread * ease(k) * (0.4 + hsh(j + 5))
+        s = 0.55 * (1 - k)
+        FX(sc, (x + math.cos(a) * d, y + math.sin(k * 3.14) * 3 * hsh(j), z + math.sin(a) * d * 0.6),
+           (s, s, s), col, 0.4)
+
+def heart(sc, x, y, z, s=0.3):
+    for dx, dy in ((-1, 1), (1, 1), (-1, 0), (0, 0), (1, 0), (0, -1)):
+        FX(sc, (x + dx * s, y + dy * s, z), (s, s, s), '#ff4d8d')
+
+def teddy(sc, x, y, z, s, t):
+    P = M4((x, y, z), rot(math.sin(t * 7) * 18, 0, math.sin(t * 5) * 8))
+    def T(pos, size, col):
+        sc.add(box(tuple(v * s for v in pos), tuple(v * s for v in size), C(col), parent=P, rl=3))
+    T((0, 0, 0), (1.3, 1.5, 0.9), '#b9793f')
+    T((0, 1.25, 0), (1.3, 1.1, 1.0), '#c98a4b')
+    for d in (-1, 1):
+        T((d * 0.55, 1.95, 0), (0.55, 0.55, 0.3), '#b9793f')
+        T((d * 0.3, 1.4, 0.52), (0.18, 0.18, 0.08), '#111111')
+        T((d * 0.85, 0.15, 0.1), (0.45, 1.0, 0.45), '#b9793f')
+        T((d * 0.45, -0.95, 0.2), (0.55, 0.6, 0.8), '#b9793f')
+    T((0, 1.05, 0.55), (0.55, 0.4, 0.2), '#f0cfa0')
+    T((0, 0.65, 0.5), (0.8, 0.25, 0.15), '#e63946')
+
+def truck(sc, x, z, tilt):
+    P = M4((x, 0, z), rot(0, 0, tilt))
+    def T(pos, size, col, emit=0.0):
+        sc.add(box(pos, size, C(col), parent=P, rl=2, emit=emit))
+    T((-1.2, 2.6, 0), (5.6, 3.2, 3), '#f15bb5')
+    T((2.8, 2.0, 0), (2.4, 2.4, 3), '#7b2cbf')
+    T((3.6, 2.6, 0), (0.9, 0.9, 3.05), '#bde0fe')
+    for wx in (-3, -1, 2.8):
+        for wz in (-1.55, 1.55):
+            T((wx, 0.7, wz), (1.35, 1.35, 0.6), '#17181c')
+    for d in (-1, 1):
+        T((-1.2 + d * 0.9, 3.1, 1.55), (0.45, 0.45, 0.1), '#ffffff', 0.5)
+    for k in range(7):
+        a = math.pi * (0.15 + 0.7 * k / 6)
+        T((-1.2 - math.cos(a) * 1.6, 2.9 - math.sin(a) * 1.0, 1.55), (0.4, 0.4, 0.1), '#ffffff', 0.5)
+
+def gas(sc, t, k, cx, cz):
+    for j in range(60):
+        q = (t * 0.25 + hsh(j)) % 1.0
+        a = hsh(j + 11) * 6.28
+        d = k * (1 + 11 * q)
+        s = (0.35 + 0.9 * math.sin(q * 3.14)) * k
+        if s > 0.05:
+            FX(sc, (cx + math.cos(a) * d, 0.4 + q * 5 * hsh(j + 3), cz + math.sin(a) * d * 0.6),
+               (s, s, s), ['#ff99c8', '#e0aaff', '#b8f2e6'][j % 3], 0.35, R=rot(j * 40 + t * 30, j * 20, 0))
+
+def build_frame(sc, bi, t, bt, p, dur, state):
+    if 'static' not in state:
+        state['static'] = build_town()
+    sc.static = state['static']
+    i = max(0, min(bi, 11))
+    night = i == 11
+    space = ease(p * 2) if i == 6 else 0.0
+    if night:
+        sc.sky = (C('#12081f'), C('#7a2e52'))
+        sc.ambient = C((0.34, 0.28, 0.42))
+        sc.suncol = C((0.55, 0.35, 0.40))
+        sc.fog = C('#3a1838')
+    elif i == 6:
+        sc.sky = (C('#07103a') if space > 0.5 else C('#1b4f9c'), C('#6b8fd6'))
+        sc.ambient = C((0.55, 0.55, 0.68))
+        sc.suncol = C((0.85, 0.80, 0.72))
+        sc.fog = C('#6b8fd6')
+    else:
+        sc.sky = (C('#2577d9'), C('#c9ecff'))
+        sc.ambient = C((0.58, 0.57, 0.62))
+        sc.suncol = C((0.85, 0.80, 0.70))
+        sc.fog = C('#bfe6ff')
+    sc.sun = np.array([-0.4, -1.0, -0.5])
+    sc.fogd = 0.012 if night else 0.004
+
+    for j in range(8):
+        x = -35 + (j * 11 + t * 0.6) % 70
+        y = 24 + 5 * hsh(j)
+        if not night:
+            B(sc, (x, y, -28), (6, 1.8, 3), '#ffffff', rl=3, nocast=True)
+            B(sc, (x + 1.5, y + 1.2, -28), (3, 1.8, 2.6), '#ffffff', rl=3, nocast=True)
+
+    # Milo position
+    mx, my, mz = 0.0, 0.0, 2.0
+    if i == 1:
+        my = -0.5 * ease((p - 0.5) * 5)
+    elif i == 2:
+        my = -0.5 - 1.6 * ease(p)
+    elif i == 7:
+        my = 3.0 * ease((p - 0.4) / 0.6)
+    elif i == 8:
+        my = 3.0 + math.sin(t * 3) * 0.25
+    elif i == 9:
+        my = 3.0 * (1 - ease(p / 0.18))
+
+    # townsfolk: x, z, shirt, pants, hair
+    folk = [(-3.8, -0.5, '#1f2937', '#111827', '#d9d9d9'),
+            (3.8, -0.5, '#1d4ed8', '#0f1f4d', '#2a1a10'),
+            (-2.4, -3.8, '#c084fc', '#6b4c7a', '#e8e8e8'),
+            (2.4, -3.8, '#f97316', '#334155', '#7a3b12'),
+            (-5.8, -3.0, '#10b981', '#374151', '#121212'),
+            (5.8, -3.0, '#ef4444', '#1e293b', '#caa23a')]
+    heights = []
+    for j, (x, z, shirt, pants, hc) in enumerate(folk):
+        bob = math.sin(t * 2.6 + j * 1.3)
+        if i == 0:
+            h = ease(p * 1.6) * (1.3 + (j % 3) * 0.7) + bob * 0.3
+        elif i == 4:
+            h = ease((p - j * 0.06) / 0.7) * 3.2
+        elif i == 5:
+            h = 3.2 + ease(p) * 6 + (j % 3) + bob * 0.4
+        elif i == 6:
+            h = 12 + p * 5 + [2, 0, 6, 4, -1, 1][j] + bob * 0.5
+        elif i in (7, 8):
+            h = 9 + (j % 3) * 1.6 + bob * 0.5
+        elif i == 9:
+            h = (9 + (j % 3) * 1.6) * (1 - ease((p - 0.08) / 0.22))
+        elif i == 10:
+            h = abs(math.sin(t * 6 + j)) * 0.9
+        else:
+            h = 0.0
+        heights.append(h)
+
+        face, yaw = 'happy', 0
+        pose = {'la': 10, 'ra': 10, 'lar': 25 + 12 * bob, 'rar': 25 + 12 * bob}
+        if i in (1, 2):
+            face = 'shout' if (int(t * 5) + j) % 2 else 'happy'
+            yaw = 40 if x < 0 else -40
+            pose = {'ra': 85 + 8 * math.sin(t * 12 + j), 'la': -10, 'lean': 14 * math.sin(t * 9 + j)}
+        elif i == 3:
+            face = 'shout' if p > 0.45 else 'worried'
+            yaw = -35 if x > 0 else -15
+            pose = {'lar': 110 * ease((p - 0.4) * 4), 'rar': 110 * ease((p - 0.4) * 4), 'lean': -10}
+        elif i in (4, 5, 6, 7, 8, 9):
+            k = math.sin(t * 7 + j)
+            pose = {'ll': 30 * k, 'rl': -30 * k, 'lk': 20, 'rk': 20,
+                    'lar': 120 + 30 * k, 'rar': 120 - 30 * k}
+            if i == 8 and p > 0.45:
+                face = 'shout'
+        elif i == 10:
+            yaw = 30 if x < 0 else -30
+            pose = {'lar': 150 + 15 * math.sin(t * 9 + j), 'rar': 150 - 15 * math.sin(t * 9 + j)}
+        elif night:
+            yaw = 28 if x < 0 else -28
+            pose = {'hp': -6, 'hy': 4 * math.sin(t + j), 'la': 0, 'ra': 0}
+        fz = z + (1.5 * ease(p) if night else 0)
+        character(sc, (x, h, fz), yaw=yaw, pose=pose, shirt=shirt, pants=pants, haircol=hc,
+                  face=face, design='collar' if j < 2 else 'tee')
+        if j == 0:
+            B(sc, (x, h + 5.7, fz), (1.9, 0.2, 1.9), '#14141a', rl=2)
+            B(sc, (x, h + 6.4, fz), (1.2, 1.3, 1.2), '#14141a', rl=2)
+            B(sc, (x, h + 6.0, fz), (1.25, 0.3, 1.25), '#d62828', rl=1)
+        if j == 1:
+            B(sc, (x, h + 5.8, fz), (1.6, 0.6, 1.6), '#102a6b', rl=2)
+            B(sc, (x, h + 5.8, fz + 0.85), (0.45, 0.35, 0.1), '#ffd60a', emit=0.4)
+
+    # Milo
+    face, pose, yaw = 'neutral', {}, 0
+    if i == 0:
+        face, pose = 'sad', {'hp': -20 * ease(p * 2), 'lar': 8, 'rar': 8}
+    elif i == 1:
+        face, pose = ('worried' if p < 0.5 else 'scared'), {'la': 40, 'ra': 40, 'le': 100, 're': 100, 'hp': 12}
+    elif i == 2:
+        face, pose = 'tears', {'la': 130, 'ra': 130, 'le': 110, 're': 110, 'hp': 25, 'lean': 8}
+    elif i == 3:
+        face, pose, yaw = 'worried' if p < 0.5 else 'terror', {'hy': -40 + 40 * ease(p)}, -20
+    elif i in (4, 5, 6):
+        face, pose = 'worried', {'hp': -25, 'ra': 60 if i == 4 else 140, 'hy': 18 * math.sin(t * 3)}
+    elif i == 7:
+        face = 'scared' if p < 0.65 else 'happy'
+        pose = {'la': 160, 'ra': 160, 'll': 25 * math.sin(t * 8) * p, 'rl': -25 * math.sin(t * 8) * p}
+    elif i == 8:
+        face, pose = 'shout', {'la': 155, 'ra': 155, 'lean': -12, 'hp': -15, 'll': 20, 'rl': -15}
+    elif i == 9:
+        face = 'shout' if p < 0.45 else 'worried'
+        pose = {'la': 110, 'ra': 110, 'lk': 45, 'rk': 45, 'lean': 22 * ease(p * 5)}
+    elif i == 10:
+        face, pose = 'happy', {'lar': 140, 'rar': 140 + 20 * math.sin(t * 10)}
+    else:
+        face = 'worried' if p < 0.55 else 'terror'
+        pose = {'hy': 35 * math.sin(t * 3.5), 'lar': 25, 'rar': 25, 'lean': -6 * ease(p * 2)}
+    character(sc, (mx, my, mz), yaw=yaw, pose=pose, shirt='#facc15', pants='#1e3a8a',
+              haircol='#5a2d0c', face=face, design='hoodie', shoes='#e63946')
+
+    # ropes from Milo to the floating town
+    if i in (7, 8, 9):
+        for j, (x, z, shirt, pants, hc) in enumerate(folk):
+            for s in range(1, 18):
+                k = s / 18.0
+                sag = math.sin(k * 3.14) * (1.2 if i == 9 and p > 0.3 else 0.25)
+                FX(sc, (mix(mx, x, k), max(0.15, mix(my + 4.2, heights[j] + 0.3, k) - sag), mix(mz, z, k)),
+                   (0.18, 0.18, 0.18), '#c9954f', 0.2)
+
+    cam = None
+    def shot(a, b, ta, tb, k, fov=54):
+        e = ease(k)
+        return [[mix(a[n], b[n], e) for n in range(3)], [mix(ta[n], tb[n], e) for n in range(3)], fov]
+
+    if i == 0:
+        for j in range(12):
+            q = (t * 0.3 + hsh(j)) % 1
+            heart(sc, -7 + 14 * hsh(j + 2), 3 + q * 9, -5 + 4 * hsh(j + 4), 0.22)
+        cam = shot((7, 8, 25), (0, 5, 19), (0, 4, -1), (0, 3.6, 0), p)
+    elif i == 1:
+        k = ease((p - 0.45) * 2.5)
+        if p < 0.6:
+            fall = ease(p / 0.45)
+            B(sc, (1.7, mix(4.0, 0.3, fall), 3.2), (1.3, 0.3, 0.9), '#e63946', R=rot(30, 200 * fall, 0))
+        for j in range(5):
+            FX(sc, (1.2 + j * 0.4, 0.15, 3.0 + hsh(j)), (0.45, 0.2 * ease(p * 2), 0.45), '#ffb703', 0.2)
+        crater(sc, 0, 2, k)
+        burst(sc, (0, 0.3, 2), (p - 0.5) * 2, '#d8d2c4')
+        if p > 0.5:
+            y = 7.4 - 0.5 * ease((p - 0.5) * 6)
+            B(sc, (0, y, 2), (2.4, 1.4, 1.2), '#3a3f4b', rl=2)
+            B(sc, (0, y + 0.95, 2), (1.0, 0.5, 0.5), '#2a2e38', rl=2)
+            for d in (-0.55, 0.55):
+                FX(sc, (d, y, 2.65), (0.7, 0.2, 0.05), '#ffffff')
+        cam = shot((-5, 5, 15), (3, 4, 14), (0, 3.4, 1), (0, 2.8, 2), p)
+    elif i == 2:
+        crater(sc, 0, 2, 1.0 + 0.35 * ease(p))
+        burst(sc, (0, 0.3, 2), (p * 2.2) % 1, '#bbb3a2', 18, 5)
+        for j in range(9):
+            q = (t * 0.9 + hsh(j)) % 1
+            x = (-4.5 if j % 2 else 4.5) + math.sin(j) * 1.2
+            for d in (-0.3, 0.3):
+                B(sc, (x + d, 5.5 + q * 3, -1), (0.18, 0.9, 0.18), '#ff006e', emit=0.6, nocast=True)
+            B(sc, (x, 5.5 + q * 3, -1), (0.5, 0.18, 0.18), '#ff006e', emit=0.6, nocast=True)
+        cam = shot((3, 13, 17), (-2, 8, 12), (0, 2.5, 0), (0, 1.5, 1.5), p, 56)
+    elif i == 3:
+        hit = 0.55
+        x = mix(-28, -8, clamp(p / hit))
+        truck(sc, x, 9, 14 * ease((p - hit) * 6))
+        for d in (0, 0.6, 1.2):
+            B(sc, (-3.2, 0.6 + d, 9), (0.9 - d * 0.2, 0.7, 0.9), '#e63946', rl=2)
+        if p < hit:
+            for j in range(6):
+                FX(sc, (x - 5 - j, 1 + (j % 3), 9 + hsh(j)), (1.4, 0.12, 0.12), '#ffffff')
+        else:
+            k = (p - hit) / (1 - hit)
+            gas(sc, t, ease(k), -4, 8)
+            burst(sc, (-3.5, 2, 9), k, '#ffd60a', 35, 9)
+            for j in range(6):
+                q = ease(k)
+                B(sc, (-4 + (j - 1) * 2 * q, 1 + 5 * math.sin(q * 3.14) * hsh(j + 1), 9 + (j % 3) * q),
+                  (0.8, 1.2, 0.8), '#38b000', R=rot(j * 30, q * 360, j * 50), rl=3)
+        cam = shot((9, 6, 29), (4, 5, 24), (-5, 2.5, 6), (-2, 3, 5), p, 58)
+    elif i == 4:
+        truck(sc, -8, 9, 14)
+        gas(sc, t, 0.45 + 0.55 * ease(p), -1, 3)
+        for j in range(10):
+            q = (t * 0.4 + hsh(j)) % 1
+            heart(sc, -6 + 12 * hsh(j + 9), 2 + q * 8, 3, 0.2)
+        cam = shot((-8, 3, 17), (6, 2, 18), (0, 3.5, 0), (0, 5, -1), p, 58)
+    elif i == 5:
+        gas(sc, t, 1.0, -1, 2)
+        for j in range(8):
+            y = 1 + ease(p) * (5 + 6 * hsh(j))
+            x = -8 + j * 2.3
+            B(sc, (x, y, -6 + (j % 3) * 2), (1.5, 0.7, 1.0), ['#a8713d', '#4cc9f0', '#ff4d6d', '#ffd60a'][j % 4],
+              R=rot(t * 40 + j * 30, t * 25, j * 18), rl=2)
+        cam = shot((0, 3, 20), (5, 5, 24), (0, 4, -1), (0, 10, -1), p, 58)
+    elif i == 6:
+        if space > 0.3:
+            for j in range(70):
+                tw = 0.12 + 0.08 * math.sin(t * 5 + j)
+                FX(sc, (-30 + 60 * hsh(j), 10 + 30 * hsh(j + 100), -24), (tw, tw, tw), '#ffffff', 1.0)
+        B(sc, (8, 27, -20), (5, 5, 5), '#ffe8a3', rl=3, emit=0.8, nocast=True)
+        FX(sc, (-5.8, heights[4] + 2, -1), (1.6, 0.25, 0.25), '#ffffff', 0.3)
+        cam = shot((-4, 12, 26), (4, 18, 25), (0, 17, -2), (0, 22, -2), p, 58)
+    elif i == 7:
+        gas(sc, t, 0.6, 0, 2)
+        crater(sc, 0, 2, 0.5)
+        cam = shot((12, 4, 22), (-6, 3, 20), (0, 6.5, 0), (0, 7, 0), p, 58)
+    elif i == 8:
+        teddy(sc, 2.8, my + 4.0, 3.0, 0.9 * ease(p * 3), t)
+        for r in range(3):
+            q = (t * 1.3 + r / 3.0) % 1
+            for j in range(24):
+                a = j * 0.2618
+                FX(sc, (mx + math.cos(a) * (1.5 + q * 5), my + 4.6 + math.sin(a) * (1.5 + q * 5), 1.4),
+                   (0.3 * (1 - q), 0.3 * (1 - q), 0.2), '#ffffff')
+        sc.lights.append(dict(pos=(2.8, my + 5, 5), col='#ff4d8d', I=2.0, r=12.0))
+        cam = shot((3, 7, 19), (-1, 6, 14), (0.8, 6.5, 1), (0.6, 7, 1.5), p * 1.4)
+    elif i == 9:
+        hit = ease((p - 0.18) * 8)
+        crater(sc, 0, 2, 1.9 * hit)
+        burst(sc, (0, 0.5, 2), (p - 0.18) * 1.5, '#fff1c1', 50, 11)
+        burst(sc, (0, 0.3, 2), (p - 0.3) * 1.7, '#a7a095', 36, 8)
+        teddy(sc, 3.0, max(0.9, 7 * (1 - ease(p * 2.5))), 3.5, 0.8, t * (1 - p))
+        cam = shot((2, 5, 25), (6, 8, 19), (0, 6, 0), (0, 2, 0), p * 2.2, 58)
+    elif i == 10:
+        B(sc, (0, -0.02, 2), (3.4, 0.25, 3.4), '#ffd60a', rl=2)
+        for j in range(100):
+            q = (t * 0.35 + hsh(j)) % 1
+            FX(sc, (-9 + 18 * hsh(j + 1) + math.sin(t * 3 + j) * 0.4, 14 * (1 - q), -6 + 12 * hsh(j + 2)),
+               (0.3, 0.12, 0.2), ['#ff4d6d', '#ffd60a', '#4cc9f0', '#80ed99'][j % 4],
+               0.5, R=rot(t * 200 + j * 20, j * 31, t * 90))
+        teddy(sc, 1.9, 1.3, 2.8, 0.7, t)
+        cam = shot((-8, 7, 18), (7, 5, 17), (0, 3.2, 0), (0, 3.4, 0.5), p)
+    else:
+        out = ease(p * 4)
+        ax, az = -2.6, 2.6
+        ay = 2.4 + 1.2 * out
+        B(sc, (ax, ay, az), (2.7 * out, 3.2 * out, 0.25), '#6b3f1d', rl=2)
+        if out > 0.9:
+            f = az + 0.2
+            B(sc, (ax, ay, f - 0.04), (2.3, 2.8, 0.08), '#fff8e7')
+            B(sc, (ax, ay + 0.45, f + 0.04), (1.2, 1.1, 0.1), '#f5cd30', rl=3)
+            for d in (-0.25, 0.25):
+                B(sc, (ax + d, ay + 0.55, f + 0.12), (0.14, 0.18, 0.05), '#111111')
+            B(sc, (ax, ay + 0.15, f + 0.14), (0.4, 0.3, 0.2), '#4cc9f0', rl=3)
+            B(sc, (ax, ay - 0.6, f + 0.04), (1.1, 0.8, 0.1), '#ffffff', rl=3)
+            B(sc, (ax, ay + 1.1, f + 0.04), (0.2, 0.35, 0.1), '#5a2d0c')
+        for s in range(14):
+            k = s / 13.0
+            B(sc, (mix(0.6, 5.0, k), 0.35, mix(2.3, 4.5, k)), (0.3, 0.45 if s % 2 else 0.2, 0.3), '#9aa0aa')
+        B(sc, (5.3, 0.7, 4.6), (1.6, 1.4, 1.6), '#2b2f3a', rl=2)
+        teddy(sc, 2.6, 0.9, 3.4, 0.7, 0)
+        sc.lights.append(dict(pos=(0, 7, 7), col='#ff3355', I=2.0 + math.sin(t * 6) * 0.4, r=18.0))
+        sc.lights.append(dict(pos=(0, 2, -5), col='#8a2be2', I=2.0, r=14.0))
+        if p < 0.6:
+            cam = shot((7, 5, 17), (1, 4.5, 15), (-1, 3.2, 1), (-0.8, 3.4, 1.5), p / 0.6)
+        else:
+            cam = shot((0, 5, 13), (0, 9, 20), (0, 3.6, 1.5), (0, 3, 0), (p - 0.6) / 0.4)
+
+    pos, target, fov = cam
+    amp = 0.0
+    if i == 1 and p > 0.5:
+        amp = 0.45 * math.exp(-(p - 0.5) * 10)
+    elif i == 3 and p > 0.55:
+        amp = 0.7 * math.exp(-(p - 0.55) * 7)
+    elif i == 9 and p > 0.18:
+        amp = 1.0 * math.exp(-(p - 0.18) * 6)
+    elif i == 11:
+        amp = 0.35 * math.exp(-bt * 4)
+    pos = (pos[0] + math.sin(t * 61) * amp, pos[1] + math.cos(t * 47) * amp, pos[2])
+    sc.cam = dict(pos=pos, target=tuple(target), fov=fov, roll=math.sin(t * 40) * amp * 3)
+</script>
 </head>
-<body>
-<div id="title" class="o"></div><div id="caption" class="o"></div><div id="end" class="o">FOLLOW FOR PART 2</div>
-<script>
-const META=JSON.parse(document.getElementById('job-meta').textContent);
-const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
-R.setSize(1080,1920,false);document.body.appendChild(R.domElement);
-const scene=new THREE.Scene();
-scene.background=new THREE.Color();
-scene.fog=new THREE.Fog(0x87cfff,60,300);
-const camera=new THREE.PerspectiveCamera(55,1080/1920,.1,600);
-scene.add(new THREE.HemisphereLight(0xdff4ff,0x4a6070,.85));
-const sun=new THREE.DirectionalLight(0xfff0d0,.75);sun.position.set(20,50,30);scene.add(sun);
-
-const clamp=v=>Math.max(0,Math.min(1,v));
-const ease=v=>{v=clamp(v);return v*v*(3-2*v)};
-const mix=(a,b,p)=>a+(b-a)*p;
-const hash=i=>{const s=Math.sin(i*127.1+11.7)*43758.5453;return s-Math.floor(s)};
-const mat=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
-const glow=(c,o)=>new THREE.MeshBasicMaterial(Object.assign({color:c},o||{}));
-function mesh(geo,m,x,y,z,parent){const e=new THREE.Mesh(geo,m);e.position.set(x||0,y||0,z||0);(parent||scene).add(e);return e}
-const box=(w,h,d,c,x,y,z,p)=>mesh(new THREE.BoxGeometry(w,h,d),typeof c==='object'?c:mat(c),x,y,z,p);
-const group=(x,y,z,p)=>{const g=new THREE.Group();g.position.set(x||0,y||0,z||0);(p||scene).add(g);return g};
-function canvasTex(draw){const c=document.createElement('canvas');c.width=c.height=256;draw(c.getContext('2d'));return new THREE.CanvasTexture(c)}
-
-/* faces */
-function face(type){return canvasTex(g=>{
- g.fillStyle='#f5cd30';g.fillRect(0,0,256,256);g.fillStyle=g.strokeStyle='#111';g.lineWidth=12;g.lineCap='round';
- const dot=(x,y,r,c)=>{g.fillStyle=c||'#111';g.beginPath();g.arc(x,y,r,0,7);g.fill()};
- const line=(a,b,c,d)=>{g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()};
- if(type==='happy'){dot(78,95,17);dot(178,95,17);g.beginPath();g.arc(128,140,60,.3,2.84);g.stroke()}
- if(type==='shock'){[78,178].forEach(x=>{dot(x,92,35,'#fff');dot(x,92,12)});line(45,40,100,30);line(156,30,211,40);dot(128,185,37)}
- if(type==='scared'){[78,178].forEach(x=>{dot(x,100,33,'#fff');dot(x,104,9)});line(42,60,100,35);line(156,35,214,60);
-  g.fillStyle='#300';g.fillRect(65,160,126,55);g.fillStyle='#fff';g.fillRect(65,160,126,15);dot(225,140,13,'#5cd0ff')}
- if(type==='greedy'){g.font='bold 80px Arial';g.textAlign='center';g.fillStyle='#087a2c';g.fillText('$',78,120);g.fillText('$',178,120);
-  g.fillStyle='#fff';g.beginPath();g.arc(128,160,62,0,Math.PI);g.fill();g.stroke()}
-})}
-const FACES={};['happy','shock','scared','greedy'].forEach(k=>FACES[k]=face(k));
-
-/* jointed blocky characters */
-function makeChar(shirt,pants){
- const g=group(),body=group(0,0,0,g);
- box(2,2,1,shirt,0,3,0,body);box(.9,.9,.08,0xffffff,0,3.2,.53,body);
- const skin=mat(0xf5cd30),front=new THREE.MeshLambertMaterial({map:FACES.happy});
- const head=group(0,4,0,body);
- const skull=mesh(new THREE.BoxGeometry(1.35,1.3,1.3),[skin,skin,skin,skin,front,skin],0,.68,0,head);
- box(1.5,.4,1.45,0x4a2c17,0,1.43,-.03,head);box(1.5,.8,.25,0x4a2c17,0,.95,-.72,head);
- const limb=(x,y,w,c,hand)=>{const p=group(x,y,0,body);box(w,2,.95,c,0,hand?-.8:-1,0,p);if(hand)box(w+.02,.55,.97,skin,0,-1.55,0,p);return p};
- return {g,body,head,skull,front,aL:limb(-1.5,3.8,.95,shirt,true),aR:limb(1.5,3.8,.95,shirt,true),lL:limb(-.5,2,.98,pants),lR:limb(.5,2,.98,pants)};
-}
-function pose(c,type,t,ph,expr){
- const s=Math.sin(t*9+(ph||0));
- c.front.map=FACES[expr||'happy'];
- [c.aL,c.aR,c.lL,c.lR,c.head,c.body].forEach(o=>o.rotation.set(0,0,0));
- c.body.position.y=Math.sin(t*3+(ph||0))*.06;
- if(type==='idle'){c.aL.rotation.z=-.1-s*.04;c.aR.rotation.z=.1+s*.04;c.head.rotation.y=Math.sin(t*2)*.2}
- if(type==='shock'){c.aL.rotation.z=-2.3-s*.15;c.aR.rotation.z=2.3+s*.15;c.lL.rotation.z=-.2;c.lR.rotation.z=.2}
- if(type==='run'){c.aL.rotation.x=s*1.2;c.aR.rotation.x=-s*1.2;c.lL.rotation.x=-s;c.lR.rotation.x=s;c.body.position.y=Math.abs(s)*.35}
- if(type==='flail'){c.aL.rotation.set(s,0,-2.3-s*.6);c.aR.rotation.set(-s,0,2.3-s*.6);c.lL.rotation.x=s*.7;c.lR.rotation.x=-s*.7;c.head.rotation.z=s*.15}
- if(type==='look'){c.head.rotation.x=.5;c.body.rotation.x=.18;c.aL.rotation.z=-.5;c.aR.rotation.z=.5}
- if(type==='point'){c.aR.rotation.x=-1.25+s*.05;c.head.rotation.x=.25;c.aL.rotation.z=-.3}
- if(type==='cheer'){c.aL.rotation.z=-2.8-s*.2;c.aR.rotation.z=2.8+s*.2;c.body.position.y=Math.abs(s)*.8}
- if(type==='swim'){c.aL.rotation.x=t*5%6.283;c.aR.rotation.x=(t*5+3.14)%6.283;c.lL.rotation.x=s*.5;c.lR.rotation.x=-s*.5}
-}
-
-/* ocean */
-const waterGeo=new THREE.PlaneGeometry(400,400,60,60);waterGeo.rotateX(-Math.PI/2);
-const waterMat=mat(0x0a67c2,{transparent:true,opacity:.95,side:THREE.DoubleSide,depthWrite:false});
-const water=mesh(waterGeo,waterMat);water.renderOrder=5;
-const rippleMat=glow(0xbff4ff,{wireframe:true,transparent:true,opacity:.1,depthWrite:false});
-mesh(waterGeo,rippleMat).renderOrder=6;
-
-/* sea floor, rocks, coral, kelp */
-const floorGeo=new THREE.PlaneGeometry(400,400,80,80);floorGeo.rotateX(-Math.PI/2);
-const fp=floorGeo.attributes.position;
-for(let i=0;i<fp.count;i++)fp.setY(i,Math.sin(fp.getX(i)*.13)*1.3+Math.cos(fp.getZ(i)*.17)*1.2+hash(i)*.7);
-floorGeo.computeVertexNormals();
-mesh(floorGeo,mat(0xb9a06a,{flatShading:true}),0,-61,0);
-const kelp=[];
-for(let i=0;i<150;i++){
- const x=(hash(i)-.5)*130,z=(hash(i+300)-.5)*110-12;
- if(Math.abs(x)<22&&z<-48)continue;
- if(i%3===0){const s=1+hash(i+7)*3;box(s*1.5,s,s,0x596773,x,-60+s/3,z).rotation.y=i}
- else if(i%3===1){const col=[0xff5d73,0xff9f1c,0xb45cff,0x20d6a5][i%4],g=group(x,-60,z);
-  box(.7,3,.7,col,0,1.5,0,g);box(2.4,.6,.6,col,0,2,0,g);box(.6,1.8,.6,col,1,2.8,0,g);box(.6,1.3,.6,col,-1,2.6,0,g)}
- else{const g=group(x,-60,z);for(let k=0;k<5;k++)box(.7,2,.25,k%2?0x2f9e44:0x1f7a38,0,1+k*1.8,0,g);kelp.push(g)}
-}
-
-/* boat */
-const boat=group();
-box(7,1.6,11,0xd9342b,0,.4,0,boat);box(7.4,.35,11.4,0xffffff,0,1.05,0,boat);box(6.6,.2,10.6,0x9a6536,0,1.15,0,boat);
-box(5,1.4,2,0xd9342b,0,.5,6.3,boat);
-[-3.5,3.5].forEach(x=>{box(.25,.25,10.5,0xeeeeee,x,2.7,0,boat);for(let z=-5;z<=5;z+=2.5)box(.25,1.5,.25,0xeeeeee,x,2,z,boat)});
-box(.3,8,.3,0x6b4423,2.6,5,3.8,boat);const flag=box(2.4,1.4,.12,0xffd21f,1.3,8.2,3.8,boat);
-box(1.4,1,1.4,0x2d7dd2,-2.3,1.75,2.8,boat);
-const hero=makeChar(0x1677d2,0x2f9e44);
-
-/* beach */
-const beach=group(62,0,0);
-box(30,3,40,0xf2d27e,0,-.6,0,beach);
-for(let i=0;i<3;i++){const z=-12+i*10;box(.35,7,.35,0xffffff,-9,4,z-5,beach);
- mesh(new THREE.ConeGeometry(4,1.8,8),mat([0xff4d5e,0x2ec4ff,0xffc107][i]),-9,7.8,z-5,beach);box(2,.15,4,0x7b4dff,-6,1,z-3,beach)}
-for(let i=0;i<4;i++){const z=-18+i*11,x=4+hash(i)*5;box(1,9,1,0x8b5a2b,x,5,z,beach);
- for(let k=0;k<4;k++){const l=box(6,.3,1.6,0x2fae4a,x,9.6,z,beach);l.rotation.y=k*.785;l.rotation.z=.12}}
-const swimmers=[[38,0],[34,-9],[43,-7],[36,-18]].map((p,i)=>{const c=makeChar([0xff5ca8,0x8e44ad,0xff8c1a,0x16a085][i],0x222a55);c.base=p;return c});
-const runners=[0,1,2].map(i=>makeChar([0xe74c3c,0xf1c40f,0x3498db][i],0x333333));
-
-/* sharks and fish */
-function makeShark(c){const g=group(),m=mat(c);
- box(6,1.9,2,m,0,0,0,g);box(5,.6,1.8,0xeef6ff,.2,-1,0,g);box(2,1.4,1.5,m,3.8,.1,0,g);
- mesh(new THREE.ConeGeometry(.8,2.2,4),m,-.3,1.9,0,g).rotation.z=.35;
- [-1,1].forEach(s=>{box(1.6,.25,2,m,.6,-.5,s*1.7,g).rotation.x=s*.35;box(.3,.35,.1,0x000000,3.9,.4,s*.77,g)});
- for(let k=0;k<5;k++)box(.18,.4,1.55,0xffffff,3+k*.4,-.62,0,g);
- g.tail=group(-3,0,0,g);box(2,.9,.8,m,-.8,0,0,g.tail);box(.9,3,.3,m,-2,.3,0,g.tail);return g}
-const sharks=[0,1,2].map(i=>makeShark(i?0x52667a:0x657d92));
-const fishGeo=new THREE.BoxGeometry(1.1,.55,.3),tailGeo=new THREE.ConeGeometry(.35,.6,4);
-const fish=[];for(let i=0;i<60;i++){const g=group(),m=mat([0xffa62b,0xffe14d,0x4de1ff,0xff6b9d][i%4]);
- mesh(fishGeo,m,0,0,0,g);mesh(tailGeo,m,-.8,0,0,g).rotation.z=-1.57;fish.push(g)}
-
-/* shipwreck and treasure */
-const wreck=group(-7,-58,-22);wreck.rotation.set(0,.6,.18);
-box(16,3,6,0x5b3a22,0,0,0,wreck);for(let x=-7;x<=7;x+=2){box(.5,4,.5,0x6f482a,x,3,3,wreck);box(.5,2+hash(x+9)*3,.5,0x6f482a,x,2.5,-3,wreck)}
-box(5,4,5.5,0x72502f,-6,3.5,0,wreck);box(.7,15,.7,0x3f2a18,2,8,0,wreck);box(.4,.4,8,0x3f2a18,2,12,0,wreck);
-box(.15,5,6,mat(0xcfc6aa,{transparent:true,opacity:.8}),2,9,0,wreck);
-for(let i=0;i<4;i++)box(.9,.9,.2,glow(0x88fff0),-7.3+i*.9,3.8,2.9,wreck);
-const chest=group(6,-59,-14);
-box(5,2.4,3,0x8a4b1f,0,1.2,0,chest);[-1.7,1.7].forEach(x=>box(.4,2.5,3.1,0xffc400,x,1.2,0,chest));
-const lid=group(0,2.4,-1.5,chest);box(5,.8,3,0xa35b27,0,.4,1.5,lid);box(.8,.9,.2,0xffc400,0,.3,3.05,lid);
-const coinMat=glow(0xffd21f),coins=[];
-for(let i=0;i<70;i++)coins.push(box(.6,.6,.14,coinMat,0,0,0,chest));
-const diver=makeChar(0x111f33,0x111f33),diver2=makeChar(0xc0392b,0x111f33);
-[diver,diver2].forEach(d=>{box(1.5,.18,.12,0x00e5ff,0,1.12,.7,d.head);box(1,1.8,.7,0xffd000,0,3,-.9,d.body)});
-
-/* glowing deep creatures */
-const anglers=[0,1,2,3,4].map(i=>{const g=group(),m=mat(0x281b44);
- box(3.4,2.8,2.6,m,0,0,0,g);box(1.5,1.5,.5,m,0,0,-1.9,g);
- [-1,1].forEach(s=>{box(.7,.7,.15,glow(0xd8ff3e),s*.85,.55,1.36,g);box(.25,.35,.18,0x000000,s*.85,.55,1.42,g)});
- for(let k=0;k<6;k++){box(.25,.65,.25,0xffffff,-1.25+k*.5,-.35,1.4,g);box(.25,.5,.25,0xffffff,-1+k*.4,-1.15,1.45,g)}
- box(.18,2,.18,m,0,2.2,.8,g);g.lure=mesh(new THREE.SphereGeometry(.45,10,8),glow(0x57fff0),0,3.3,1.3,g);
- mesh(new THREE.SphereGeometry(1,10,8),glow(0x57fff0,{transparent:true,opacity:.22,depthWrite:false}),0,3.3,1.3,g);return g});
-
-/* the mountain that is alive */
-const giant=group(0,-61,-70);
-const hide=mat(0x34495a,{flatShading:true});
-box(34,19,20,hide,0,9,0,giant);box(26,5,16,hide,0,20,-1,giant);
-[-1,1].forEach(s=>{box(10,11,18,hide,s*21,4,0,giant);box(6,4,14,hide,s*28,1,6,giant)});
-for(let i=0;i<14;i++){const h=4+hash(i+50)*8;mesh(new THREE.ConeGeometry(2+hash(i)*2,h,5),hide,-16+i*2.5,22+h/3,-3-hash(i+2)*6,giant)}
-const eyeTex=canvasTex(g=>{const d=(r,c)=>{g.fillStyle=c;g.beginPath();g.arc(128,128,r,0,7);g.fill()};
- d(127,'#ffe45c');d(96,'#ff9d00');d(66,'#e85d04');g.strokeStyle='#7a1f00';g.lineWidth=3;
- for(let i=0;i<36;i++){g.beginPath();g.moveTo(128,128);g.lineTo(128+Math.cos(i/5.73)*112,128+Math.sin(i/5.73)*112);g.stroke()}});
-mesh(new THREE.CircleGeometry(6,40),glow(0xffffff,{map:eyeTex,fog:false}),0,12,10.2,giant);
-const pupil=mesh(new THREE.CircleGeometry(2,24),glow(0x050505,{fog:false}),0,12,10.35,giant);
-const glint=mesh(new THREE.CircleGeometry(.65,16),glow(0xffffff,{fog:false}),1.2,13.6,10.5,giant);
-const lidTop=box(13.5,6.3,1,0x2b3e4e,0,15.1,11,giant),lidBot=box(13.5,6.3,1,0x2b3e4e,0,8.9,11,giant);
-box(15,1.6,2.2,hide,0,19,11,giant);box(15,1.6,2.2,hide,0,5,11,giant);
-
-/* particles and light shafts */
-function points(n,color,size){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));
- const p=new THREE.Points(g,new THREE.PointsMaterial({color,size,transparent:true,opacity:.8,depthWrite:false}));p.frustumCulled=false;scene.add(p);return p}
-const bubbles=points(600,0xd8fbff,.35),splash=points(240,0xffffff,.55);
-const rays=[];for(let i=0;i<9;i++){const r=mesh(new THREE.CylinderGeometry(.5,4,62,10,1,true),glow(0xaef6ff,{transparent:true,opacity:.05,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}),(hash(i+80)-.5)*80,-30,(hash(i+90)-.5)*60-15);r.rotation.z=.2;rays.push(r)}
-const clouds=[];for(let i=0;i<14;i++){const g=group((hash(i+4)-.5)*260,45+hash(i)*25,-90-hash(i+9)*90);
- box(16,4,6,glow(0xffffff),0,0,0,g);box(9,4,5,glow(0xffffff),3,3,0,g);clouds.push(g)}
-
-/* timing */
-function timing(){
- let beats=window.__TIMED_BEATS__,words=window.__WORDS__,dur=window.__DUR__;
- if(!beats||!beats.length){const n=META.beats.map(b=>b.spoken.split(' ').length+1.5),sum=n.reduce((a,b)=>a+b);
-  const d=dur||48;let s=0;beats=META.beats.map((b,i)=>{const o={start:s,end:s+n[i]/sum*d,spoken:b.spoken,fx:b.fx};s=o.end;return o})}
- dur=dur||beats[beats.length-1].end;
- if(!words||!words.length){words=[];beats.forEach(b=>{const w=b.spoken.split(' '),step=(b.end-b.start)*.94/w.length;
-  w.forEach((x,i)=>words.push({word:x,start:b.start+i*step,end:b.start+(i+1)*step}))})}
- return {beats,words,dur};
-}
-const look=new THREE.Vector3();
-function cam(a,b,ta,tb,p){const e=ease(p);camera.position.set(mix(a[0],b[0],e),mix(a[1],b[1],e),mix(a[2],b[2],e));look.set(mix(ta[0],tb[0],e),mix(ta[1],tb[1],e),mix(ta[2],tb[2],e))}
-const titleEl=document.getElementById('title'),capEl=document.getElementById('caption'),endEl=document.getElementById('end');
-
-window.__setTime=function(t){
- const {beats,words,dur}=timing();
- let n=0;beats.forEach((b,k)=>{if(t>=b.start)n=k});
- const B=beats[n],i=Math.min(n,10),lt=Math.max(0,t-B.start),p=clamp(lt/Math.max(.1,B.end-B.start));
-
- /* water clears during the hook */
- const clear=i>0?1:ease((p-.2)/.45);
- waterMat.opacity=mix(.96,.07,clear);rippleMat.opacity=mix(.03,.11,clear);
- const wp=waterGeo.attributes.position;
- for(let k=0;k<wp.count;k++)wp.setY(k,Math.sin(wp.getX(k)*.22+t*1.8)*.22+Math.cos(wp.getZ(k)*.3+t*1.4)*.18);
- wp.needsUpdate=true;
- const bob=Math.sin(t*1.7)*.2;
- boat.position.y=bob;boat.rotation.z=Math.sin(t*1.3)*.015;flag.rotation.y=Math.sin(t*6)*.3;
- kelp.forEach((k,j)=>k.children.forEach((s,q)=>s.position.x=Math.sin(t*1.6+j+q*.6)*q*.22));
- rays.forEach((r,j)=>r.material.opacity=clear*(.035+.02*Math.sin(t+j)));
- clouds.forEach((c,j)=>c.position.x=(hash(j+4)-.5)*260+t*.7);
-
- /* hero */
- hero.g.position.set(0,1.25+bob,-3.6);hero.g.rotation.y=0;
- if(i===0)pose(hero,p<.45?'idle':'shock',t,0,p<.45?'happy':'shock');
- else if(i===1)pose(hero,'flail',t,0,'scared');
- else if(i===2){pose(hero,'look',t,0,'scared');hero.g.rotation.y=Math.PI}
- else if(i===9){pose(hero,p<.32?'point':'shock',t,0,'shock');if(p>=.32)hero.g.rotation.y=Math.PI}
- else pose(hero,'shock',t*1.8,0,'scared');
-
- /* swimmers and beach crowd */
- swimmers.forEach((c,j)=>{pose(c,i===3||i===4?'flail':'swim',t,j*1.7,i>=3?'scared':'happy');
-  c.g.position.set(c.base[0],-2.7+Math.sin(t*5+j)*.3,c.base[1]);c.g.rotation.y=j?Math.sin(t+j):0});
- runners.forEach((c,j)=>{const q=i<3?0:i>3?1:p;pose(c,i===3?'run':'shock',t,j*2,'scared');
-  c.g.position.set(49+q*10+j*2,.9,-7+j*6);c.g.rotation.y=i===3?Math.PI/2:-Math.PI/2});
-
- /* sharks */
- sharks.forEach((s,j)=>{let a=t*(.7+j*.1)+j*2.1,cx=38,cz=0,y=-7-j*3,r=8+j*3,sc=1;
-  if(i===4&&j===0){r=mix(11,4.5,ease(p/.65));y=mix(-9,-3.5,ease(p/.65));a=1+p*5;sc=1.15}
-  if(i===7){cx=0;cz=-10;y=-23+j*3;r=9+j*2;a=t*1.3+j*2.1;sc=1.2}
-  s.visible=i===4||i===3||i===7;s.scale.setScalar(sc);s.position.set(cx+Math.cos(a)*r,y,cz+Math.sin(a)*r);
-  s.rotation.y=Math.atan2(-Math.cos(a),-Math.sin(a));s.tail.rotation.y=Math.sin(t*8+j)*.45});
-
- /* fish school scatters */
- fish.forEach((f,j)=>{const scatter=i===7?1+Math.sin(clamp((p-.3)/.7)*3.14)*1.5:1,a=t*(1.2+hash(j)*.5)+hash(j+5)*6.28,r=(2+hash(j+9)*6)*scatter;
-  f.position.set(Math.cos(a)*r,-22+(hash(j+20)-.5)*11*scatter,-10+Math.sin(a)*r);f.rotation.y=Math.atan2(-Math.cos(a),-Math.sin(a))});
-
- /* treasure and divers */
- const open=i<6?0:ease(p*3);lid.rotation.x=-2*open;
- coins.forEach((c,j)=>{c.visible=i===6;const q=(lt*.8+hash(j))%1,a=hash(j+33)*6.28,r=q*(2+hash(j+44)*5);
-  c.position.set(Math.cos(a)*r,2.4+Math.sin(q*3.14)*(3+hash(j+55)*5),Math.sin(a)*r*.6);c.rotation.set(t*7+j,t*5+j,0)});
- diver.g.visible=diver2.g.visible=i===6;
- pose(diver,p<.4?'swim':'cheer',t,0,'greedy');diver.g.position.set(3,mix(-48,-58,ease(p/.4)),-10);diver.g.rotation.y=.3;
- pose(diver2,'swim',t,2,'greedy');diver2.g.position.set(mix(20,10,ease(p)),-54,-14);diver2.g.rotation.y=-1.2;
-
- anglers.forEach((a,j)=>{a.visible=i===8;const rise=ease((p-j*.06)/.8);
-  a.position.set([0,-7,7,-4,5][j]+Math.sin(t*2+j),-52+rise*19+[0,3,-3,9,8][j],[2,-5,-7,-12,-10][j]);
-  a.rotation.set(-.1,Math.sin(t+j)*.25,Math.sin(t*3+j)*.08);a.lure.scale.setScalar(1+.25*Math.sin(t*9+j))});
-
- /* giant */
- giant.visible=i>=9;const eo=i===10?ease((p-.1)/.22):0;
- lidTop.position.y=15.1+eo*6;lidBot.position.y=8.9-eo*6;lidTop.visible=eo<.98;lidBot.visible=eo<.98;
- lidTop.scale.y=1-eo*.85;lidBot.scale.y=1-eo*.85;
- const snap=ease((p-.42)/.08);
- pupil.position.x=glint.position.x-1.2;pupil.position.x=mix(-2.6,0,snap);glint.position.x=pupil.position.x+1.2;
- pupil.scale.set(mix(1,.45,ease((p-.75)/.1)),1.4,1);
-
- /* bubbles and splashes */
- const bp=bubbles.geometry.attributes.position;
- for(let k=0;k<600;k++)bp.setXYZ(k,(hash(k)-.5)*110+Math.sin(t*2+k)*.5,-59+((hash(k+700)*58+t*(1+hash(k+9)*2.5))%58),(hash(k+1400)-.5)*90-14);
- bp.needsUpdate=true;bubbles.visible=clear>.5;
- splash.visible=i===3||i===4;const sp=splash.geometry.attributes.position;
- for(let k=0;k<240;k++){const s=swimmers[k%4].base,q=(t*1.4+hash(k))%1,a=hash(k+8)*6.28;
-  sp.setXYZ(k,s[0]+Math.cos(a)*(1.5+q*2),Math.sin(q*3.14)*(1+hash(k+3)*3),s[1]+Math.sin(a)*(1.5+q*2))}
- sp.needsUpdate=true;
-
- /* camera direction per beat */
- if(i===0){if(p<.62)cam([0,9,19],[0,7,11],[0,4,-3],[0,4.6,-3.6],p/.62);else cam([9,20,16],[5,28,13],[0,0,-3],[0,-30,-10],(p-.62)/.38)}
- else if(i===1)cam([30,5,30],[18,-12,34],[0,1,0],[0,-10,-3],p);
- else if(i===2)cam([3,13,8],[1.5,10,3],[0,4,-8],[0,-40,-40],p*1.2);
- else if(i===3)cam([30,13,31],[41,8,22],[46,2,-3],[45,2.5,-2],p);
- else if(i===4){if(p<.68)cam([38,-2,27],[40,-3,20],[38,-3,0],[38,-2.5,0],p/.68);else cam([38,4,11],[38,3,7.5],[38,1.7,0],[38,1.8,0],(p-.68)/.32)}
- else if(i===5)cam([22,-36,16],[-18,-47,9],[-7,-54,-22],[-7,-53,-22],p);
- else if(i===6)cam([10,-48,12],[5,-54,4],[5,-55,-13],[4,-54.5,-11],p);
- else if(i===7)cam([-13,-17,27],[11,-23,19],[0,-22,-10],[0,-22,-10],p);
- else if(i===8)cam([0,-40,30],[3,-25,21],[0,-44,-4],[0,-29,-3],p);
- else if(i===9){if(p<.32)cam([4,7,8],[2,6.5,5],[0,5,-3.6],[0,5.4,-3.6],p/.32);else cam([0,30,22],[0,17,7],[0,-48,-58],[0,-50,-65],(p-.32)/.68)}
- else{if(p>.56&&p<.72)cam([0,7,6],[0,6.5,3],[0,5.6+bob,-3.6],[0,5.8+bob,-3.6],(p-.56)/.16);
-  else cam([0,-42,-15],[0,-49,p>.72?-38:-24],[0,-49,-60],[0,-49,-60],p)}
-
- /* shake and atmosphere */
- let amp=(B.fx||[]).includes('impact')?Math.exp(-lt*4)*.7:0;
- if(i===0&&p>.45)amp+=Math.exp(-(p-.45)*14)*.6;
- if(i===10&&p>.42)amp+=Math.exp(-(p-.42)*10)*1.1;
- camera.position.x+=Math.sin(t*61)*amp;camera.position.y+=Math.cos(t*47)*amp;
- camera.lookAt(look);
- const under=camera.position.y<0,deep=clamp(-camera.position.y/55);
- const col=under?new THREE.Color(0x1aa0bd).lerp(new THREE.Color(i>=8?0x041327:0x0a4668),deep):new THREE.Color(0x8fd6ff);
- scene.background.copy(col);scene.fog.color.copy(col);scene.fog.near=under?30:80;scene.fog.far=under?150:330;
-
- /* overlays */
- titleEl.style.display=t<2.2?'block':'none';
- const lines=window.__TITLE_LINES__||META.title_lines;
- titleEl.innerHTML=lines.map(l=>'<div>'+l+'</div>').join('');
- let w=null;for(const x of words){if(x.start<=t)w=x;else break}
- capEl.textContent=w&&t<w.end+.3?w.word:'';
- capEl.style.transform='scale('+(w?1+.22*Math.max(0,1-(t-w.start)/.14):1)+')';
- endEl.style.display=t>dur-2?'block':'none';
- endEl.style.transform='scale('+(1+.05*Math.sin(t*8))+')';
- R.render(scene,camera);
-};
-window.__setTime(0);
-if(document.fonts)document.fonts.ready.then(()=>window.__setTime(0));
-</script>
-</body>
+<body></body>
 </html>
