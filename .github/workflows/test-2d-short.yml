@@ -2,8 +2,7 @@ name: Test 2D Short
 
 on:
   schedule:
-    - cron: "18 3 * * *"
-    - cron: "18 9 * * *"
+ 
   workflow_dispatch:
     inputs:
       topic:
