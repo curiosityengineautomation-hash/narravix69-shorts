@@ -1,15 +1,25 @@
 name: 2. Render & Post Custom Short
 
 on:
-  push:
-    paths:
-      - "inbox/job.html"
   workflow_dispatch:
     inputs:
       dry_run:
         description: "Upload to YouTube as Unlisted instead of Public (default: false = Public)"
         type: boolean
         default: false
+      use_custom_audio:
+        description: "Use my own audio in inbox/voice.mp3 (unchecked = default Edge TTS)"
+        type: boolean
+        default: false
+      music_mode:
+        description: "Background music (original_roblox = classic Roblox beat, indian_tabla = Desi percussion)"
+        type: choice
+        default: "original_roblox"
+        options:
+          - original_roblox
+          - indian_tabla
+          - custom_folder
+          - openverse_synth
 
 permissions:
   contents: write
@@ -85,7 +95,9 @@ jobs:
 
       - name: Validate, render, mix SFX, and post
         env:
-          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          USE_CUSTOM_AUDIO: ${{ inputs.use_custom_audio || 'false' }}
+          MUSIC_MODE: ${{ inputs.music_mode || 'original_roblox' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           VOICE: ${{ vars.VOICE }}
