@@ -17,6 +17,13 @@ ENGINE = ROOT / "engine3d"
 FPS = 30
 
 
+def _hero(sc, pos, yaw=0, pose=None, face='neutral', scale=1.0, **kw):
+    cfg = dict(director.OUTFITS['hero'])
+    cfg['extra'] = director.drip
+    cfg.update(kw)
+    return engine.character(sc, pos, yaw=yaw, pose=pose, face=face, scale=scale, **cfg)
+
+
 def _compile_scene_fn(scene_code):
     ns = {
         "__builtins__": __builtins__,
@@ -29,6 +36,7 @@ def _compile_scene_fn(scene_code):
         "M4": engine.M4,
         "C": engine.C,
         "character": engine.character,
+        "hero": _hero,
         "MAT": engine.MAT,
     }
     exec(compile(scene_code, "<engine3d-scene>", "exec"), ns)

@@ -29,6 +29,38 @@ def _extract_engine3d_scene(html_text):
     return m.group(1).strip() if m else None
 
 
+
+def _find_custom_audio():
+    inbox = config.ROOT / "inbox"
+    for cand in (inbox / "voice.mp3", inbox / "voice.wav", inbox / "voice.m4a"):
+        if cand.exists():
+            return cand
+    found = sorted(list(inbox.glob("*.mp3")) + list(inbox.glob("*.wav")) + list(inbox.glob("*.m4a")))
+    return found[0] if found else None
+
+
+def _load_custom_audio(src_audio, beats, vwav):
+    subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", "-i", str(src_audio), "-ac", "1", "-ar", "24000", "-sample_fmt", "s16", str(vwav)],
+        check=True,
+    )
+    probe = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(vwav)],
+        capture_output=True, text=True, check=True,
+    )
+    vdur = float(probe.stdout.strip())
+    words = voice.whisper_words(vwav)
+    # Build beat_timings proportionally by word counts per beat
+    counts = [max(1, len(str(b.get("spoken", "")).split())) for b in beats]
+    total_c = sum(counts)
+    beat_timings = []
+    cur = 0.0
+    for c in counts:
+        seg = vdur * (c / total_c)
+        beat_timings.append({"start": cur, "end": cur + seg})
+        cur += seg
+    return words, vdur, beat_timings
+
 def _pick_custom_music(seed, music_pref=None):
     music_dir = config.ROOT / "assets" / "music"
     tracks = sorted(
@@ -165,8 +197,16 @@ def main():
         main_2d._save_script_and_summary({**meta, "visual_style": style}, name)
 
         vwav = config.OUT / f"{name}_voice.wav"
-        base_main.log("recording Edge TTS voiceover")
-        words, vdur, beat_timings = voice.narrate_beats(meta["beats"], vwav, fake=False)
+        use_custom_audio = os.environ.get("USE_CUSTOM_AUDIO", "").strip().lower() in ("1", "true", "yes")
+        if use_custom_audio:
+            custom_audio = _find_custom_audio()
+            if not custom_audio:
+                raise RuntimeError("use_custom_audio is checked, but no .mp3/.wav file was found in inbox/ (expected inbox/voice.mp3)")
+            base_main.log(f"using custom uploaded audio: {custom_audio.name}")
+            words, vdur, beat_timings = _load_custom_audio(custom_audio, meta["beats"], vwav)
+        else:
+            base_main.log("recording Edge TTS voiceover")
+            words, vdur, beat_timings = voice.narrate_beats(meta["beats"], vwav, fake=False)
         duration = vdur + 2.2
         timed_beats = generate2d.group_word_timings(words, meta["beats"], duration, beat_timings=beat_timings)
 
@@ -222,11 +262,22 @@ def main():
             )
 
         mixwav = config.OUT / f"{name}_mix.wav"
-        base_main.log("mixing Openverse + procedural SFX & music")
-        custom_bgm = _pick_custom_music(seed, meta.get("music"))
-        if custom_bgm:
-            base_main.log(f"using custom music: {custom_bgm.name}")
-        main_2d.mix_with_openverse(vwav, timed_beats, duration, mixwav, seed, custom_music=custom_bgm)
+        music_mode = os.environ.get("MUSIC_MODE", "original_roblox").strip().lower()
+        if music_mode == "original_roblox":
+            base_main.log("mixing original Roblox music + procedural SFX (sound.mix)")
+            sound.mix(vwav, timed_beats, duration, mixwav, mood="what_if", seed=seed)
+        elif music_mode == "indian_tabla":
+            tabla = config.ROOT / "assets" / "music" / "indian_tabla.mp3"
+            custom_bgm = tabla if tabla.exists() else _pick_custom_music(seed, meta.get("music"))
+            base_main.log(f"mixing Indian tabla track: {custom_bgm.name if custom_bgm else 'fallback'}")
+            main_2d.mix_with_openverse(vwav, timed_beats, duration, mixwav, seed, custom_music=custom_bgm)
+        elif music_mode == "custom_folder":
+            custom_bgm = _pick_custom_music(seed, meta.get("music"))
+            base_main.log(f"mixing custom folder music: {custom_bgm.name if custom_bgm else 'fallback'}")
+            main_2d.mix_with_openverse(vwav, timed_beats, duration, mixwav, seed, custom_music=custom_bgm)
+        else:
+            base_main.log("mixing Openverse + procedural SFX & music")
+            main_2d.mix_with_openverse(vwav, timed_beats, duration, mixwav, seed, custom_music=None)
         final = config.OUT / f"{name}.mp4"
         sound.mux(silent, mixwav, final)
 

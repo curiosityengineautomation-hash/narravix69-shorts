@@ -73,6 +73,16 @@ STYLE_GUIDES = {
             "Keep faces and key action in the center vertical band so #title and #caption never cover them."
         ),
     },
+    "indian_roblox_3d": {
+        "mode": "3d",
+        "label": "Indian Comedy Roblox 3D",
+        "topic_hint": "relatable Indian/Desi household or street problem that escalates into absurd chaos",
+        "rules": (
+            "Use Classic engine3d with stereotypical funny Indian characters (South Asian skin tones '#c98a5a', '#a8704a', '#8a5a3a'; "
+            "Appa/Uncle with moustache, glasses, vest/kurta; Mom in bright saree/kurta; Desi kitchen, pressure cooker, chai mugs, or street shop props) "
+            "and exaggerated comedic reactions."
+        ),
+    },
     "roblox_3d": {
         "mode": "3d",
         "label": "Classic Roblox 3D",
@@ -167,6 +177,12 @@ FALLBACK_TOPICS = {
         "In this town, you only get 100 spoken words per day",
         "In this town, everyone's luck score floats above their head",
         "In this town, every time you sneeze you teleport 10 feet",
+    ],
+    "indian_roblox_3d": [
+        "Appa keeps asking to warm his chai a little hotter until it melts the kitchen",
+        "Mom yells turn off the pressure cooker after 3 whistles and you lose count at 2",
+        "Trying to break a 500-rupee note for a 10-rupee bag of chips until you buy the whole store",
+        "Parents saying 'we are leaving' at a family friend's house and talking in the driveway until sunrise",
     ],
     "roblox_3d": [
         "What if the ocean suddenly turned completely clear",
@@ -299,7 +315,7 @@ def build_prompt():
         if fmt == "long" else ""
     )
 
-    if style == "roblox_3d":
+    if style in ("roblox_3d", "indian_roblox_3d"):
         beat_target = "22-30 rich chaptered beats (3-5 minutes)" if fmt == "long" else "10-12 fast-paced beats (40-55 seconds)"
         prompt = f"""Create ONE complete, self-contained HTML file for a {dims} using our **Classic Roblox WebGL2 Engine (`engine3d.engine`)** on this topic:
 TOPIC: {topic}
@@ -313,7 +329,7 @@ OUTPUT CONTRACT (FOLLOW STRICTLY):
 {{
   "format": "{fmt}",
   "mode": "3d",
-  "style": "roblox_3d",
+  "style": "{style}",
   "title": "SHORT PUNCHY TITLE (<= 6 words)",
   "title_lines": ["LINE 1", "LINE 2"],
   "topic": "{topic.replace('"', "'")}",
@@ -345,10 +361,15 @@ STORYTELLING RULE (HIGH-RETENTION): Make the premise high-stakes, weird, or unse
   * `mat` options: `'plastic'`, `'wood'`, `'carpet'`, `'grass'`, `'concrete'`, `'tile'`, `'wall'`, `'locker'`, `'asphalt'`, `'checker'`, `'facade'`, `'curtain'`, `'brick'`.
   * `rl`: `0` (sharp), `1` (Roblox bevel), `2` (smooth), `3` (rounded). Always use `rl=1` or `rl=2` for props/vehicles/furniture!
   * `R`: `rot(yaw=0, pitch=0, roll=0)` (degrees). `M4(pos, R)` for parent transforms.
-- `character(sc, pos, yaw=0, pose=None, skin='#f5cd30', shirt='#2563eb', pants='#1e293b', hair='dreads', haircol='#121212', face='neutral', design='hoodie', shoes='#1b1b1f', scale=1.0)`
+- `hero(sc, pos, yaw=0, pose=None, face='neutral', scale=1.0)` -> renders the Curiosity Hero (diamond CURIOSITY pendant, iced watch, studs, black hoodie, taper fade).
+- `character(sc, pos, yaw=0, pose=None, skin='#8a3ff0', shirt='#2563eb', pants='#1e293b', hair='dreads', haircol='#121212', face='neutral', design='hoodie', shoes='#1b1b1f', scale=1.0)`
   * `face`: `'neutral'`, `'happy'`, `'worried'`, `'scared'`, `'terror'`, `'shout'`, `'sad'`, `'tears'`.
   * `design`: `'hoodie'`, `'tee'`, `'tee_logo'`, `'jersey'`, `'flannel'`, `'collar'`, `'tank'`, `'torn'`.
   * `pose` keys (degrees): `ll`, `rl` (left/right leg forward/back), `lk`, `rk` (knees), `la`, `ra` (arms pitch), `lar`, `rar` (arms outward roll), `le`, `re` (elbows), `hy`, `hp` (head yaw/pitch), `lean` (torso lean), `sit=True/False`, `y` (vertical offset).
+
+4b. CHARACTER CASTING RULE (CRITICAL):
+- If style is "roblox_3d": ALWAYS use `hero(sc, ...)` for the main character/narrator, and call `character(sc, ...)` WITHOUT overriding `skin=` for everyone else so all extras/crowd stay iconic purple (`#8a3ff0`)!
+- If style is "indian_roblox_3d": Use `character(sc, ...)` with South Asian skin tones (`'#c98a5a'`, `'#a8704a'`, `'#8a5a3a'`), stereotypical Desi outfits (kurtas, bright sarees with `skirt=`, vests, sandals), uncle hair/glasses/moustache props for Appa/Uncle, and expressive comedic faces (`'worried'`, `'scared'`, `'shout'`, `'terror'`).
 
 5. QUALITY BAR:
 - Write 200-400+ lines of clean Python inside `<script id="engine3d-scene" type="text/python">` defining `build_frame(sc, bi, t, bt, p, dur, state)`.
