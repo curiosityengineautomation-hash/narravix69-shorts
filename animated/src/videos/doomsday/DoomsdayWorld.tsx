@@ -333,16 +333,20 @@ const drawThor = (p: Pen) => {
   g.fillRect(220, 560, 160, 18);
   g.strokeRect(220, 560, 160, 18);
   const [hx, hy] = HANDS.r;
+  g.save();
+  g.translate(hx, hy);
+  g.rotate(0.55);
   g.fillStyle = "#6b4423";
-  g.fillRect(hx - 8, hy - 70, 16, 110);
-  g.strokeRect(hx - 8, hy - 70, 16, 110);
+  g.fillRect(-7, -65, 14, 100);
+  g.strokeRect(-7, -65, 14, 100);
   g.fillStyle = "#94a3b8";
   g.beginPath();
-  g.roundRect(hx - 44, hy - 112, 88, 52, 8);
+  g.roundRect(-40, -104, 80, 48, 8);
   g.fill();
   g.stroke();
   g.fillStyle = "#38bdf8";
-  g.fillRect(hx - 6, hy - 106, 12, 40);
+  g.fillRect(-5, -98, 10, 36);
+  g.restore();
   g.restore();
 };
 
@@ -1059,7 +1063,7 @@ class DWorld {
         add({ key: "doom_t", o: OF.doom, x: 0, z: -2.6, e: ex("stern", true), over: drawDoom, mode: "sit", y: 0.5, sc: 1.1, talk: true, seed: 1 });
         break;
       case 9:
-        add({ key: "thor", o: OF.thor, x: -2.9, z: -2.5, e: "stern", look: 1, over: drawThor, sc: 1.08, seed: 4 });
+        add({ key: "thor", o: OF.thor, x: -2.9, z: -2.5, e: "stern", look: 1, over: drawThor, sc: 1.08, seed: 4, pose: { l: [0.55, 0.35, false], r: [1.1, 0.28, true] } });
         add({ key: "ant", o: OF.ant, x: -1.7, z: -2.5, e: "nervous", look: 1, over: drawAnt, sc: 0.92, seed: 5 });
         add({ key: "mbaku", o: OF.mbaku, x: 0.9, z: -2.9, e: "stern", look: -1, over: drawMbaku, sc: 1.15, seed: 8 });
         add({ key: "shang", o: OF.shang, x: 1.9, z: -2.5, e: "neutral", look: -1, over: drawShang, seed: 6 });
@@ -1084,7 +1088,7 @@ class DWorld {
       case 16:
         add({ key: "gambit", o: OF.gambit, x: -3.3, z: -1.9, e: "grin", look: 1, over: drawGambit, seed: 17 });
         add({ key: "cyclops", o: OF.cyclops, x: -2.0, z: -1.6, e: "stern", look: 1, over: drawCyclops, seed: 16 });
-        add({ key: "xavier", o: OF.xavier, x: -0.5, z: -1.9, e: ex("stern", true), mode: "sit", talk: true, seed: 14 });
+        add({ key: "xavier", o: OF.xavier, x: -0.5, y: 0.48, z: -1.84, e: ex("stern", true), mode: "sit", talk: true, seed: 14 });
         add({ key: "magneto", o: OF.magneto, x: 1.2, z: -1.5, e: "stern", look: -1, over: drawMagneto, seed: 15 });
         add({ key: "beast", o: OF.beast, x: 2.5, z: -1.6, e: "grin", look: -1, over: drawBeast, sc: 1.1, seed: 19 });
         add({ key: "night", o: OF.night, x: 3.6, z: -1.9, e: "grin", look: -1, over: drawNight, seed: 18 });
@@ -1098,7 +1102,7 @@ class DWorld {
         add({ key: "lk", o: OF.loki, x: 0.2, z: -2.5, e: "neutral", look: 1, over: drawLoki, seed: 20 });
         add({ key: "sam", o: OF.sam, x: -3.5, z: -1.0, e: "stern", look: 1, over: drawSam, seed: 2 });
         add({ key: "stv", o: OF.steve, x: -2.6, z: -1.3, e: "stern", look: 1, over: drawSteve, seed: 3 });
-        add({ key: "thr", o: OF.thor, x: -1.7, z: -1.2, e: "stern", look: 1, over: drawThor, sc: 1.08, seed: 4 });
+        add({ key: "thr", o: OF.thor, x: -1.7, z: -1.2, e: "stern", look: 1, over: drawThor, sc: 1.08, seed: 4, pose: { l: [0.55, 0.35, false], r: [1.1, 0.28, true] } });
         add({ key: "rd", o: OF.reed, x: -0.8, z: -1.0, e: "stern", look: 1, over: drawReed, seed: 10 });
         add({ key: "doom", o: OF.doom, x: 2.0, z: -1.6, e: ex("stern", true), look: -1, over: drawDoom, sc: 1.4, talk: true, seed: 1 });
         break;
