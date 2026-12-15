@@ -1,484 +1,498 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { continueRender, delayRender, staticFile } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
+import { Pen, bodyFront, Expr, Outfit, HANDS } from "../bridge/toon";
+import { Pool, Actor } from "../bridge/cast";
+import { NOINK, noInkFallback } from "../bridge/ink";
+import { Assets, surf, prop } from "../germs/gassets";
 
-interface WorldProps {
-  beatIdx: number;
-  p: number; // 0..1 progress inside current beat
-  t: number; // global seconds
-  width: number;
-  height: number;
-}
+const BACKDROPS = [
+  "castle_zavelstein_cellar",
+  "bank_vault",
+  "tv_studio",
+  "qwantani_moonrise",
+  "mirrored_hall",
+  "roofless_ruins",
+] as const;
 
-const CameraRig: React.FC<{ beatIdx: number; p: number; t: number }> = ({ beatIdx, p, t }) => {
-  const { camera } = useThree();
-  const k = p * p * (3 - 2 * p);
+const DOOM_TEX = ["metal_plate", "dark_paneled_wood", "marble_tiles", "dirty_carpet"] as const;
 
-  // Distinct camera choreography per 3D beat
-  let pos: [number, number, number] = [0, 1.8, 8.5];
-  let look: [number, number, number] = [0, 1.0, 0];
+const DOOM_MODELS = [
+  "metal_office_desk",
+  "desk_lamp_arm_01",
+  "Television_01",
+  "chemistry_set",
+  "industrial_microscope",
+  "wheelchair_01",
+  "Chandelier_01",
+  "portable_searchlight",
+] as const;
 
-  switch (beatIdx) {
-    case 0: // 7 Years After Endgame — sweeping dolly toward Doom monolith
-      pos = [Math.sin(k * 1.4) * 3.2, 2.2 - k * 0.5, 11.5 - k * 4.5];
-      look = [0, 1.2, 0];
-      break;
-    case 2: // 3 Universes Collide — wide orbital sweep
-      pos = [Math.sin(t * 0.35) * 6.5, 3.6 - k * 1.0, Math.cos(t * 0.35) * 8.5 + 2.0];
-      look = [0, 0.5, 0];
-      break;
-    case 4: // RDJ is Doctor Doom — low-angle dramatic push-in to throne
-      pos = [-1.8 + k * 2.2, 1.1 + k * 0.6, 8.2 - k * 3.4];
-      look = [0, 1.9, -0.5];
-      break;
-    case 9: // Sam Wilson's Avengers — tactical command deck pan
-      pos = [-3.5 + k * 5.0, 2.4, 7.8 - k * 1.8];
-      look = [0, 1.3, 0];
-      break;
-    case 12: // Steve & Peggy Return — warm slow orbit around shield pedestal
-      pos = [Math.sin(k * 1.2 - 0.5) * 5.5, 1.9, Math.cos(k * 1.2 - 0.5) * 6.2];
-      look = [0, 1.3, 0];
-      break;
-    case 14: // Fantastic Four Retro-Future World — upward architectural crane
-      pos = [4.0 - k * 6.0, 1.5 + k * 2.5, 9.0 - k * 2.2];
-      look = [0, 1.8, 0];
-      break;
-    case 16: // Fox X-Men Cerebro Dome — rotating inside radar rings
-      pos = [Math.cos(t * 0.4) * 5.5, 2.5 - k * 0.7, Math.sin(t * 0.4) * 5.5 + 2.5];
-      look = [0, 1.1, 0];
-      break;
-    case 18: // Loki's Yggdrasil Throne — rising cosmic tilt up the World Tree
-      pos = [Math.sin(k * 1.1) * 4.2, 0.8 + k * 3.4, 10.2 - k * 2.5];
-      look = [0, 2.6, 0];
-      break;
-    case 22: // Road to Secret Wars — twin monolith bridge fly-through
-      pos = [Math.sin(k * 0.8) * 2.0, 2.0, 10.5 - k * 5.2];
-      look = [0, 1.4, -2.0];
-      break;
-    default:
-      pos = [0, 2.0, 8.5];
-      look = [0, 1.2, 0];
+let doomAssetsPromise: Promise<Assets> | null = null;
+const loadDoomAssets = () => {
+  if (doomAssetsPromise) return doomAssetsPromise;
+  const tl = new THREE.TextureLoader();
+  const gl = new GLTFLoader();
+  const tex = (n: string) =>
+    Promise.all([
+      tl.loadAsync(staticFile(`ph/tex/${n}/diff.jpg`)),
+      tl.loadAsync(staticFile(`ph/tex/${n}/nor.jpg`)).catch(() => null),
+    ])
+      .then(([d, nr]) => {
+        d.colorSpace = THREE.SRGBColorSpace;
+        d.wrapS = d.wrapT = THREE.RepeatWrapping;
+        d.anisotropy = 1;
+        if (nr) nr.wrapS = nr.wrapT = THREE.RepeatWrapping;
+        return [n, { diff: d, nor: nr }] as const;
+      })
+      .catch(() => [n, null] as const);
+  const mod = (n: string) =>
+    gl
+      .loadAsync(staticFile(`ph/models/${n}/${n}.gltf`))
+      .then((g) => [n, g.scene] as const)
+      .catch(() => [n, null] as const);
+  const bdl = (n: string) =>
+    tl
+      .loadAsync(staticFile(`ph/backdrop/${n}.jpg`))
+      .then((x) => {
+        x.colorSpace = THREE.SRGBColorSpace;
+        x.anisotropy = 1;
+        x.generateMipmaps = false;
+        x.minFilter = THREE.LinearFilter;
+        return [n, x] as const;
+      })
+      .catch(() => [n, null] as const);
+
+  doomAssetsPromise = Promise.all([
+    Promise.all(DOOM_TEX.map(tex)),
+    Promise.all(DOOM_MODELS.map(mod)),
+    Promise.all(BACKDROPS.map(bdl)),
+  ]).then(([t, m, bd]) => ({
+    bd: Object.fromEntries(bd.filter((e) => e[1])) as Assets["bd"],
+    tex: Object.fromEntries(t.filter((e) => e[1])) as Assets["tex"],
+    models: Object.fromEntries(m.filter((e) => e[1])) as Assets["models"],
+  }));
+  return doomAssetsPromise;
+};
+
+const useDoomAssets = () => {
+  const [a, setA] = useState<Assets | null>(null);
+  const [handle] = useState(() => delayRender("doomsday cooper assets", { timeoutInMilliseconds: 180000 }));
+  useEffect(() => {
+    loadDoomAssets().then((x) => {
+      setA(x);
+      continueRender(handle);
+    });
+  }, [handle]);
+  return a;
+};
+
+// Cooper-style Character Outfits for Marvel Cast
+const DOOM_OUTFIT: Outfit = {
+  jacket: "#15803d",
+  pants: "#1e293b",
+  boots: "#0f172a",
+  hat: "none",
+  skin: "#cbd5e1",
+  buttons: "#4ade80",
+  belt: "#064e3b",
+  build: "adult",
+};
+
+const SAM_OUTFIT: Outfit = {
+  jacket: "#1d4ed8",
+  pants: "#1e293b",
+  boots: "#dc2626",
+  hat: "none",
+  hair: "#18181b",
+  skin: "#7c4a2d",
+  buttons: "#f8fafc",
+  belt: "#dc2626",
+  build: "adult",
+};
+
+const STEVE_OUTFIT: Outfit = {
+  jacket: "#1e3a8a",
+  pants: "#1e293b",
+  boots: "#7f1d1d",
+  hat: "none",
+  hair: "#d4a359",
+  skin: "#f0c8a0",
+  buttons: "#e2e8f0",
+  belt: "#7f1d1d",
+  build: "adult",
+};
+
+const REED_OUTFIT: Outfit = {
+  jacket: "#0284c7",
+  pants: "#0369a1",
+  boots: "#0f172a",
+  hat: "none",
+  hair: "#3f2e21",
+  skin: "#ecc09b",
+  buttons: "#bae6fd",
+  belt: "#f8fafc",
+  build: "adult",
+};
+
+const XAVIER_OUTFIT: Outfit = {
+  jacket: "#334155",
+  pants: "#1e293b",
+  boots: "#0f172a",
+  hat: "none",
+  skin: "#f3ccb0",
+  buttons: "#facc15",
+  build: "adult",
+};
+
+const LOKI_OUTFIT: Outfit = {
+  jacket: "#166534",
+  pants: "#052e16",
+  boots: "#0f172a",
+  hat: "none",
+  hair: "#111827",
+  skin: "#f5d0b5",
+  buttons: "#facc15",
+  belt: "#eab308",
+  build: "adult",
+};
+
+// Custom overlays drawn onto Cooper's Pen canvas (Doom hood/mask, Loki horns, Cap shield)
+const drawDoomMask = (p: Pen) => {
+  const g = p.g;
+  // Green hood arc over head
+  g.fillStyle = "#15803d";
+  g.strokeStyle = "#1c1c22";
+  g.lineWidth = 8;
+  g.beginPath();
+  g.arc(300, 215, 130, Math.PI * 0.92, Math.PI * 2.08);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  // Glowing green eyes
+  g.fillStyle = "#4ade80";
+  g.fillRect(245, 222, 34, 14);
+  g.fillRect(321, 222, 34, 14);
+};
+
+const drawLokiHorns = (p: Pen) => {
+  const g = p.g;
+  g.fillStyle = "#facc15";
+  g.strokeStyle = "#1c1c22";
+  g.lineWidth = 7;
+  // Left horn
+  g.beginPath();
+  g.moveTo(225, 165);
+  g.quadraticCurveTo(175, 50, 235, 15);
+  g.quadraticCurveTo(215, 75, 250, 155);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  // Right horn
+  g.beginPath();
+  g.moveTo(375, 165);
+  g.quadraticCurveTo(425, 50, 365, 15);
+  g.quadraticCurveTo(385, 75, 350, 155);
+  g.closePath();
+  g.fill();
+  g.stroke();
+};
+
+const drawShield = (p: Pen) => {
+  const g = p.g;
+  const cx = HANDS.r[0] + 15;
+  const cy = HANDS.r[1] - 20;
+  g.lineWidth = 6;
+  g.strokeStyle = "#1c1c22";
+  for (const [r, col] of [
+    [95, "#dc2626"],
+    [68, "#f8fafc"],
+    [42, "#1d4ed8"],
+  ] as const) {
+    g.fillStyle = col;
+    g.beginPath();
+    g.arc(cx, cy, r, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+  }
+};
+
+class DWorld {
+  root = new THREE.Group();
+  private pool = new Pool();
+  private actors: Actor[] = [];
+  private stageBds: Record<string, THREE.Mesh> = {};
+  private floor: THREE.Mesh;
+  private backWall: THREE.Mesh;
+  private desk: THREE.Group | null = null;
+  private lamp: THREE.Group | null = null;
+  private tv: THREE.Group | null = null;
+  private chem: THREE.Group | null = null;
+  private micro: THREE.Group | null = null;
+  private chair: THREE.Group | null = null;
+  private searchlight: THREE.Group | null = null;
+  private sun: THREE.DirectionalLight;
+  private hemi: THREE.HemisphereLight;
+  private accent: THREE.PointLight;
+  private planets: THREE.Group;
+
+  constructor(A: Assets) {
+    const R = this.root;
+    this.hemi = new THREE.HemisphereLight("#d8f3e5", "#1c2430", 0.9);
+    this.sun = new THREE.DirectionalLight("#fff1dc", 2.2);
+    this.sun.position.set(4, 7, 5);
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.set(1024, 1024);
+    this.accent = new THREE.PointLight("#22c55e", 3.5, 18);
+    this.accent.position.set(-2.5, 2.5, 1.5);
+    R.add(this.hemi, this.sun, this.sun.target, this.accent);
+
+    // Curved Polyhaven Backdrops (Cooper style)
+    for (const [n, tx] of Object.entries(A.bd)) {
+      const geo = new THREE.CylinderGeometry(12, 12, 8.2, 40, 1, true, Math.PI * 0.72, Math.PI * 0.56);
+      geo.scale(-1, 1, 1);
+      const mat = new THREE.MeshBasicMaterial({ map: tx, side: THREE.FrontSide, depthWrite: true, fog: false });
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(0, 2.1, 0);
+      m.layers.set(NOINK);
+      m.visible = false;
+      m.frustumCulled = false;
+      R.add(m);
+      this.stageBds[n] = m;
+    }
+
+    // Textured floor + back stage platform
+    this.floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(24, 24),
+      surf(A, "metal_plate", 2.0, "#cbd5e1")
+    );
+    this.floor.rotation.x = -Math.PI / 2;
+    this.floor.receiveShadow = true;
+    R.add(this.floor);
+
+    this.backWall = new THREE.Mesh(
+      new THREE.BoxGeometry(8, 0.35, 4),
+      surf(A, "marble_tiles", 1.5, "#64748b")
+    );
+    this.backWall.position.set(0, 0.17, -1.8);
+    this.backWall.receiveShadow = true;
+    R.add(this.backWall);
+
+    // Real Polyhaven 3D Props
+    const addProp = (name: string, pos: [number, number, number], rotY = 0, sc = 1) => {
+      const m = prop(A, name as any, sc);
+      if (!m) return null;
+      m.position.set(...pos);
+      m.rotation.y = rotY;
+      R.add(m);
+      return m;
+    };
+    this.desk = addProp("metal_office_desk", [1.5, 0, -1.2], -0.35, 1.0);
+    this.lamp = addProp("desk_lamp_arm_01", [1.3, 0.78, -1.1], -0.4, 1.0);
+    this.tv = addProp("Television_01", [-1.7, 0.78, -1.2], 0.35, 1.1);
+    this.chem = addProp("chemistry_set", [1.4, 0.78, -1.1], 0.2, 1.2);
+    this.micro = addProp("industrial_microscope", [-1.5, 0.78, -1.1], 0.3, 1.1);
+    this.chair = addProp("wheelchair_01", [-1.2, 0, -0.8], 0.4, 1.0);
+    this.searchlight = addProp("portable_searchlight", [-2.4, 0, -1.6], 0.5, 1.2);
+
+    // 3 Universes cluster for Beat 2
+    this.planets = new THREE.Group();
+    const mkPlanet = (col: string, pos: [number, number, number], r: number) => {
+      const g = new THREE.Group();
+      const s = new THREE.Mesh(
+        new THREE.SphereGeometry(r, 24, 24),
+        new THREE.MeshStandardMaterial({ color: col, roughness: 0.35, metalness: 0.2 })
+      );
+      g.add(s);
+      g.position.set(...pos);
+      return g;
+    };
+    this.planets.add(
+      mkPlanet("#ef4444", [-2.2, 2.2, -2.5], 0.65),
+      mkPlanet("#38bdf8", [2.2, 2.3, -2.5], 0.62),
+      mkPlanet("#facc15", [0, 2.8, -3.5], 0.6)
+    );
+    R.add(this.planets);
   }
 
-  camera.position.set(pos[0], pos[1], pos[2]);
-  camera.lookAt(look[0], look[1], look[2]);
-  return null;
-};
+  private actor(i: number) {
+    while (this.actors.length <= i) this.actors.push(new Actor(this.root));
+    return this.actors[i];
+  }
 
-const StarField: React.FC<{ color?: string; count?: number; t: number }> = ({
-  color = "#22c55e",
-  count = 140,
-  t,
-}) => {
-  const stars = useMemo(() => {
-    const arr: { pos: [number, number, number]; s: number }[] = [];
-    for (let i = 0; i < count; i++) {
-      const a = Math.sin(i * 12.9898) * 43758.5453;
-      const b = Math.sin(i * 78.233) * 19341.123;
-      const c = Math.sin(i * 39.425) * 81923.71;
-      const fx = a - Math.floor(a);
-      const fy = b - Math.floor(b);
-      const fz = c - Math.floor(c);
-      arr.push({
-        pos: [(fx - 0.5) * 28, (fy - 0.3) * 16, (fz - 0.6) * 24 - 2],
-        s: 0.03 + (i % 4) * 0.015,
+  update(beatIdx: number, p: number, t: number, cam: THREE.PerspectiveCamera) {
+    // Select backdrop per scene
+    const bdMap: Record<number, string> = {
+      0: "qwantani_moonrise",
+      2: "roofless_ruins",
+      4: "castle_zavelstein_cellar",
+      9: "tv_studio",
+      12: "mirrored_hall",
+      14: "bank_vault",
+      16: "bank_vault",
+      18: "qwantani_moonrise",
+      22: "castle_zavelstein_cellar",
+    };
+    const wantBd = bdMap[beatIdx] ?? "castle_zavelstein_cellar";
+    for (const [k, m] of Object.entries(this.stageBds)) m.visible = k === wantBd;
+
+    // Toggle props per scene so each room feels distinct
+    if (this.desk) this.desk.visible = [9, 14].includes(beatIdx);
+    if (this.lamp) this.lamp.visible = [9, 14].includes(beatIdx);
+    if (this.tv) this.tv.visible = [0, 9, 22].includes(beatIdx);
+    if (this.chem) this.chem.visible = beatIdx === 14;
+    if (this.micro) this.micro.visible = beatIdx === 14;
+    if (this.chair) this.chair.visible = beatIdx === 16;
+    if (this.searchlight) this.searchlight.visible = [4, 16, 22].includes(beatIdx);
+    this.planets.visible = beatIdx === 2;
+    this.planets.rotation.y = t * 0.25;
+
+    // Camera choreography
+    const k = p * p * (3 - 2 * p);
+    const camPos: [number, number, number] = [
+      Math.sin(k * 1.1) * 1.4 - 0.6 + k * 1.2,
+      1.45 + Math.sin(t * 0.7) * 0.04,
+      4.4 - k * 0.9,
+    ];
+    cam.position.set(...camPos);
+    cam.lookAt(0, 1.1, -0.8);
+
+    // Accent light color
+    this.accent.color.set(
+      beatIdx === 12 ? "#f59e0b" : beatIdx === 14 ? "#38bdf8" : beatIdx === 16 ? "#facc15" : "#22c55e"
+    );
+
+    // Talking Cooper-style bean-head cast
+    const mouthOpen = Math.sin(t * 16) > 0.15;
+    const talkExpr = (base: Expr): Expr => (mouthOpen ? "laugh" : base);
+
+    type CharSpec = {
+      key: string;
+      outfit: Outfit;
+      x: number;
+      z: number;
+      expr: Expr;
+      look?: number;
+      over?: (pen: Pen) => void;
+    };
+    const chars: CharSpec[] = [];
+
+    if (beatIdx === 0 || beatIdx === 4 || beatIdx === 22) {
+      chars.push({
+        key: `doom_${mouthOpen ? 1 : 0}`,
+        outfit: DOOM_OUTFIT,
+        x: 0,
+        z: -0.9,
+        expr: talkExpr("stern"),
+        over: drawDoomMask,
+      });
+    } else if (beatIdx === 2) {
+      chars.push(
+        { key: `sam_${mouthOpen ? 1 : 0}`, outfit: SAM_OUTFIT, x: -1.1, z: -0.9, expr: "shock", look: 1, over: drawShield },
+        { key: "doom_2", outfit: DOOM_OUTFIT, x: 0.9, z: -0.9, expr: "stern", look: -1, over: drawDoomMask }
+      );
+    } else if (beatIdx === 9) {
+      chars.push(
+        { key: `sam_main_${mouthOpen ? 1 : 0}`, outfit: SAM_OUTFIT, x: -0.35, z: -0.9, expr: talkExpr("stern"), over: drawShield },
+        { key: "steve_bg", outfit: STEVE_OUTFIT, x: 0.95, z: -1.3, expr: "neutral", look: -1 }
+      );
+    } else if (beatIdx === 12) {
+      chars.push({
+        key: `steve_main_${mouthOpen ? 1 : 0}`,
+        outfit: STEVE_OUTFIT,
+        x: 0,
+        z: -0.9,
+        expr: talkExpr("relief"),
+        over: drawShield,
+      });
+    } else if (beatIdx === 14) {
+      chars.push({
+        key: `reed_${mouthOpen ? 1 : 0}`,
+        outfit: REED_OUTFIT,
+        x: -0.25,
+        z: -0.9,
+        expr: talkExpr("stern"),
+      });
+    } else if (beatIdx === 16) {
+      chars.push({
+        key: `xavier_${mouthOpen ? 1 : 0}`,
+        outfit: XAVIER_OUTFIT,
+        x: 0.1,
+        z: -0.9,
+        expr: talkExpr("stern"),
+      });
+    } else if (beatIdx === 18) {
+      chars.push({
+        key: `loki_${mouthOpen ? 1 : 0}`,
+        outfit: LOKI_OUTFIT,
+        x: 0,
+        z: -0.9,
+        expr: talkExpr("mystery" as any),
+        over: drawLokiHorns,
       });
     }
-    return arr;
-  }, [count]);
 
-  return (
-    <group rotation={[0, t * 0.03, 0]}>
-      {stars.map((st, idx) => (
-        <mesh key={idx} position={st.pos}>
-          <octahedronGeometry args={[st.s, 0]} />
-          <meshBasicMaterial color={idx % 5 === 0 ? "#ffffff" : color} />
-        </mesh>
-      ))}
-    </group>
-  );
+    let ai = 0;
+    for (const c of chars) {
+      const a = this.actor(ai++);
+      a.r = this.pool.req(c.key, 900, 1500, 1.5, (pen) => {
+        bodyFront(pen, c.outfit, {
+          seed: ai + 1,
+          expr: c.expr,
+          look: c.look ?? 0,
+          blink: 0,
+          pose: { l: [0.25, 0.2], r: [0.3, -0.2] },
+        });
+        if (c.over) c.over(pen);
+      });
+      a.mesh.visible = true;
+      a.mesh.position.set(c.x, 0.35, c.z);
+      a.mesh.rotation.set(0, Math.atan2(cam.position.x - c.x, cam.position.z - c.z), 0);
+      a.mesh.scale.set(1, 1, 1);
+      a.mesh.castShadow = true;
+    }
+    for (let i = ai; i < this.actors.length; i++) this.actors[i].mesh.visible = false;
+
+    this.pool.flush();
+    for (let i = 0; i < ai; i++) this.actors[i].bind();
+    void HANDS;
+  }
+}
+
+const Inner: React.FC<{ A: Assets; beatIdx: number; p: number; t: number }> = ({ A, beatIdx, p, t }) => {
+  const { camera, gl } = useThree();
+  const world = useMemo(() => new DWorld(A), [A]);
+  useEffect(() => {
+    gl.toneMapping = THREE.NeutralToneMapping;
+    gl.toneMappingExposure = 1.05;
+    gl.outputColorSpace = THREE.SRGBColorSpace;
+  }, [gl]);
+  world.update(beatIdx, p, t, camera as THREE.PerspectiveCamera);
+  noInkFallback(world.root);
+  return <primitive object={world.root} dispose={null} />;
 };
 
-// Beat 0: Multiverse Rift + Monolith
-const SceneMultiverseRift: React.FC<{ p: number; t: number }> = ({ p, t }) => (
-  <group>
-    <StarField color="#22c55e" t={t} />
-    {[0, 1, 2, 3, 4].map((i) => (
-      <mesh
-        key={i}
-        position={[0, 1.2, -i * 2.2]}
-        rotation={[0, 0, t * (0.25 + i * 0.08) * (i % 2 === 0 ? 1 : -1)]}
-      >
-        <torusGeometry args={[2.6 + i * 0.75, 0.05, 12, 48]} />
-        <meshStandardMaterial
-          color="#22c55e"
-          emissive="#22c55e"
-          emissiveIntensity={1.6 - i * 0.22}
-        />
-      </mesh>
-    ))}
-    {/* Central Obsidian Monolith */}
-    <mesh position={[0, 1.2, 0]} rotation={[0, Math.sin(t * 0.4) * 0.2, 0]}>
-      <boxGeometry args={[2.2, 3.8, 0.5]} />
-      <meshStandardMaterial color="#091118" metalness={0.85} roughness={0.2} />
-    </mesh>
-    <mesh position={[0, 1.2, 0.27]}>
-      <planeGeometry args={[2.0, 3.6]} />
-      <meshStandardMaterial
-        color="#0b1f16"
-        emissive="#22c55e"
-        emissiveIntensity={0.45 + p * 0.4}
-      />
-    </mesh>
-    <mesh position={[0, -1.2, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-      <planeGeometry args={[30, 30]} />
-      <meshStandardMaterial color="#050a0d" metalness={0.6} roughness={0.35} />
-    </mesh>
-  </group>
-);
-
-// Beat 2: 3 Universes Colliding
-const SceneThreeUniverses: React.FC<{ p: number; t: number }> = ({ p, t }) => {
-  const pull = 1 - p * 0.45;
-  return (
-    <group>
-      <StarField color="#4ade80" t={t} />
-      {/* Central Doom Singularity */}
-      <mesh position={[0, 0.6, 0]} scale={1 + Math.sin(t * 4) * 0.08}>
-        <icosahedronGeometry args={[0.95, 2]} />
-        <meshStandardMaterial color="#22c55e" emissive="#22c55e" emissiveIntensity={2.2} wireframe />
-      </mesh>
-      {/* MCU 616 (Crimson) */}
-      <group position={[-3.4 * pull, 1.1, 1.2 * pull]} rotation={[0, t * 0.5, 0]}>
-        <mesh>
-          <sphereGeometry args={[1.35, 24, 24]} />
-          <meshStandardMaterial color="#ef4444" emissive="#991b1b" emissiveIntensity={0.9} roughness={0.3} />
-        </mesh>
-        <mesh rotation={[Math.PI / 2.4, 0.2, 0]}>
-          <torusGeometry args={[1.85, 0.04, 10, 48]} />
-          <meshBasicMaterial color="#fca5a5" />
-        </mesh>
-      </group>
-      {/* Fantastic Four (Retro Blue) */}
-      <group position={[3.4 * pull, 1.3, 0.6 * pull]} rotation={[0, -t * 0.5, 0]}>
-        <mesh>
-          <sphereGeometry args={[1.25, 24, 24]} />
-          <meshStandardMaterial color="#38bdf8" emissive="#0369a1" emissiveIntensity={0.9} roughness={0.3} />
-        </mesh>
-        <mesh rotation={[Math.PI / 2.2, -0.3, 0]}>
-          <torusGeometry args={[1.75, 0.04, 10, 48]} />
-          <meshBasicMaterial color="#bae6fd" />
-        </mesh>
-      </group>
-      {/* Fox X-Men (Gold) */}
-      <group position={[0, -1.2 * pull, -2.8 * pull]} rotation={[0, t * 0.4, 0]}>
-        <mesh>
-          <sphereGeometry args={[1.3, 24, 24]} />
-          <meshStandardMaterial color="#facc15" emissive="#a16207" emissiveIntensity={0.85} roughness={0.3} />
-        </mesh>
-        <mesh rotation={[Math.PI / 2.1, 0.1, 0]}>
-          <torusGeometry args={[1.8, 0.04, 10, 48]} />
-          <meshBasicMaterial color="#fef08a" />
-        </mesh>
-      </group>
-    </group>
-  );
-};
-
-// Beat 4: Doctor Doom Throne Room
-const SceneDoomThrone: React.FC<{ p: number; t: number }> = ({ p, t }) => (
-  <group>
-    <StarField color="#22c55e" count={90} t={t} />
-    {/* Obsidian Floor & Dais */}
-    <mesh position={[0, -0.4, 0]} receiveShadow>
-      <boxGeometry args={[16, 0.6, 16]} />
-      <meshStandardMaterial color="#05080a" metalness={0.8} roughness={0.25} />
-    </mesh>
-    <mesh position={[0, 0.2, -0.6]}>
-      <cylinderGeometry args={[2.8, 3.3, 0.6, 8]} />
-      <meshStandardMaterial color="#0b141a" metalness={0.7} roughness={0.3} />
-    </mesh>
-    {/* High Throne Back */}
-    <mesh position={[0, 2.2, -1.3]}>
-      <boxGeometry args={[1.8, 3.6, 0.4]} />
-      <meshStandardMaterial color="#111b21" metalness={0.85} roughness={0.25} />
-    </mesh>
-    {/* Pillars */}
-    {[-3.8, 3.8].map((x, idx) => (
-      <group key={idx} position={[x, 2.2, -1.5]}>
-        <mesh>
-          <boxGeometry args={[0.7, 5.2, 0.7]} />
-          <meshStandardMaterial color="#0c151a" metalness={0.7} roughness={0.3} />
-        </mesh>
-        <mesh position={[0, 0, 0.37]}>
-          <planeGeometry args={[0.14, 4.6]} />
-          <meshBasicMaterial color="#22c55e" />
-        </mesh>
-      </group>
-    ))}
-    {/* Doctor Doom Figure (Armored Torso + Green Cloak + Silver Mask + Glowing Eyes) */}
-    <group position={[0, 0.55, -0.5]}>
-      {/* Cloak / Shoulders */}
-      <mesh position={[0, 1.1, -0.05]}>
-        <cylinderGeometry args={[0.48, 0.85, 1.85, 12]} />
-        <meshStandardMaterial color="#14532d" roughness={0.7} />
-      </mesh>
-      {/* Armored Chestplate */}
-      <mesh position={[0, 1.25, 0.16]}>
-        <boxGeometry args={[0.72, 0.9, 0.34]} />
-        <meshStandardMaterial color="#64748b" metalness={0.9} roughness={0.2} />
-      </mesh>
-      {/* Hood */}
-      <mesh position={[0, 2.05, 0.02]}>
-        <coneGeometry args={[0.48, 0.85, 12]} />
-        <meshStandardMaterial color="#15803d" roughness={0.65} />
-      </mesh>
-      {/* Silver Mask */}
-      <mesh position={[0, 1.98, 0.18]}>
-        <sphereGeometry args={[0.26, 16, 16]} />
-        <meshStandardMaterial color="#cbd5e1" metalness={0.95} roughness={0.15} />
-      </mesh>
-      {/* Glowing Emerald Eyes */}
-      <mesh position={[-0.09, 2.01, 0.42]}>
-        <boxGeometry args={[0.07, 0.03, 0.04]} />
-        <meshBasicMaterial color="#4ade80" />
-      </mesh>
-      <mesh position={[0.09, 2.01, 0.42]}>
-        <boxGeometry args={[0.07, 0.03, 0.04]} />
-        <meshBasicMaterial color="#4ade80" />
-      </mesh>
-      {/* Floating Emerald Energy Orb in Hand */}
-      <mesh position={[0.62, 1.35 + Math.sin(t * 3) * 0.08, 0.5]} scale={0.9 + p * 0.3}>
-        <icosahedronGeometry args={[0.24, 1]} />
-        <meshStandardMaterial color="#22c55e" emissive="#22c55e" emissiveIntensity={2.5} />
-      </mesh>
-    </group>
-  </group>
-);
-
-// Beat 9: Sam Wilson's Avengers Command Deck
-const SceneAvengersDeck: React.FC<{ p: number; t: number }> = ({ p, t }) => (
-  <group>
-    <StarField color="#60a5fa" count={80} t={t} />
-    <mesh position={[0, -0.5, 0]}>
-      <cylinderGeometry args={[5.5, 6.2, 0.4, 24]} />
-      <meshStandardMaterial color="#0f172a" metalness={0.8} roughness={0.25} />
-    </mesh>
-    {/* Holographic Captain America Shield */}
-    <group position={[0, 1.6 + Math.sin(t * 2) * 0.08, 0]} rotation={[0.2, t * 0.6 + p, 0]}>
-      <mesh>
-        <torusGeometry args={[1.35, 0.12, 12, 40]} />
-        <meshStandardMaterial color="#ef4444" emissive="#dc2626" emissiveIntensity={1.4} />
-      </mesh>
-      <mesh>
-        <torusGeometry args={[0.92, 0.1, 12, 40]} />
-        <meshStandardMaterial color="#f8fafc" emissive="#94a3b8" emissiveIntensity={0.8} />
-      </mesh>
-      <mesh>
-        <cylinderGeometry args={[0.55, 0.55, 0.08, 24]} rotation={[Math.PI / 2, 0, 0]} />
-        <meshStandardMaterial color="#2563eb" emissive="#1d4ed8" emissiveIntensity={1.4} />
-      </mesh>
-    </group>
-    {/* Sam Wilson Winged Silhouette */}
-    <group position={[0, 0.3, -1.6]}>
-      <mesh position={[0, 0.9, 0]}>
-        <boxGeometry args={[0.6, 1.3, 0.35]} />
-        <meshStandardMaterial color="#1e293b" metalness={0.7} roughness={0.3} />
-      </mesh>
-      <mesh position={[-1.5, 1.2, -0.1]} rotation={[0, 0, 0.25]}>
-        <boxGeometry args={[2.2, 0.55, 0.08]} />
-        <meshStandardMaterial color="#dc2626" metalness={0.6} roughness={0.3} />
-      </mesh>
-      <mesh position={[1.5, 1.2, -0.1]} rotation={[0, 0, -0.25]}>
-        <boxGeometry args={[2.2, 0.55, 0.08]} />
-        <meshStandardMaterial color="#dc2626" metalness={0.6} roughness={0.3} />
-      </mesh>
-    </group>
-  </group>
-);
-
-// Beat 12: Steve & Peggy Golden Memory Chamber
-const SceneStevePeggy: React.FC<{ p: number; t: number }> = ({ p, t }) => (
-  <group>
-    <StarField color="#fbbf24" count={100} t={t} />
-    <mesh position={[0, -0.5, 0]}>
-      <cylinderGeometry args={[3.5, 4.2, 0.5, 32]} />
-      <meshStandardMaterial color="#1c140d" metalness={0.5} roughness={0.4} />
-    </mesh>
-    {/* Golden Timeline Branch Ribbon */}
-    <mesh position={[0, 1.3, -1.2]} rotation={[0, t * 0.25, 0.3]}>
-      <torusGeometry args={[2.8, 0.06, 12, 64]} />
-      <meshStandardMaterial color="#f59e0b" emissive="#f59e0b" emissiveIntensity={1.6} />
-    </mesh>
-    {/* Pedestal + Classic Shield */}
-    <mesh position={[0, 0.35, 0]}>
-      <cylinderGeometry args={[0.7, 0.9, 1.2, 16]} />
-      <meshStandardMaterial color="#292018" metalness={0.6} roughness={0.3} />
-    </mesh>
-    <mesh position={[0, 1.35 + Math.sin(t * 1.8) * 0.06, 0]} rotation={[0.45, t * 0.5 + p, 0]}>
-      <cylinderGeometry args={[0.95, 0.95, 0.1, 32]} />
-      <meshStandardMaterial color="#b91c1c" metalness={0.85} roughness={0.2} />
-    </mesh>
-  </group>
-);
-
-// Beat 14: Fantastic Four Retro-Future Orbital Lab
-const SceneFantasticFour: React.FC<{ p: number; t: number }> = ({ p, t }) => (
-  <group>
-    <StarField color="#38bdf8" count={120} t={t} />
-    {/* Retro-Futuristic Baxter Towers */}
-    {[-2.2, 0, 2.2].map((x, idx) => (
-      <mesh key={idx} position={[x, 0.9 + (idx === 1 ? 0.6 : 0), -1.2]}>
-        <cylinderGeometry args={[0.45, 0.65, idx === 1 ? 3.8 : 2.6, 16]} />
-        <meshStandardMaterial color="#e0f2fe" metalness={0.65} roughness={0.2} />
-      </mesh>
-    ))}
-    {/* Giant Blue "4" Orbital Ring */}
-    <mesh position={[0, 2.0, 0.5]} rotation={[0.25, t * 0.5 + p * 1.5, 0]}>
-      <torusGeometry args={[2.1, 0.11, 14, 48]} />
-      <meshStandardMaterial color="#38bdf8" emissive="#0284c7" emissiveIntensity={1.8} />
-    </mesh>
-    <mesh position={[0, 2.0, 0.5]}>
-      <octahedronGeometry args={[0.7, 0]} />
-      <meshStandardMaterial color="#bae6fd" emissive="#38bdf8" emissiveIntensity={1.4} />
-    </mesh>
-  </group>
-);
-
-// Beat 16: X-Men Cerebro Dome
-const SceneCerebro: React.FC<{ p: number; t: number }> = ({ p, t }) => (
-  <group>
-    <StarField color="#facc15" count={110} t={t} />
-    {/* Central Bridge */}
-    <mesh position={[0, -0.2, 1.5]}>
-      <boxGeometry args={[1.6, 0.2, 7.0]} />
-      <meshStandardMaterial color="#1e293b" metalness={0.8} roughness={0.2} />
-    </mesh>
-    {/* Rotating Cerebro Gimbal Rings */}
-    {[0, 1, 2].map((i) => (
-      <mesh
-        key={i}
-        position={[0, 1.6, -1.0]}
-        rotation={[t * 0.3 * (i + 1), t * 0.4 + p, i * 0.7]}
-      >
-        <torusGeometry args={[2.1 + i * 0.65, 0.06, 12, 48]} />
-        <meshStandardMaterial
-          color={i === 1 ? "#facc15" : "#60a5fa"}
-          emissive={i === 1 ? "#eab308" : "#3b82f6"}
-          emissiveIntensity={1.5}
-        />
-      </mesh>
-    ))}
-    <mesh position={[0, 1.6, -1.0]}>
-      <sphereGeometry args={[0.55, 20, 20]} />
-      <meshStandardMaterial color="#fef08a" emissive="#eab308" emissiveIntensity={1.8} />
-    </mesh>
-  </group>
-);
-
-// Beat 18: Loki's Yggdrasil Timeline Tree
-const SceneLokiTree: React.FC<{ p: number; t: number }> = ({ p, t }) => {
-  const branches = [-2.2, -1.3, -0.5, 0.5, 1.3, 2.2];
-  return (
-    <group>
-      <StarField color="#4ade80" count={140} t={t} />
-      {/* Glowing Tree Trunk */}
-      <mesh position={[0, 2.2, 0]}>
-        <cylinderGeometry args={[0.35, 0.7, 5.2, 16]} />
-        <meshStandardMaterial color="#22c55e" emissive="#16a34a" emissiveIntensity={1.8} />
-      </mesh>
-      {/* Intertwined Timeline Branches */}
-      {branches.map((bx, i) => (
-        <mesh
-          key={i}
-          position={[bx * 0.7, 3.6 + (i % 2) * 0.4, (i - 2.5) * 0.3]}
-          rotation={[0, t * 0.15, -bx * 0.28]}
-        >
-          <cylinderGeometry args={[0.07, 0.18, 3.8, 10]} />
-          <meshStandardMaterial
-            color={i % 2 === 0 ? "#4ade80" : "#facc15"}
-            emissive={i % 2 === 0 ? "#22c55e" : "#eab308"}
-            emissiveIntensity={1.7}
-          />
-        </mesh>
-      ))}
-      {/* Loki Throne + Horned Silhouette at Center */}
-      <mesh position={[0, 0.45, 0.55]} scale={1 + p * 0.05}>
-        <boxGeometry args={[0.55, 1.1, 0.35]} />
-        <meshStandardMaterial color="#064e3b" emissive="#10b981" emissiveIntensity={0.6} />
-      </mesh>
-      <mesh position={[-0.22, 1.25, 0.55]} rotation={[0, 0, 0.4]}>
-        <coneGeometry args={[0.06, 0.45, 8]} />
-        <meshStandardMaterial color="#facc15" emissive="#eab308" emissiveIntensity={1.4} />
-      </mesh>
-      <mesh position={[0.22, 1.25, 0.55]} rotation={[0, 0, -0.4]}>
-        <coneGeometry args={[0.06, 0.45, 8]} />
-        <meshStandardMaterial color="#facc15" emissive="#eab308" emissiveIntensity={1.4} />
-      </mesh>
-    </group>
-  );
-};
-
-// Beat 22: Road to Secret Wars Twin Monolith Bridge
-const SceneSecretWarsBridge: React.FC<{ p: number; t: number }> = ({ p, t }) => (
-  <group>
-    <StarField color="#22c55e" count={120} t={t} />
-    {/* Glowing Bridge Floor */}
-    <mesh position={[0, -0.4, -1.5]}>
-      <boxGeometry args={[2.6, 0.15, 14]} />
-      <meshStandardMaterial color="#064e3b" emissive="#22c55e" emissiveIntensity={0.9} />
-    </mesh>
-    {/* Twin Countdown Monoliths (Doomsday 2026 -> Secret Wars 2027) */}
-    <mesh position={[-2.4, 1.5, -1.0]}>
-      <boxGeometry args={[1.2, 3.6, 0.5]} />
-      <meshStandardMaterial color="#0f172a" emissive="#22c55e" emissiveIntensity={0.7} />
-    </mesh>
-    <mesh position={[2.4, 1.5, -4.5]}>
-      <boxGeometry args={[1.4, 4.2, 0.6]} />
-      <meshStandardMaterial color="#1e1b4b" emissive="#facc15" emissiveIntensity={0.8 + p * 0.4} />
-    </mesh>
-    <mesh position={[0, 1.6, -3.0]} rotation={[0, 0, t * 0.5]}>
-      <torusGeometry args={[3.2, 0.06, 12, 48]} />
-      <meshBasicMaterial color="#4ade80" />
-    </mesh>
-  </group>
-);
-
-export const DoomsdayWorld: React.FC<WorldProps> = ({ beatIdx, p, t, width, height }) => {
-  const accent =
-    beatIdx === 12 ? "#f59e0b" : beatIdx === 14 ? "#38bdf8" : beatIdx === 16 ? "#facc15" : "#22c55e";
-
+export const DoomsdayWorld: React.FC<{
+  beatIdx: number;
+  p: number;
+  t: number;
+  width: number;
+  height: number;
+}> = ({ beatIdx, p, t, width, height }) => {
+  const A = useDoomAssets();
+  if (!A) return null;
   return (
     <ThreeCanvas
       width={width}
       height={height}
-      camera={{ fov: 46, near: 0.1, far: 120, position: [0, 2, 9] }}
-      style={{ background: "radial-gradient(circle at 50% 45%, #0b1c15 0%, #04070a 100%)" }}
+      shadows
+      camera={{ fov: 44, near: 0.05, far: 150 }}
+      gl={{ preserveDrawingBuffer: true, antialias: true, stencil: false, powerPreference: "high-performance" }}
     >
-      <CameraRig beatIdx={beatIdx} p={p} t={t} />
-      <ambientLight intensity={0.75} />
-      <pointLight position={[4, 6, 6]} intensity={2.2} color="#ffffff" />
-      <pointLight position={[-4, 3, 2]} intensity={2.6} color={accent} />
-
-      {beatIdx === 0 && <SceneMultiverseRift p={p} t={t} />}
-      {beatIdx === 2 && <SceneThreeUniverses p={p} t={t} />}
-      {beatIdx === 4 && <SceneDoomThrone p={p} t={t} />}
-      {beatIdx === 9 && <SceneAvengersDeck p={p} t={t} />}
-      {beatIdx === 12 && <SceneStevePeggy p={p} t={t} />}
-      {beatIdx === 14 && <SceneFantasticFour p={p} t={t} />}
-      {beatIdx === 16 && <SceneCerebro p={p} t={t} />}
-      {beatIdx === 18 && <SceneLokiTree p={p} t={t} />}
-      {beatIdx === 22 && <SceneSecretWarsBridge p={p} t={t} />}
-      {beatIdx !== 0 &&
-        beatIdx !== 2 &&
-        beatIdx !== 4 &&
-        beatIdx !== 9 &&
-        beatIdx !== 12 &&
-        beatIdx !== 14 &&
-        beatIdx !== 16 &&
-        beatIdx !== 18 &&
-        beatIdx !== 22 && <SceneDoomThrone p={p} t={t} />}
+      <Inner A={A} beatIdx={beatIdx} p={p} t={t} />
     </ThreeCanvas>
   );
 };
