@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       comp:
-        description: "composition id (e.g. CooperLong, EiffelShort, BridgeShort)"
+        description: "composition id (e.g. CooperLong, DoomsdayLong, DoomsdayShort1, DoomsdayShort2)"
         default: "CooperLong"
       mode:
         description: "stills = test frames, video = full render, range = video of frames (put e.g. 0-30 in frames)"
@@ -32,18 +32,23 @@ jobs:
         with:
           node-version: "22"
       - uses: actions/setup-python@v5
-        if: ${{ inputs.comp == 'CooperLong' && inputs.mode == 'video' }}
+        if: ${{ (inputs.comp == 'CooperLong' || startsWith(inputs.comp, 'Doomsday')) && inputs.mode == 'video' }}
         with:
           python-version: "3.11"
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-ipafont-gothic fonts-ipafont-mincho && fc-cache -f
       - name: Install
         run: npm install --no-audit --no-fund --loglevel=error
       - name: Build Cooper audio & synced timings
-        if: ${{ inputs.comp == 'CooperLong' && inputs.mode == 'video' }}
+        if: ${{ (inputs.comp == 'CooperLong' || startsWith(inputs.comp, 'Doomsday')) && inputs.mode == 'video' }}
         working-directory: ${{ github.workspace }}
         run: |
           pip install --quiet edge-tts numpy requests
-          python3 tools/mix/cooper_build_audio.py
+          if [ "${{ inputs.comp }}" = "CooperLong" ]; then
+            python3 tools/mix/cooper_build_audio.py
+          else
+            pip install --quiet faster-whisper soundfile
+            python3 tools/mix/doomsday_build_audio.py --comp "${{ inputs.comp }}"
+          fi
       - name: Kenney CC0 models (optional; the scene still renders without them)
         continue-on-error: true
         run: |
@@ -60,11 +65,11 @@ jobs:
         if: ${{ inputs.mode == 'video' }}
         run: npx remotion render src/index.ts ${{ inputs.comp }} out/video.mp4 --gl=swangle --codec h264 --crf 18 --concurrency=1 --timeout=600000
       - name: Mix Cooper audio & captions
-        if: ${{ inputs.comp == 'CooperLong' && inputs.mode == 'video' }}
+        if: ${{ (inputs.comp == 'CooperLong' || startsWith(inputs.comp, 'Doomsday')) && inputs.mode == 'video' }}
         working-directory: ${{ github.workspace }}
         run: |
-          ffmpeg -v error -y -i animated/out/video.mp4 -i out/cooper_mix.wav \
-            -vf "eq=contrast=1.04:saturation=1.05,ass=out/cooper_caps.ass" \
+          ffmpeg -v error -y -i animated/out/video.mp4 -i "$( [ "${{ inputs.comp }}" = "CooperLong" ] && echo out/cooper_mix.wav || echo out/doomsday_mix.wav )" \
+            -vf "eq=contrast=1.04:saturation=1.05,ass=$( [ "${{ inputs.comp }}" = "CooperLong" ] && echo out/cooper_caps.ass || echo out/doomsday_caps.ass )" \
             -map 0:v -map 1:a -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p \
             -c:a aac -b:a 192k -shortest -movflags +faststart animated/out/video_final.mp4
           mv animated/out/video_final.mp4 animated/out/video.mp4
