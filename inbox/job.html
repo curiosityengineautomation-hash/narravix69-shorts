@@ -2,29 +2,28 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- Note: the 12 lines are kept exactly as written, so narration will likely run about 70-85 seconds, over the 40-55 second target. -->
 <script id="job-meta" type="application/json">
 {
   "format": "short",
   "mode": "3d",
-  "style": "indian_roblox_3d",
-  "title": "Appa's Chai Is Never Hot",
-  "title_lines": ["JUST WARM IT", "A LITTLE, BEYTA"],
-  "topic": "1. Appa took one sip of his chai and said, 'Just warm it up a little, beyta.' 2. I threw it in the microwave for 30 seconds and handed it back. 3. He sipped it, barely blinked: 'A little hotter, beyta.' 4. Okay, fine. Stove on high, full boil, bubbling like witch's piss. I burned my own fingers carrying the damn mug. 5. He takes a sip—doesn't even flinch. 'Almost there. A little hotter.' 6. Are you fucking kidding me?! What is your tongue made of, titanium?! 7. I grabbed a camping blowtorch and blasted it until the ceramic bastard started glowing orange. 8. Smoke's setting off the fire alarm. The kitchen curtains are on fire. The neighbors are calling the police. 9. He took a sip while the ceiling was burning: 'Getting closer, beyta. One more minute.' 10. Ohhh shittttttttt man. I strapped the mug to a rocket, launched it straight into the sun, and caught the rascal on re-entry. 11. I used welding tongs to set the liquid fucking magma on the table—it melted straight through the wood. 12. He picked it up bare-handed, took a long, peaceful sip, and said, 'Hmm. Still a little lukewarm, beyta—put it back for ten seconds.'",
+  "style": "roblox_3d",
+  "title": "One Day On Venus",
+  "title_lines": ["ONE DAY", "ON VENUS"],
+  "topic": "Why you would never survive a day on Venus",
   "hashtags": ["shorts", "storytime", "animation", "roblox"],
   "beats": [
-    { "spoken": "Appa took one sip of his chai and said, \"Just warm it up a little, beyta.\"", "fx": ["impact"], "voice": "narrator", "tone": "mystery" },
-    { "spoken": "I threw it in the microwave for 30 seconds and handed it back.", "fx": ["whoosh", "pop"], "voice": "narrator", "tone": "neutral" },
-    { "spoken": "He sipped it, barely blinked: \"A little hotter, beyta.\"", "fx": ["pop"], "voice": "narrator", "tone": "tense" },
-    { "spoken": "Okay, fine. Stove on high, full boil, bubbling like witch's piss. I burned my own fingers carrying the damn mug.", "fx": ["whoosh"], "voice": "narrator", "tone": "tense" },
-    { "spoken": "He takes a sip—doesn't even flinch. \"Almost there. A little hotter.\"", "fx": ["pop"], "voice": "narrator", "tone": "mystery" },
-    { "spoken": "Are you fucking kidding me?! What is your tongue made of, titanium?!", "fx": ["impact"], "voice": "narrator", "tone": "panicked" },
-    { "spoken": "I grabbed a camping blowtorch and blasted it until the ceramic bastard started glowing orange.", "fx": ["whoosh"], "voice": "narrator", "tone": "hype" },
-    { "spoken": "Smoke's setting off the fire alarm. The kitchen curtains are on fire. The neighbors are calling the police.", "fx": ["impact"], "voice": "narrator", "tone": "panicked" },
-    { "spoken": "He took a sip while the ceiling was burning: \"Getting closer, beyta. One more minute.\"", "fx": ["pop"], "voice": "narrator", "tone": "tense" },
-    { "spoken": "Ohhh shittttttttt man. I strapped the mug to a rocket, launched it straight into the sun, and caught the rascal on re-entry.", "fx": ["whoosh", "impact"], "voice": "narrator", "tone": "hype" },
-    { "spoken": "I used welding tongs to set the liquid fucking magma on the table—it melted straight through the wood.", "fx": ["impact"], "voice": "narrator", "tone": "tense" },
-    { "spoken": "He picked it up bare-handed, took a long, peaceful sip, and said, \"Hmm. Still a little lukewarm, beyta—put it back for ten seconds.\"", "fx": ["impact"], "voice": "narrator", "tone": "twist" }
+    { "spoken": "Let's drop you on Venus for exactly one day. What could go wrong?", "fx": ["impact"], "voice": "narrator", "tone": "mystery" },
+    { "spoken": "Your rocket rattles apart on the way, but somehow you land anyway.", "fx": ["whoosh", "impact"], "voice": "narrator", "tone": "panicked" },
+    { "spoken": "The sky is orange, lightning never stops, and volcanoes are everywhere.", "fx": ["pop"], "voice": "narrator", "tone": "tense" },
+    { "spoken": "It's four hundred sixty five degrees. Lead melts into a puddle.", "fx": ["impact"], "voice": "narrator", "tone": "tense" },
+    { "spoken": "The air is ninety times heavier than Earth. Like diving a kilometer underwater.", "fx": ["impact"], "voice": "narrator", "tone": "tense" },
+    { "spoken": "It's pure carbon dioxide. You black out after a few breaths.", "fx": ["whoosh"], "voice": "narrator", "tone": "panicked" },
+    { "spoken": "Then it starts to rain. Sulfuric acid, straight from the clouds.", "fx": ["pop"], "voice": "narrator", "tone": "mystery" },
+    { "spoken": "Your suit starts melting. Even your boots are gone.", "fx": ["impact"], "voice": "narrator", "tone": "panicked" },
+    { "spoken": "So you float up into the clouds, where it's nice and cool. Safe, right?", "fx": ["pop"], "voice": "narrator", "tone": "hype" },
+    { "spoken": "Wrong. Winds up there scream past at three hundred fifty kilometers an hour.", "fx": ["whoosh", "impact"], "voice": "narrator", "tone": "panicked" },
+    { "spoken": "Even Soviet probes built like tanks died within two hours down here.", "fx": ["impact"], "voice": "narrator", "tone": "tense" },
+    { "spoken": "And one Venus day lasts two hundred forty three Earth days. You just started day one.", "fx": ["impact"], "voice": "narrator", "tone": "twist" }
   ]
 }
 </script>
@@ -32,13 +31,14 @@
 import math
 import numpy as np
 
-LIV, KIT, YARD, STREET = 0.0, 60.0, -60.0, 120.0
-APPA = (-2.6, 0.0, 0.0)
+PAD, VEN, CLD = 0.0, 100.0, 200.0
 FONT = {
     '0': '111101101101111', '1': '010110010010111', '2': '111001111100111', '3': '111001111001111',
-    'S': '111100111001111', 'E': '111100110100111', 'C': '111100100100111', 'M': '101111111101101',
-    'I': '111010010010111', 'N': '110101101101101', 'D': '110101101101110', 'G': '111100101101111',
-    'H': '101101111101101', 'O': '111101101101111', 'T': '111010010010010', '!': '010010010000010'}
+    '4': '101101111001001', '5': '111100111001111', '6': '111100111101111', '7': '111001001001001',
+    '8': '111101111101111', '9': '111101111001111', 'C': '111100100100111', 'O': '111101101101111',
+    'N': '110101101101101', 'E': '111100110100111', 'D': '110101101101110', 'A': '010101111101101',
+    'Y': '101101010010010', 'S': '111100111001111', 'H': '101101111101101', 'R': '110101110101101',
+    'X': '101101010101101', 'F': '111100110100100', '?': '111001010000010'}
 
 def clamp(v):
     return max(0.0, min(1.0, v))
@@ -67,11 +67,6 @@ def B(sc, pos, size, col, **kw):
 def FX(sc, pos, size, col, emit=0.8, R=None):
     sc.add(box(pos, size, C(col), R=R, emit=emit, shade=False, nocast=True))
 
-def loc(pos, yaw, p):
-    a = math.radians(yaw)
-    return (pos[0] + p[0] * math.cos(a) + p[2] * math.sin(a), pos[1] + p[1],
-            pos[2] - p[0] * math.sin(a) + p[2] * math.cos(a))
-
 def word(sc, text, x, y, z, s, col):
     left = x - (len(text) * 4 - 1) * s / 2
     for n, ch in enumerate(text):
@@ -83,158 +78,102 @@ def build_world():
     out = []
     def S(pos, size, col, mat='plastic', rl=1, emit=0.0):
         out.append(box(pos, size, C(col), mat=mat, rl=rl, emit=emit))
-    S((30, -1.7, 0), (260, 1, 120), '#5a9e48', 'grass', 0)
-    # living room
-    S((0, -0.55, 1), (22, 1, 18), '#c9a27a', 'tile', 0)
-    S((0, 8, -6.5), (22, 16, 1), '#2a9d8f', 'wall', 0)
-    S((-11, 8, -2), (1, 16, 10), '#23867a', 'wall', 0)
-    S((11, 8, -2), (1, 16, 10), '#23867a', 'wall', 0)
-    S((0, 0.0, 1.2), (11, 0.08, 7), '#9d0208', 'carpet')
-    S((0, 0.05, 1.2), (8, 0.08, 4.8), '#e85d04', 'carpet')
-    S((5.5, 1.1, -4.6), (7, 1.6, 2.4), '#7b2cbf', 'carpet', 3)
-    S((5.5, 2.6, -5.5), (7, 2.2, 0.8), '#6a1fb0', 'carpet', 3)
-    for dx in (-3.6, 3.6):
-        S((5.5 + dx, 1.8, -4.6), (0.9, 2, 2.4), '#5a189a', 'carpet', 3)
-    for x, col in ((-4.5, '#f4a261'), (-1, '#e76f51'), (2.5, '#f4a261')):
-        S((x, 9.6, -5.9), (2.6, 3.2, 0.2), '#c9a227', rl=2)
-        S((x, 9.6, -5.75), (2.1, 2.7, 0.1), '#fff1d6')
-        S((x, 10.0, -5.65), (0.9, 0.9, 0.1), '#a8704a', rl=3)
-        S((x, 8.9, -5.65), (1.4, 1.0, 0.1), col, rl=2)
-    for k in range(21):
-        S((-10 + k, 12.6 - 0.5 * abs(math.sin(k * 0.8)), -5.8), (0.6, 0.7, 0.3),
-          '#ff9f1c' if k % 2 else '#ffd60a', rl=3)
-    S((-8.6, 2.5, -4.8), (0.3, 5, 0.3), '#6b4423', 'wood', 2)
-    S((-8.6, 5.3, -4.8), (1.8, 1.2, 1.8), '#ffe8a3', rl=3, emit=0.7)
-    # armchair
-    S((APPA[0], 0.75, -0.1), (3.8, 1.3, 2.4), '#8d3b2f', 'carpet', 3)
-    S((APPA[0], 3.0, -1.35), (3.8, 3.8, 0.8), '#8d3b2f', 'carpet', 3)
-    for dx in (-2.05, 2.05):
-        S((APPA[0] + dx, 1.6, -0.1), (0.7, 2.0, 2.5), '#73291f', 'carpet', 3)
-    # kitchen
-    S((KIT, -0.55, 1), (22, 1, 18), '#e9ecef', 'checker', 0)
-    S((KIT, 8, -6.5), (22, 16, 1), '#ffd6a5', 'tile', 0)
-    S((KIT - 11, 8, -2), (1, 16, 10), '#f4b776', 'wall', 0)
-    S((KIT + 11, 8, -2), (1, 16, 10), '#f4b776', 'wall', 0)
-    S((KIT - 1, 1.4, -2.6), (11, 2.8, 2.4), '#1d6f8a', 'wood', 2)
-    S((KIT - 1, 2.95, -2.6), (11.4, 0.3, 2.7), '#3d405b', rl=2)
+    # Earth launch pad
+    S((PAD, -0.5, 0), (80, 1, 80), '#5a9e48', 'grass', 0)
+    S((PAD, -0.45, -6), (22, 1, 20), '#adb5bd', 'concrete', 0)
+    for d in (-1, 1):
+        S((PAD + d * 4.6, 10, -9), (1, 20, 1), '#e76f51', rl=1)
+        for y in (5, 10, 15):
+            S((PAD + d * 3.2, y, -9), (3, 0.4, 0.5), '#e76f51')
+    S((PAD + 20, 4, -12), (10, 8, 8), '#e9ecef', 'wall')
+    for k in range(3):
+        S((PAD + 17 + k * 3, 5, -7.9), (2, 2, 0.2), '#90e0ef', emit=0.3)
+    S((PAD + 20, 8.6, -12), (11, 0.8, 9), '#9d0208', 'brick')
     for k in range(5):
-        S((KIT - 5.4 + k * 2.2, 1.8, -1.35), (0.8, 0.2, 0.1), '#ffd60a')
-    for k in range(4):
-        S((KIT - 6 + k * 2.6, 10.5, -5.4), (2.4, 3, 1.4), '#1d6f8a', 'wood', 2)
-        S((KIT - 6 + k * 2.6, 7.6, -5.6), (1.0, 1.3, 1.0), '#ced4da', rl=3)
-    S((KIT - 9, 3.6, -4), (2.8, 7.2, 2.6), '#f8f9fa', rl=2)
-    S((KIT - 7.9, 4.5, -2.6), (0.2, 2, 0.2), '#495057')
-    S((KIT + 6, 8, -5.9), (4.6, 4.6, 0.2), '#90e0ef', emit=0.3)
-    S((KIT + 6, 10.5, -5.6), (6.4, 0.25, 0.25), '#495057', rl=2)
-    # backyard
-    S((YARD, -0.55, 0), (24, 1, 22), '#d4a373', 'concrete', 0)
-    S((YARD, 2.2, -10), (30, 4.4, 1), '#e76f51', 'brick', 0)
-    for dx in (-8, 8.5):
-        for k in range(6):
-            S((YARD + dx + k * 0.12, 1 + k * 1.6, -7), (0.8, 1.7, 0.8), '#8a5a3a', 'wood', 2)
-        for k in range(6):
-            a = k * 1.047
-            S((YARD + dx + 0.7 + math.cos(a) * 1.8, 10.3, -7 + math.sin(a) * 1.2), (3, 0.3, 1.1), '#2d8f3c', 'grass', 2)
-    S((YARD - 4.5, 0.9, -4), (1.6, 1.8, 1.6), '#bc4b32', rl=2)
-    S((YARD - 4.5, 2.6, -4), (1.3, 1.8, 1.3), '#2b9348', 'grass', 3)
-    # street and house front
-    S((STREET, -0.55, 6), (34, 1, 12), '#495057', 'asphalt', 0)
-    S((STREET, 6, -6), (14, 12, 4), '#ffb4a2', 'wall')
-    S((STREET, 12.5, -6), (15.5, 1, 5), '#9d0208', 'brick')
-    S((STREET - 3.5, 2.2, -3.9), (2.4, 4.4, 0.3), '#6b4423', 'wood')
-    S((STREET + 3, 6.5, -3.9), (4.4, 4, 0.2), '#2b2d42')
-    for dx in (-12, 12):
-        S((STREET + dx, 5, -7), (7, 10, 4), '#bde0fe' if dx < 0 else '#caffbf', 'wall')
+        S((PAD - 14 + k * 0.01, 1.5 + k * 0.001, -2 + k * 2), (0.3, 3, 0.3), '#6b4423', 'wood')
+        S((PAD - 14, 3, -2 + k * 2), (0.2, 1, 1.4), ['#ff4d6d', '#ffd60a', '#4cc9f0'][k % 3])
+    # Venus surface
+    S((VEN, -0.5, 0), (120, 1, 100), '#b5651d', 'concrete', 0)
+    for k in range(6):
+        w = 34 - k * 5.5
+        S((VEN - 28, k * 2.6 + 1.3, -36), (w, 2.6, w), hexmix('#5c2e12', '#8a3b12', k / 5), 'concrete', 1)
+    S((VEN - 28, 15.2, -36), (6, 0.8, 6), '#ff5400', rl=2, emit=1.0)
+    S((VEN + 26, 5, -40), (40, 10, 14), '#7a3a14', 'concrete', 1)
+    for j in range(26):
+        s = 0.8 + 2.4 * hsh(j)
+        S((VEN - 24 + 48 * hsh(j + 1), s / 2, -14 + 22 * hsh(j + 2)), (s * 1.3, s, s), '#7a3f18' if j % 2 else '#98541f',
+          'concrete', 1)
+    for j in range(8):
+        S((VEN - 18 + 36 * hsh(j + 40), 0.02, -10 + 18 * hsh(j + 41)), (0.35, 0.06, 5 + 4 * hsh(j + 42)), '#ff4d00', rl=0, emit=0.9)
+    for j in range(40):
+        S((VEN - 60 + 120 * hsh(j + 70), 24 + 5 * hsh(j + 71), -50 + 70 * hsh(j + 72)),
+          (12 + 10 * hsh(j + 73), 3, 10), '#c98a2e' if j % 2 else '#a8741f', rl=3, emit=0.15)
+    # Cloud-deck platform
+    S((CLD, -0.5, 0), (12, 1, 9), '#6c757d', 'plastic', 1)
+    S((CLD, -0.45, 0), (10, 1, 7), '#adb5bd', 'checker', 0)
+    for dx in (-5.6, 5.6):
+        for dz in (-4, 4):
+            S((CLD + dx, 1.4, dz), (0.3, 2.8, 0.3), '#e63946')
+    for dz in (-4, 4):
+        S((CLD, 2.7, dz), (11.5, 0.3, 0.3), '#e63946')
+    S((CLD + 3.5, 1.0, -2.5), (2.2, 2, 1.6), '#ffd60a', rl=2)
+    for j in range(34):
+        S((CLD - 55 + 110 * hsh(j + 5), -4 - 14 * hsh(j + 6), -40 + 60 * hsh(j + 7)),
+          (14 + 12 * hsh(j + 8), 4, 12), '#fff1b8' if j % 2 else '#ffe08a', rl=3)
     return out
 
-def mug(sc, pos, heat=0.0, t=0.0, steam=1.0, s=1.0):
-    x, y, z = pos
-    col = hexmix('#f8f9fa', '#ff7b00', heat)
-    B(sc, (x, y, z), (0.85 * s, 0.95 * s, 0.85 * s), col, rl=3, emit=heat * 0.9)
-    B(sc, (x + 0.55 * s, y, z), (0.3 * s, 0.55 * s, 0.18 * s), col, rl=2, emit=heat * 0.9)
-    B(sc, (x, y + 0.5 * s, z), (0.65 * s, 0.08, 0.65 * s), hexmix('#b5773b', '#ffea00', heat), emit=heat)
-    for j in range(int(3 + 9 * steam)):
-        q = (t * (0.5 + heat) + hsh(j)) % 1
-        d = (0.08 + 0.22 * q) * s * min(1.5, 0.5 + steam)
-        FX(sc, (x + math.sin(t * 3 + j + q * 5) * 0.3 * q, y + (0.7 + q * 2.2 * steam) * s, z),
-           (d, d, d), '#ffffff' if heat < 0.8 else '#ffb347', 0.5)
-
-def flames(sc, x, y, z, s, n, t, spread=1.0, blue=False):
+def flame_dn(sc, x, y, z, s, n, t, spread=1.0, blue=False):
     cols = ['#48cae4', '#0096ff', '#caf0f8'] if blue else ['#ff4800', '#ff8500', '#ffd000']
     for j in range(n):
-        q = (t * 1.8 + hsh(j)) % 1
-        d = s * (1 - q) + 0.08
-        FX(sc, (x + (hsh(j + 3) - 0.5) * spread + math.sin(t * 9 + j) * 0.15, y + q * s * 3,
-                z + (hsh(j + 7) - 0.5) * min(spread, 1.2)), (d, d * 1.5, d), cols[j % 3], 1.0, R=rot(j * 40, 0, 45 * q))
+        q = (t * 2.2 + hsh(j)) % 1
+        d = s * (1 - q) + 0.1
+        FX(sc, (x + (hsh(j + 3) - 0.5) * spread, y - q * s * 3.2, z + (hsh(j + 7) - 0.5) * spread),
+           (d, d * 1.4, d), cols[j % 3], 1.0, R=rot(j * 40, 0, 45 * q))
 
-def smoke(sc, x, y, z, t, k, n=30, spread=8.0):
+def smoke(sc, x, y, z, t, k, n=20, spread=4.0, col='#5c5f66'):
     for j in range(n):
-        q = (t * 0.18 + hsh(j)) % 1
-        d = (0.3 + 1.2 * q) * k
+        q = (t * 0.25 + hsh(j)) % 1
+        d = (0.3 + 1.1 * q) * k
         if d > 0.1:
-            B(sc, (x + (hsh(j + 1) - 0.5) * spread + math.sin(t + j) * 0.5, y + q * 7, z - 1.5 * hsh(j + 2)),
-              (d, d, d), '#5c5f66' if j % 2 else '#777b83', rl=3, nocast=True)
+            B(sc, (x + (hsh(j + 1) - 0.5) * spread + math.sin(t + j) * 0.4, y + q * 6, z + (hsh(j + 2) - 0.5) * 2),
+              (d, d, d), col if j % 2 else '#777b83', rl=3, nocast=True)
 
-def appa(sc, t, sip=0.0, face='neutral', finger=0.0, yaw=25):
-    la = mix(58, 104, sip)
-    breath = math.sin(t * 2) * 0.03
-    pose = {'ll': 88, 'rl': 88, 'lk': 85, 'rk': 85, 'la': la, 'ra': mix(la, 155, finger),
-            'lar': -30, 'rar': mix(-30, 10, finger), 'le': 15 * sip, 're': 15 * sip, 'y': breath}
-    character(sc, APPA, yaw=yaw, pose=pose, face=face, skin='#a8704a', shirt='#f1e9d2', pants='#e9e2cf',
-              hair='none', haircol='#9a9a9a', design='collar', shoes='#7a4a24')
-    P = M4((APPA[0], breath, APPA[2]), rot(yaw, 0, 0))
-    def H(p, size, col):
-        sc.add(box(p, size, C(col), parent=P, rl=1))
-    for d in (-1, 1):
-        H((d * 0.73, 4.85, -0.05), (0.22, 0.8, 1.2), '#b8b8b8')
-        for dy in (-0.2, 0.2):
-            H((d * 0.33, 4.85 + dy, 0.75), (0.52, 0.07, 0.07), '#1a1a1a')
-        for dx in (-0.26, 0.26):
-            H((d * 0.33 + dx, 4.85, 0.75), (0.07, 0.42, 0.07), '#1a1a1a')
-        H((d * 0.27, 4.43, 0.76), (0.52, 0.2, 0.14), '#8d8d8d')
-    H((0, 4.89, 0.75), (0.18, 0.07, 0.07), '#1a1a1a')
-    H((0, 4.5, -0.72), (1.35, 0.9, 0.2), '#b8b8b8')
-    H((0, 5.2, 0.74), (0.14, 0.34, 0.06), '#d00000')
-    return loc(APPA, yaw, (0, mix(3.05, 4.15, sip), mix(1.9, 1.3, sip)))
+def thermo(sc, x, y, z, lvl):
+    B(sc, (x, y + 3.2, z), (0.9, 6.4, 0.5), '#f8f9fa', rl=2)
+    FX(sc, (x, y + 0.6 + 2.8 * lvl, z + 0.3), (0.35, 0.4 + 5.6 * lvl, 0.1), '#e63946', 1.0)
+    B(sc, (x, y + 0.3, z), (1.5, 1.5, 0.8), '#e63946', rl=3, emit=0.4)
 
-def me(sc, pos, yaw=0, pose=None, face='neutral'):
-    character(sc, pos, yaw=yaw, pose=pose or {}, face=face, skin='#c98a5a', shirt='#ff7a00',
-              pants='#1d3557', haircol='#141010', design='hoodie', shoes='#f1f1f1')
+def rocket(sc, x, y, z, t, k=0.0, fire=0.0):
+    parts = [((0, 2.5, 0), (3, 5, 3), '#f8f9fa'), ((0, 7, 0), (2.6, 4, 2.6), '#f8f9fa'),
+             ((0, 5.1, 0), (3.1, 0.5, 3.1), '#e63946'), ((-2.1, 0.9, 0), (0.5, 2.4, 1.6), '#e63946'),
+             ((2.1, 0.9, 0), (0.5, 2.4, 1.6), '#e63946'), ((0, -0.4, 0), (1.6, 0.8, 1.6), '#495057'),
+             ((0, 3.6, 1.55), (1.2, 1.2, 0.1), '#90e0ef')]
+    for n, (p, s, col) in enumerate(parts):
+        v = (14 * (hsh(n) - 0.5), 6 * hsh(n + 9) - 4, 9 * (hsh(n + 3) - 0.5))
+        B(sc, (x + p[0] + v[0] * k, y + p[1] + v[1] * k - 8 * k * k, z + p[2] + v[2] * k), s, col, rl=2,
+          R=rot(k * 260 * hsh(n + 1), k * 180 * hsh(n + 2), k * 200 * hsh(n + 4)))
+    if fire > 0:
+        flame_dn(sc, x, y - 0.6, z, 1.5 * fire, 26, t, 1.2)
 
-def hold(la=78, **extra):
-    d = {'la': la, 'ra': la, 'lar': -28, 'rar': -28}
-    d.update(extra)
-    return d
+def capsule(sc, x, y, z, k=0.0):
+    sh = (k * 3, k * 2.5, k * 1.5)
+    cx, cy, cz = x + sh[0], y + sh[1], z + sh[2]
+    B(sc, (cx, cy + 9.1, cz), (3.2, 0.3, 3.2), '#6c757d', rl=2)
+    for dx in (-1.4, 1.4):
+        for dz in (-1.4, 1.4):
+            B(sc, (cx + dx, cy + 12, cz + dz), (0.3, 6, 0.3), '#e9ecef', rl=2)
+    B(sc, (cx, cy + 15.2, cz), (3.4, 0.5, 3.4), '#e63946', rl=2)
+    B(sc, (cx, cy + 16.2, cz), (1.8, 1.5, 1.8), '#e63946', rl=2)
+    return (cx, cy + 9.4, cz + 0.2)
 
-def table(sc, hole):
-    x, z, h = 0.3, 1.8, 1.5 * hole
-    side = (2.8 - h) / 2
-    for d in (-1, 1):
-        B(sc, (x + d * (h / 2 + side / 2), 1.85, z), (side, 0.3, 2.2), '#9c6644', mat='wood')
-        if h > 0.05:
-            B(sc, (x, 1.85, z + d * (h / 2 + (2.2 - h) / 4)), (h, 0.3, (2.2 - h) / 2), '#9c6644', mat='wood')
-            FX(sc, (x + d * h / 2, 1.98, z), (0.14, 0.14, h), '#ff5400', 1.0)
-            FX(sc, (x, 1.98, z + d * h / 2), (h, 0.14, 0.14), '#ff8500', 1.0)
-        for e in (-1, 1):
-            B(sc, (x + d * 1.2, 0.85, z + e * 0.9), (0.25, 1.7, 0.25), '#7f5539', mat='wood', rl=2)
-
-def fan(sc, t):
-    B(sc, (0, 14.4, -2), (0.2, 2, 0.2), '#495057')
-    B(sc, (0, 13.3, -2), (1.1, 0.5, 1.1), '#8d6a4f', rl=3)
-    for k in range(3):
-        a = t * 320 + k * 120
-        r = math.radians(a)
-        B(sc, (math.cos(r) * 1.9, 13.3, -2 - math.sin(r) * 1.9), (2.9, 0.12, 0.7), '#6f4e37', R=rot(a, 0, 0), rl=2)
-
-def aunty(sc, pos, yaw, saree, t, skin='#a8704a'):
-    character(sc, pos, yaw=yaw, pose={'ra': 120, 'rar': -20, 're': 80, 'la': 40 + 30 * math.sin(t * 9)},
-              face='shout', skin=skin, shirt=saree, pants=saree, skirt=saree, hair='none',
-              haircol='#151010', design='tee', shoes='#7a4a24')
-    P = M4(pos, rot(yaw, 0, 0))
-    for p, size, col in (((0, 5.4, -0.1), (1.55, 0.4, 1.5), '#151010'), ((0, 4.7, -0.75), (1.5, 1.2, 0.3), '#151010'),
-                         ((0, 5.1, -1.1), (0.8, 0.8, 0.6), '#151010'), ((0, 5.15, 0.74), (0.16, 0.16, 0.06), '#d00000'),
-                         ((0.95, 4.6, 0.3), (0.25, 0.8, 0.5), '#111111')):
-        sc.add(box(p, size, C(col), parent=P, rl=2))
+def lightning(sc, t, x, z, seed):
+    px = x
+    for s in range(7):
+        nx = x + (hsh(seed + s + int(t * 8)) - 0.5) * 4
+        y = 30 - s * 4.2
+        FX(sc, ((px + nx) / 2, y, z), (abs(nx - px) + 0.4, 0.4, 0.4), '#fff3a0', 1.0)
+        FX(sc, (nx, y - 2.1, z), (0.45, 4.2, 0.45), '#ffffff', 1.0)
+        px = nx
 
 def build_frame(sc, bi, t, bt, p, dur, state):
     if 'static' not in state:
@@ -242,382 +181,336 @@ def build_frame(sc, bi, t, bt, p, dur, state):
     sc.static = state['static']
     i = max(0, min(bi, 11))
 
-    top, bot, amb, sun, fogd = '#3a86d9', '#ffe8c2', 0.58, 0.78, 0.001
-    if i == 5:
-        top, bot, amb = '#5a0f14', '#ff6b35', 0.54
-    elif i in (7, 8):
-        top, bot, amb, sun, fogd = '#1b1016', '#8a3b1f', 0.44, 0.50, 0.006
-    elif i in (10, 11):
-        top, bot, amb, sun = '#241331', '#c65d2e', 0.48, 0.60
-    space = i == 9 and 0.42 < p < 0.66
-    if space:
-        top, bot, amb = '#02030d', '#2b1055', 0.55
+    top, bot, amb, sun, fogd = '#3a86d9', '#bfe6ff', 0.58, 0.85, 0.002
+    if i == 1:
+        top, bot, amb = hexmix('#3a86d9', '#02030d', p * 1.4), hexmix('#bfe6ff', '#14123a', p * 1.2), 0.55
+    elif i in (2, 3, 4, 5, 10):
+        top, bot, amb, sun, fogd = '#7a2e0a', '#ffa43a', 0.50, 0.70, 0.007
+    elif i in (6, 7):
+        top, bot, amb, sun, fogd = '#4a4a0e', '#c9b52a', 0.46, 0.55, 0.009
+    elif i in (8, 9):
+        top, bot, amb, sun, fogd = '#e0a43a', '#fff3c0', 0.68, 0.9, 0.004
+    elif i == 11:
+        top, bot, amb, sun, fogd = '#1a0508', '#a3320f', 0.38, 0.40, 0.009
     sc.sky = (C(top), C(bot))
-    sc.ambient = C((amb, amb * 0.97, amb * 0.98))
+    sc.ambient = C((amb, amb * 0.97, amb * 0.95))
     sc.sun = np.array([-0.4, -1.0, -0.5])
-    sc.suncol = C((sun, sun * 0.93, sun * 0.82))
+    sc.suncol = C((sun, sun * 0.9, sun * 0.78))
     sc.fog = C(bot)
     sc.fogd = fogd
 
-    def shot(a, b, ta, tb, k, fov=55, ox=0.0):
+    def shot(a, b, ta, tb, k, fov=55):
         e = ease(k)
-        pos, tar = mix3(a, b, e), mix3(ta, tb, e)
-        sc.cam = dict(pos=(pos[0] + ox, pos[1], pos[2]), target=(tar[0] + ox, tar[1], tar[2]), fov=fov, roll=0)
+        sc.cam = dict(pos=mix3(a, b, e), target=mix3(ta, tb, e), fov=fov, roll=0)
 
     def light(pos, col, power=2.0, r=14.0):
         sc.lights.append(dict(pos=pos, col=col, I=power, r=r))
 
-    living = i in (0, 2, 4, 5, 8, 10, 11) or (i == 1 and p > 0.68)
-    if living:
-        fan(sc, t)
-        hole = ease((p - 0.45) / 0.3) if i == 10 else (1.0 if i == 11 else 0.0)
-        table(sc, hole)
-
+    amp = 0.0
     if i == 0:
-        sip = ease(p / 0.2) * (1 - ease((p - 0.45) / 0.15))
-        offer = ease((p - 0.62) / 0.2)
-        m = appa(sc, t, sip, 'happy' if 0.2 < p < 0.45 else 'neutral')
-        mug(sc, mix3(m, (0.2, 3.2, 1.6), offer), 0.0, t, 0.35)
-        me(sc, (2.9, 0, 0.6), yaw=-45, face='happy' if p < 0.6 else 'worried',
-           pose={'la': 50 * offer, 'ra': 50 * offer, 'lar': 8, 'rar': 8, 'hy': 4 * math.sin(t * 2)})
-        shot((5, 9, 25), (-1.5, 5.5, 17), (0, 4.5, 0), (-0.5, 3.6, 0), p)
+        rocket(sc, PAD, 0, -8, t, 0, 0.0 if p < 0.7 else (p - 0.7) / 0.3)
+        capsule(sc, PAD, 0, -8)
+        step = math.sin(t * 6)
+        for j, (x, z, yw) in enumerate(((-5, 2, 30), (-7.5, 5, 40), (6, 3, -30))):
+            character(sc, (PAD + x, abs(math.sin(t * 7 + j)) * 0.7, z), yaw=yw, face='happy',
+                      pose={'lar': 140 + 30 * math.sin(t * 9 + j), 'rar': 140 - 30 * math.sin(t * 9 + j)},
+                      shirt=['#e63946', '#2a9d8f', '#f4a261'][j], pants='#2d3142', design='tee')
+        hero(sc, (PAD + 1, 0, 5), yaw=-10, face='happy' if p < 0.6 else 'worried',
+             pose={'ra': 165 + 12 * step, 'rar': 20, 'la': 5, 'hy': 10 * step, 'lean': 0})
+        B(sc, (PAD + 3.2, 0.7, 5), (1.6, 1.3, 0.7), '#c9a227', rl=2)
+        word(sc, '1 DAY', PAD, 17, -6, 0.55, '#ffd60a')
+        light((PAD, 6, 8), '#fff3b0', 1.2, 18)
+        shot((PAD + 12, 7, 26), (PAD + 4, 5.5, 17), (PAD, 5, -2), (PAD, 5, 0), p)
+        if p > 0.7:
+            amp = 0.35 * (p - 0.7) * 3
 
     elif i == 1:
-        if p <= 0.68:
-            inside = ease(p / 0.15)
-            running = 0.15 < p < 0.55
-            mx = (KIT - 2.3, 4.2, -2.0)
-            B(sc, (mx[0], 4.5, -2.9), (4.4, 2.8, 0.3), '#343a40', rl=2)
-            for dy in (-1.3, 1.3):
-                B(sc, (mx[0], 4.5 + dy, -2.0), (4.4, 0.3, 1.9), '#495057', rl=2)
-            for dx in (-2.1, 1.2, 2.1):
-                B(sc, (mx[0] + dx, 4.5, -2.0), (0.3, 2.6, 1.9), '#495057', rl=2)
-            if running:
-                FX(sc, (mx[0] - 0.45, 4.5, -2.7), (2.9, 2.2, 0.1), '#ffd60a', 0.9)
-                light((mx[0], 4.5, 0), '#ffb703', 2.5, 10)
-            ang = t * 4 if running else 0
-            start = (KIT + 0.6, 3.5, 0)
-            out = ease((p - 0.55) / 0.13)
-            seat = (mx[0] - 0.45 + 0.35 * math.cos(ang), 3.9, -1.9 + 0.35 * math.sin(ang))
-            mug(sc, mix3(mix3(start, seat, inside), start, out), 0.25 * out, t, 0.2 + out)
-            B(sc, (mx[0] - 0.45, 3.35, -1.9), (2.0, 0.12, 1.4), '#adb5bd', rl=3)
-            word(sc, str(max(0, int(30 * (1 - clamp((p - 0.15) / 0.4))))).zfill(2) + ' SEC',
-                 KIT - 1.5, 8.2, -2, 0.24, '#80ff72')
-            if p > 0.55:
-                word(sc, 'DING!', KIT + 0.5, 10, -1, 0.3, '#ffd60a')
-            me(sc, (KIT + 2.3, 0, 0), yaw=-85, face='neutral' if p < 0.55 else 'happy',
-               pose=hold(85 if (p < 0.15 or p > 0.55) else 25))
-            shot((5, 7, 19), (-2, 6, 15), (0, 4.5, -1), (-0.5, 4.3, -1), p / 0.68, ox=KIT)
-        else:
-            k = ease((p - 0.68) / 0.25)
-            m = appa(sc, t, 0.0, 'neutral')
-            me(sc, (mix(6, 2.9, k), 0, 0.6), yaw=-60, pose=hold(), face='happy')
-            mug(sc, mix3(loc((mix(6, 2.9, k), 0, 0.6), -60, (0, 3.5, 1.8)), m, ease((k - 0.6) * 2.5)), 0.25, t, 0.8)
-            shot((2, 6, 19), (-1, 5.5, 17), (0, 3.6, 0), (-0.5, 3.6, 0), k)
+        ry = 85 * p * p
+        k = ease((p - 0.5) / 0.5)
+        rocket(sc, PAD, ry, -8, t, k, 1.0 if k < 0.6 else 0.5)
+        hp = capsule(sc, PAD, ry, -8, k)
+        if k > 0.1:
+            flame_dn(sc, hp[0], hp[1] - 0.5, hp[2], 0.8, 10, t, 0.6)
+        s = math.sin(t * 12)
+        hero(sc, hp, yaw=0, face='scared' if p < 0.55 else 'terror', scale=0.9,
+             pose={'la': 160 + 20 * s, 'ra': 160 - 20 * s, 'lar': 20, 'rar': 20, 'll': 15 * s, 'rl': -15 * s,
+                   'hy': 15 * s})
+        for j in range(10):
+            B(sc, (PAD - 12 + 24 * hsh(j), 12 + j * 9, -20 + 14 * hsh(j + 1)), (8 + 6 * hsh(j + 2), 2.5, 5),
+              '#ffffff', rl=3, nocast=True)
+        if k > 0:
+            for j in range(26):
+                q = (t * 2 + hsh(j)) % 1
+                FX(sc, (PAD + (hsh(j + 1) - 0.5) * 10, ry + 3 + (hsh(j + 2) - 0.5) * 6 - q * 3, -8 + (hsh(j + 3) - 0.5) * 6),
+                   (0.25, 0.25, 0.25), '#ffd000', 1.0)
+        light((PAD, ry + 2, -3), '#ff8500', 2.5, 18)
+        shot((PAD + 15, ry + 5, 20), (PAD + 14, ry + 9, 20), (PAD, ry + 6, -8), (PAD, ry + 11, -8), 1.0 if p > 0 else 0)
+        amp = 0.55
 
     elif i == 2:
-        sip = ease(p / 0.25) * (1 - ease((p - 0.55) / 0.2))
-        blink = 0.4 < p < 0.48
-        m = appa(sc, t, sip, 'happy' if blink else 'neutral')
-        mug(sc, m, 0.25, t, 0.6)
-        me(sc, (2.9, 0, 0.8), yaw=-55, face='happy' if p < 0.6 else 'sad',
-           pose={'lean': 14 * ease(p * 2) * (1 - ease((p - 0.65) * 5)), 'lar': 8, 'rar': 8})
-        level = 0.25 * ease(p * 3)
-        B(sc, (4.6, 5.0, -1), (0.7, 4.2, 0.4), '#f8f9fa', rl=3)
-        FX(sc, (4.6, 3.1 + 2 * level, -0.7), (0.3, 0.2 + 4 * level, 0.1), '#e63946')
-        B(sc, (4.6, 2.8, -0.9), (1.1, 1.1, 0.6), '#e63946', rl=3, emit=0.3)
-        shot((-7, 5, 18), (-4, 5, 15), (0, 3.5, 0), (-1, 4, 0), p)
+        land = ease(p / 0.35)
+        ly = mix(16, 0, land)
+        lx, lz = VEN - 3.5, -3
+        for dx in (-1.8, 1.8):
+            for dz in (-1.8, 1.8):
+                B(sc, (lx + dx, ly + 1.0, lz + dz), (0.4, 2.2, 0.4), '#adb5bd', R=rot(0, dz * 6, -dx * 8), rl=2)
+                B(sc, (lx + dx * 1.35, ly + 0.15, lz + dz * 1.35), (1.2, 0.3, 1.2), '#6c757d', rl=2)
+        B(sc, (lx, ly + 3.4, lz), (4, 3, 4), '#d9d9d9', rl=2)
+        B(sc, (lx, ly + 2.0, lz), (4.1, 0.6, 4.1), '#e9c46a', rl=2)
+        B(sc, (lx, ly + 5.3, lz), (2.4, 1, 2.4), '#adb5bd', rl=2)
+        FX(sc, (lx, ly + 3.4, lz + 2.05), (1.4, 1.8, 0.1), '#90e0ef', 0.6)
+        if p < 0.35:
+            flame_dn(sc, lx, ly + 1.8, lz, 1.2 * (1 - land) + 0.2, 28, t, 1.6)
+            light((lx, 2, lz + 2), '#ff8500', 2.5, 16)
+        w = ease((p - 0.35) / 0.65)
+        if p > 0.3:
+            st = math.sin(t * 9) * 28
+            hero(sc, (lx + 0.5 + 4 * w, 0, lz + 2 + 8 * w), yaw=20 * (1 - w), face='worried',
+                 pose={'ll': st, 'rl': -st, 'la': -st * 0.6, 'ra': st * 0.6, 'hp': -8})
+        if int(t * 4) % 5 == 0:
+            lightning(sc, t, VEN + 12 + 6 * hsh(int(t * 4)), -22, bi)
+            light((VEN + 10, 20, -10), '#fff3a0', 3.0, 40)
+        for j in range(24):
+            q = (t * 0.5 + hsh(j)) % 1
+            FX(sc, (VEN - 14 + 28 * hsh(j + 1), 1 + q * 8, -4 + 10 * hsh(j + 2)), (0.2, 0.2, 0.2), '#ffb347', 0.8)
+        light((VEN - 26, 16, -30), '#ff5400', 3.0, 40)
+        shot((VEN + 10, 5, 22), (VEN + 3, 4.5, 17), (VEN - 1, 3.5, 0), (VEN + 1, 4, 4), p)
+        if p < 0.35 and p > 0.28:
+            amp = 0.6
 
     elif i == 3:
-        carry = ease((p - 0.55) / 0.35)
-        pot = (KIT - 2.0, 3.9, -2.0)
-        B(sc, (KIT - 2, 3.2, -2), (3, 0.25, 2), '#141414', rl=2)
-        flames(sc, KIT - 2, 3.25, -1.2, 0.55 if p < 0.55 else 0.3, 30, t, 2.6, blue=p < 0.25)
-        light((KIT - 2, 4, 0), '#ff6b00', 2.2 + math.sin(t * 20) * 0.4, 12)
-        if p <= 0.55:
-            mug(sc, pot, 0.45 * ease(p * 2), t, 1.0 + p, 1.4)
-            for j in range(22):
-                q = (t * 1.6 + hsh(j)) % 1
-                d = 0.12 + 0.25 * math.sin(q * 3.14)
-                B(sc, (pot[0] + (hsh(j + 4) - 0.5) * 1.4, pot[1] + 0.75 + q * 1.8 * hsh(j + 2), pot[2] + (hsh(j + 6) - 0.5)),
-                  (d, d, d), '#d9ed92' if j % 2 else '#b5e48c', rl=3, emit=0.5)
-            me(sc, (KIT + 2, 0, -0.2), yaw=-80, face='happy' if p < 0.35 else 'worried',
-               pose={'ra': 70, 'la': 20, 'lean': 6})
-            word(sc, 'HIGH', KIT - 1.5, 8.5, -2, 0.3, '#ff4800')
-        else:
-            hop = abs(math.sin(t * 13)) * 0.7
-            pos = (mix(KIT + 2, KIT - 0.5, carry), hop, mix(-0.2, 3, carry))
-            me(sc, pos, yaw=mix(-80, 10, carry), face='terror',
-               pose=hold(82, ll=35 * math.sin(t * 13), rl=-35 * math.sin(t * 13), lk=25, rk=25))
-            hand = loc(pos, mix(-80, 10, carry), (0, 3.5, 1.8))
-            mug(sc, hand, 0.45, t, 1.6)
-            for d in (-0.75, 0.75):
-                flames(sc, hand[0] + d, hand[1] - 0.3, hand[2], 0.25, 8, t + d, 0.3)
-        shot((4, 8, 19), (1, 6, 18), (0, 4.5, -1), (0, 3.5, 1), p, ox=KIT)
+        m = ease((p - 0.3) / 0.5)
+        lvl = ease(p * 1.1)
+        thermo(sc, VEN - 5, 0, 1, lvl)
+        word(sc, '465 C', VEN - 0.5, 9.5, -1, 0.4, '#ff4800')
+        hs = (VEN + 0.5, 0, 3)
+        hero(sc, hs, yaw=-10, face='scared' if p < 0.6 else 'terror',
+             pose={'la': 150 + 20 * math.sin(t * 11), 'ra': -20, 'lar': 30, 'hp': -12, 'lean': -5,
+                   'hy': 18 * math.sin(t * 3)})
+        for j in range(8):
+            q = (t * 1.3 + hsh(j)) % 1
+            FX(sc, (hs[0] + (hsh(j + 1) - 0.5) * 3.4, 5.2 - q * 4.5, hs[2] + 1.0), (0.14, 0.3, 0.1), '#7fdbff', 0.8)
+        for j in range(34):
+            q = (t * 0.7 + hsh(j + 20)) % 1
+            FX(sc, (VEN - 9 + 18 * hsh(j + 21), 0.3 + q * 7, -3 + 7 * hsh(j + 22)), (0.25, 0.7, 0.1), '#ff8500', 0.6)
+        B(sc, (VEN + 5.5, 0.4 * (1 - m) + 0.08, 0), (2.4 + 3.0 * m, 0.8 * (1 - m) + 0.16, 1.2 + 1.6 * m), '#8d99ae',
+          rl=2, emit=0.4 * m)
+        FX(sc, (VEN + 5.5, 0.06, 0), (3.5 * m + 0.01, 0.05, 2.6 * m + 0.01), '#cfd8e3', 0.6)
+        light((VEN, 6, 6), '#ff6b00', 2.0, 20)
+        shot((VEN + 11, 6, 20), (VEN + 4, 5, 15), (VEN, 4, 1), (VEN + 1, 4, 2), p)
+        if 0.3 < p < 0.4:
+            amp = 0.3
 
     elif i == 4:
-        sip = ease(p / 0.3) * (1 - ease((p - 0.65) / 0.2))
-        m = appa(sc, t, sip, 'happy' if p > 0.72 else 'neutral', finger=ease((p - 0.75) / 0.15) * 0.5)
-        mug(sc, m, 0.45, t, 1.4)
-        me(sc, (mix(3.4, 2.3, ease(p)), 0, 1), yaw=-60, face='terror' if p > 0.3 else 'worried',
-           pose={'lean': 22 * ease(p * 1.5), 'la': -20, 'ra': -20, 'hp': 5})
-        for j in range(5):
-            FX(sc, (2.6 + j * 0.3, 5.8 - ((t * 1.2 + j * 0.2) % 1) * 1.5, 1.6), (0.14, 0.28, 0.14), '#4cc9f0', 0.6)
-        shot((3, 2.5, 18), (-1, 3, 14.5), (-0.5, 4, 0), (-1.2, 4.2, 0), p)
+        press = ease(p * 1.6)
+        hx = VEN
+        cr = 1 - 0.45 * press
+        B(sc, (VEN - 9, 1.6 * cr, -4), (4, 3.2 * cr, 4), '#d9d9d9', rl=2)
+        for j in range(8):
+            a = j * 0.785 + 0.3
+            xx, zz = VEN + math.cos(a) * 5.5, 3 + math.sin(a) * 3.4
+            q = (t * 2.4 + j / 8.0) % 1
+            y = 14 - q * 11.5
+            B(sc, (xx, y + 1.4, zz), (0.7, 2.0, 0.7), '#ff3b3b', rl=2, emit=0.7, nocast=True)
+            B(sc, (xx, y, zz), (1.6, 0.9, 1.6), '#ff3b3b', rl=2, emit=0.7, nocast=True)
+        hero(sc, (hx, -0.8 * press, 3), yaw=0, face='terror', scale=1 - 0.1 * press,
+             pose={'lk': 70 * press, 'rk': 70 * press, 'll': 40 * press, 'rl': 40 * press, 'lean': 25 * press,
+                   'hp': 22 * press, 'la': 160, 'ra': 160, 'le': 100 * press, 're': 100 * press})
+        word(sc, '90X', VEN, 12.5, -1, 0.5, '#ff3b3b')
+        for j in range(18):
+            a = j * 0.349
+            FX(sc, (hx + math.cos(a) * 3.8, 0.1, 3 + math.sin(a) * 3.8), (0.5, 0.2, 0.5), '#8a3b12', 0.6)
+        light((hx, 8, 8), '#ff3b3b', 1.5 + math.sin(t * 8) * 0.5, 20)
+        shot((VEN + 9, 3, 19), (VEN + 3, 5, 15), (hx, 3.5, 3), (hx, 2.4, 3), p, 56)
+        amp = 0.25 * press
 
     elif i == 5:
-        m = appa(sc, t, 0.0, 'happy')
-        mug(sc, m, 0.45, t, 1.0)
-        jump = abs(math.sin(t * 8)) * 1.1
-        me(sc, (2.8, jump, 0.8), yaw=-25, face='shout',
-           pose={'lar': 130 + 35 * math.sin(t * 17), 'rar': 130 - 35 * math.sin(t * 17),
-                 'll': 30 * math.sin(t * 8), 'rl': -30 * math.sin(t * 8), 'lean': -8})
+        fall = ease((p - 0.45) / 0.35)
+        sw = math.sin(t * 5) * (1 - fall)
+        hero(sc, (VEN, -0.2 * fall, 3), yaw=0 + 90 * fall, face='terror' if p < 0.45 else 'sad',
+             pose={'la': 120 * (1 - fall), 'ra': 120 * (1 - fall), 'le': 80, 'lean': 10 + 70 * fall + 12 * sw,
+                   'hy': 25 * sw, 'hp': 10 + 20 * fall, 'll': 10 * sw, 'rl': -10 * sw})
+        for j in range(40):
+            q = (t * 0.5 + hsh(j)) % 1
+            a = hsh(j + 5) * 6.28 + t
+            d = 0.25 + 0.9 * math.sin(q * 3.14)
+            B(sc, (VEN + math.cos(a) * (1 + q * 5), 0.4 + q * 5.5 * (1 - 0.6 * fall), 3 + math.sin(a) * (1 + q * 3)),
+              (d, d, d), '#b8e986' if j % 2 else '#7ec850', rl=3, emit=0.35, nocast=True)
+        word(sc, 'CO2', VEN, 10.5, 0, 0.5, '#b8e986')
         for k in range(3):
-            a = t * 4 + k * 2.1
-            cx, cy = 2.8 + math.cos(a) * 2, 7.4 + jump + math.sin(a) * 0.5
-            for r in (45, -45):
-                FX(sc, (cx, cy, 0.8), (1.0, 0.24, 0.24), '#ff003c', 1.0, R=rot(0, 0, r))
-        if p > 0.5:
-            tongue = loc(APPA, 25, (0, 4.15, 0.95))
-            B(sc, tongue, (0.55, 0.18, 0.8), '#ced4da', rl=3, emit=0.45)
-            glint = 0.5 + 0.35 * math.sin(t * 14)
-            for r in (0, 90):
-                FX(sc, (tongue[0] + 0.35, tongue[1] + 0.25, tongue[2] + 0.5), (glint, 0.09, 0.09), '#ffffff', 1.0, R=rot(0, 0, r))
-        light((3, 7, 4), '#ff003c', 2.0 + math.sin(t * 18), 14)
-        if p < 0.5:
-            shot((3, 5, 17), (4, 4, 14), (1.5, 4.5, 0), (2, 5, 0), p * 2)
-        else:
-            shot((-6, 5, 14), (-4, 5, 13), (-1.2, 4, 0), (-1.5, 4.2, 0), (p - 0.5) * 2)
+            if p > 0.5 + k * 0.1:
+                B(sc, (VEN - 2 + k * 2, 8 + 0.3 * math.sin(t * 3 + k), 3), (0.5, 0.5, 0.5), '#ffffff', emit=0.8)
+        light((VEN, 5, 6), '#7ec850', 1.8, 14)
+        shot((VEN - 8, 4, 16), (VEN - 3, 3.5, 13.5), (VEN, 3.5, 3), (VEN, 2, 3), p)
 
     elif i == 6:
-        heat = 0.45 + 0.55 * ease(p * 1.3)
-        cup = (KIT - 2.4, 3.65, -1.6)
-        mug(sc, cup, heat, t, 1.5, 1.2)
-        pos = (KIT + 1.8, 0, -0.4)
-        me(sc, pos, yaw=-100, face='shout', pose=hold(84, ll=18, rl=-18, lean=6))
-        for d in (-0.3, 0.3):
-            B(sc, (KIT + 1.8 + d * 0.9, 5.0, 0.35), (0.5, 0.4, 0.15), '#222222', rl=2)
-        B(sc, (KIT + 0.3, 3.55, -0.9), (1.4, 0.9, 0.9), '#d00000', rl=3)
-        B(sc, (KIT - 0.6, 3.75, -1.15), (0.8, 0.3, 0.3), '#adb5bd', rl=2)
-        for j in range(30):
-            q = (t * 4 + hsh(j)) % 1
-            x = mix(KIT - 1.0, KIT - 2.3, q)
-            d = 0.18 + 0.55 * q
-            FX(sc, (x, mix(3.75, 3.65, q) + (hsh(j + 1) - 0.5) * q, -1.3 - 0.3 * q), (d, d * 0.7, d),
-               '#caf0f8' if q < 0.3 else ('#0096ff' if q < 0.65 else '#ff8500'), 1.0, R=rot(j * 30, 0, j * 20))
-        for j in range(26):
-            q = (t * 1.5 + hsh(j + 40)) % 1
-            a = hsh(j + 41) * 6.28
-            FX(sc, (cup[0] + math.cos(a) * q * 3.5, cup[1] + math.sin(q * 3.14) * 2.5, cup[2] + math.sin(a) * q * 2),
-               (0.14, 0.14, 0.14), '#ffd000', 1.0)
-        light((cup[0], 4.5, 0.5), '#ff7b00', 1.5 + 2.5 * heat, 12)
-        shot((5, 6.5, 18), (-2.5, 5, 13.5), (-0.5, 3.8, -1), (-1.2, 3.8, -1), p)
+        evap = 1 - ease((p - 0.35) / 0.2)
+        yend = 6.0 * evap
+        for j in range(80):
+            q = (t * 1.6 + hsh(j)) % 1
+            x, z = VEN - 10 + 20 * hsh(j + 1), -3 + 12 * hsh(j + 2)
+            y = 22 - q * (22 - yend)
+            FX(sc, (x, y, z), (0.1, 1.4, 0.1), '#b6ff3c', 1.0)
+            if q > 0.93:
+                FX(sc, (x, yend + 0.2, z), (0.7, 0.3, 0.7), '#ffffff' if yend > 1 else '#caff7a', 0.7)
+        d = ease((p - 0.45) / 0.35)
+        hero(sc, (VEN, 0, 3), face='worried' if p < 0.45 else ('scared' if p < 0.8 else 'terror'),
+             pose={'ra': 70, 'ra': 150, 'la': 10, 'hp': -10, 'hy': 12 * math.sin(t * 4), 'll': 10 * d * math.sin(t * 15),
+                   'rl': -10 * d * math.sin(t * 15)})
+        cs = 1 - 0.92 * d
+        B(sc, (VEN, 7.2, 3), (6 * cs, 0.5, 6 * cs), '#e63946', rl=2)
+        B(sc, (VEN, 6.5, 3), (0.2, 1.8, 0.2), '#495057')
+        for j in range(5):
+            FX(sc, (VEN - 1.8 + 0.9 * j, 7.5, 3 + 0.7 * math.sin(j * 2)), (0.35 * d, 0.1, 0.35 * d), '#2d1a05', 1.0)
+        for j in range(10):
+            q = (t * 1.3 + hsh(j + 50)) % 1
+            if d > 0.1:
+                FX(sc, (VEN - 1.5 + 3 * hsh(j + 51), 6.8 - q * 6.0, 3.3), (0.2, 0.4, 0.2), '#b6ff3c', 1.0)
+        smoke(sc, VEN, 0.5, 3, t, 0.5 * d, 10, 4, '#cfe68a')
+        light((VEN, 9, 8), '#b6ff3c', 2.0, 18)
+        shot((VEN + 8, 6, 18), (VEN - 3, 5, 15), (VEN, 4.5, 3), (VEN, 4, 3), p, 56)
 
     elif i == 7:
-        if p <= 0.6:
-            for side in (-1, 1):
-                for k in range(6):
-                    x = KIT + 6 + side * (2.4 + 0.15 * math.sin(t * 4 + k))
-                    B(sc, (x, 9.9 - k * 0.95, -5.4), (1.5, 1.0, 0.3), '#c1121f' if k < 4 else '#2b0a0a', mat='curtain')
-                flames(sc, KIT + 6 + side * 2.4, 4.5 + 2 * (1 - ease(p * 2)), -5, 1.0, 24, t + side, 1.6)
-            flash = int(t * 6) % 2 == 0
-            B(sc, (KIT - 1, 12.6, -5.6), (1.8, 1.8, 0.7), '#ffffff', rl=3)
-            FX(sc, (KIT - 1, 12.6, -5.1), (0.8, 0.8, 0.3), '#ff0000' if flash else '#5c0000', 1.0 if flash else 0.2)
-            for k in range(3):
-                r = 1.4 + ((t * 2 + k / 3) % 1) * 2.5
-                for d in (-1, 1):
-                    FX(sc, (KIT - 1 + d * r, 12.6, -5.3), (0.15, 0.9, 0.1), '#ff4d4d', 0.8)
-            smoke(sc, KIT, 6, -3, t, ease(p * 2.5) * 0.9, 34, 14)
-            run = math.sin(t * 4.5)
-            step = math.sin(t * 14) * 40
-            me(sc, (KIT + run * 3.5, 0, 1.5), yaw=80 if math.cos(t * 4.5) > 0 else -80, face='terror',
-               pose={'ll': step, 'rl': -step, 'lar': 150, 'rar': 150})
-            light((KIT + 6, 7, -2), '#ff4800', 3.0, 16)
-            if flash:
-                light((KIT - 1, 11, -2), '#ff0000', 2.5, 14)
-            shot((-4, 8, 20), (3, 7, 18), (0, 6.5, -2), (1, 6, -2), p / 0.6, 58, ox=KIT)
-        else:
-            flames(sc, STREET + 3, 5, -3.5, 1.2, 36, t, 4)
-            smoke(sc, STREET + 3, 7.5, -3, t, 1.0, 30, 5)
-            aunty(sc, (STREET - 3.2, 0, 4), 35, '#e91e63', t)
-            aunty(sc, (STREET + 0.3, 0, 6), 5, '#00a896', t + 1, '#8a5a3a')
-            character(sc, (STREET + 3.8, 0, 4), yaw=-30, pose={'ra': 130, 're': 90, 'la': 60}, face='shout',
-                      skin='#8a5a3a', shirt='#f8f9fa', pants='#457b9d', hair='none', design='tank', shoes='#7a4a24')
-            B(sc, (STREET + 3.8, 2.6, 4.6), (1.6, 1.0, 0.6), '#f8f9fa', rl=3)
-            car = mix(STREET + 20, STREET + 4, ease((p - 0.6) / 0.3))
-            B(sc, (car, 1.3, 9), (5.6, 1.4, 2.6), '#f8f9fa', rl=2)
-            B(sc, (car + 0.4, 2.5, 9), (3, 1.2, 2.4), '#1d3557', rl=2)
-            for d in (-1.8, 1.8):
-                B(sc, (car + d, 0.65, 10.3), (1.2, 1.2, 0.5), '#111111', rl=3)
-            red = int(t * 8) % 2 == 0
-            FX(sc, (car - 0.2, 3.3, 9), (0.8, 0.4, 0.8), '#ff0000' if red else '#330000', 1.0)
-            FX(sc, (car + 1.0, 3.3, 9), (0.8, 0.4, 0.8), '#002b80' if red else '#2f6bff', 1.0)
-            light((car, 4, 11), '#ff0000' if red else '#2f6bff', 2.8, 16)
-            shot((-3, 8, 25), (3, 6, 23), (0, 5, 0), (0.5, 4, 3), (p - 0.6) / 0.4, 58, ox=STREET)
+        hop = abs(math.sin(t * 8)) * 0.9
+        s = math.sin(t * 8)
+        hx = VEN + math.sin(t * 2) * 1.2
+        hero(sc, (hx, hop, 3), yaw=15 * s, face='terror',
+             pose={'ll': -45 * (1 if s > 0 else 0), 'rl': -45 * (1 if s < 0 else 0), 'lk': 60 * (1 if s > 0 else 0),
+                   'rk': 60 * (1 if s < 0 else 0), 'la': 150 * s, 'ra': -150 * s, 'lar': 40, 'rar': 40, 'lean': 8})
+        for n, d in enumerate((-0.55, 0.55)):
+            gone = ease((p - 0.1 - n * 0.2) / 0.5)
+            B(sc, (hx + d * 3 * gone, 0.25 + 6 * gone * (1 - gone), 3 + 4 * gone), (0.9 * (1 - gone) + 0.05, 0.5 * (1 - gone) + 0.05, 1.3 * (1 - gone) + 0.05),
+              '#1b1b1f', R=rot(gone * 600, gone * 300, 0), rl=2, emit=0.3 * gone)
+        for j in range(26):
+            q = (t * 1.4 + hsh(j)) % 1
+            B(sc, (hx + (hsh(j + 1) - 0.5) * 2.6, 3.5 - q * 3.4 + hop, 3.5 + (hsh(j + 2) - 0.5) * 1.2), (0.3, 0.3, 0.3),
+              '#ff8500' if j % 2 else '#ffd000', rl=3, emit=0.9, nocast=True)
+        smoke(sc, hx, 3 + hop, 3, t, 0.6, 16, 2.2, '#3a3a3a')
+        FX(sc, (hx, 0.06, 3), (3.6 * ease(p * 3) + 0.01, 0.05, 3.2 * ease(p * 3) + 0.01), '#ff4d00', 1.0)
+        light((hx, 3, 6), '#ff6b00', 2.8, 14)
+        shot((VEN - 3, 3.5, 18), (VEN + 5, 5.5, 15), (VEN, 3, 3), (VEN, 3.5, 3), p, 55)
+        amp = 0.25 + 0.2 * math.sin(t * 8)
 
     elif i == 8:
-        for k in range(9):
-            B(sc, (-10 + k * 2.5, 12.4 - (1.6 * ease((p - 0.6) * 3) if k == 6 else 0), -4.8), (2.4, 0.5, 2),
-              '#3b1f12', R=rot(0, 0, 30 * ease((p - 0.6) * 3) if k == 6 else 0), mat='wood')
-            flames(sc, -10 + k * 2.5, 12.7, -4.2, 0.8, 9, t + k, 2.2)
-        for j in range(30):
-            q = (t * 0.5 + hsh(j)) % 1
-            FX(sc, (-8 + 16 * hsh(j + 1), 12 * (1 - q), -4 + 7 * hsh(j + 2)), (0.16, 0.16, 0.16), '#ff8500', 1.0)
-        smoke(sc, 0, 8, -3, t, 0.7, 20, 18)
-        sip = ease(p / 0.25) * (1 - ease((p - 0.5) / 0.2))
-        m = appa(sc, t, sip, 'happy', finger=ease((p - 0.68) / 0.12))
-        mug(sc, m, 0.9, t, 1.5)
-        cough = max(0, math.sin(t * 9))
-        me(sc, (3, 0, 0.5), yaw=-35, face='tears', pose={'lean': 12 + 15 * cough, 'ra': 100, 're': 110, 'la': 15})
-        if p > 0.68:
-            word(sc, '1 MIN', -0.5, 9.5, 0, 0.3, '#ffd60a')
-        light((0, 11, 0), '#ff4800', 2.8 + math.sin(t * 17) * 0.5, 20)
-        shot((5, 4, 21), (-2, 5, 18), (0, 6, -1), (-0.8, 4.8, 0), p, 57)
+        sway = math.sin(t * 1.5) * 0.3
+        for j in (-1, 0, 1):
+            bx, by = CLD + j * 3.4 + sway, 12 + 0.4 * math.sin(t * 2 + j)
+            B(sc, (bx, by, 0), (3.6, 4.2, 3.6), ['#e63946', '#ffd60a', '#4cc9f0'][j + 1], rl=3)
+            B(sc, (bx, by - 2.4, 0), (1.2, 0.6, 1.2), '#8d6a4f', rl=2)
+            for s in range(1, 8):
+                k = s / 8.0
+                B(sc, (mix(CLD + j * 2.6, bx, k), mix(2.8, by - 2.2, k), mix(j * 0.8, 0, k)), (0.1, 0.1, 0.1), '#e9ecef')
+        cheer = abs(math.sin(t * 5))
+        hero(sc, (CLD, cheer * 0.5, 1.5), yaw=0, face='happy' if p < 0.8 else 'worried',
+             pose={'lar': 150 + 15 * math.sin(t * 8), 'rar': 150 - 15 * math.sin(t * 8), 'll': 10, 'rl': -10})
+        thermo(sc, CLD + 4.6, 0, 0.5, 0.18)
+        word(sc, '30 C', CLD + 0.5, 8.5, 0, 0.4, '#80ff72')
+        if p > 0.5:
+            word(sc, 'SAFE?', CLD, 20, -2, 0.55, '#ffffff')
+        a = 0.2 + 0.7 * p
+        shot((CLD + 16 * math.sin(a), 6, 16 * math.cos(a)), (CLD + 13 * math.sin(a + 0.4), 5.5, 16 * math.cos(a + 0.4)),
+             (CLD, 4.5, 0), (CLD, 5, 0), 1.0)
+        for j in range(12):
+            q = (t * 0.3 + hsh(j)) % 1
+            FX(sc, (CLD - 14 + 28 * hsh(j + 1), 1 + q * 14, -4 + 8 * hsh(j + 2)), (0.15, 0.15, 0.15), '#ffffff', 0.7)
 
     elif i == 9:
-        lift = ease((p - 0.14) / 0.3)
-        if p < 0.42:
-            ry = lift * lift * 34
-            rx = YARD - 1.5 + math.sin(t * 50) * 0.06 * (1 - lift)
-            B(sc, (rx, ry + 3.8, 0), (1.9, 5, 1.9), '#f8f9fa', rl=3)
-            B(sc, (rx, ry + 6.7, 0), (1.3, 1.0, 1.3), '#e63946', rl=3)
-            B(sc, (rx, ry + 7.5, 0), (0.6, 0.8, 0.6), '#e63946', rl=2)
-            for d in (-1.2, 1.2):
-                B(sc, (rx + d, ry + 1.8, 0), (0.6, 2, 1.2), '#e63946', R=rot(0, 0, d * 15), rl=2)
-            mug(sc, (rx + 0.2, ry + 3.6, 1.45), 0.9, t, 0.6)
-            for dy in (3.0, 4.2):
-                B(sc, (rx, ry + dy, 0), (2.1, 0.22, 2.1), '#6c757d', rl=2)
-            if p > 0.12:
-                flames(sc, rx, ry + 1.2, 0, -1.0, 40, t, 1.2)
-                smoke(sc, rx, 0, 1, t * 3, lift, 30, 9)
-                light((rx, ry + 1, 3), '#ff8500', 3.0, 16)
-            me(sc, (YARD + 2.6, 0, 1), yaw=-30, face='shout' if p > 0.12 else 'worried',
-               pose={'la': 40, 'ra': 150 if p > 0.12 else 60, 'hp': 10, 'lean': -10 * lift})
-            shot((4, 5, 22), (2, 4, 25), (0, 4, 0), (-1, 4 + ry * 0.7, 0), p / 0.42, 58, ox=YARD)
-        elif p < 0.66:
-            k = (p - 0.42) / 0.24
-            pulse = 13 + math.sin(t * 8) * 0.4
-            B(sc, (YARD, 60, -18), (pulse, pulse, pulse), '#ffb000', rl=3, emit=1.0, nocast=True)
-            for j in range(20):
-                a = j * 0.314 + t * 0.7
-                r = 9 + math.sin(t * 6 + j) * 1.2
-                FX(sc, (YARD + math.cos(a) * r, 60 + math.sin(a) * r, -18), (2.6, 0.6, 0.5), '#ff6d00', 1.0,
-                   R=rot(0, 0, math.degrees(a)))
-            for j in range(60):
-                FX(sc, (YARD - 25 + 50 * hsh(j), 35 + 50 * hsh(j + 80), -26), (0.18, 0.18, 0.18), '#ffffff', 1.0)
-            go = ease(k / 0.7)
-            px, py, pz = YARD - 7 * (1 - go), mix(46, 59, go), mix(2, -10, go)
-            if k < 0.72:
-                B(sc, (px, py, pz), (1.3, 3.2, 1.3), '#f8f9fa', R=rot(0, 0, -35), rl=3)
-                mug(sc, (px + 0.9, py, pz + 0.9), 1.0, t, 0.3)
-                flames(sc, px - 1.2, py - 2.6, pz, 0.8, 24, t, 1.0)
-            else:
-                for j in range(30):
-                    a, r = j * 0.21, (k - 0.72) * 40
-                    FX(sc, (YARD + math.cos(a) * r, 59 + math.sin(a) * r, -9), (0.8, 0.8, 0.8), '#ffea00', 1.0)
-            shot((0, 55, 26), (0, 60, 18), (-1, 55, -10), (0, 59, -16), k, 58, ox=YARD)
-        else:
-            fall = clamp((p - 0.66) / 0.2)
-            caught = p >= 0.86
-            slide = ease((p - 0.86) / 0.1)
-            pos = (YARD - slide * 1.5, 0, 0)
-            me(sc, pos, yaw=0, face='terror' if not caught else 'happy',
-               pose=hold(mix(150, 80, fall), lk=25 * slide, rk=25 * slide, ll=25 * slide, rl=-20 * slide, hp=8))
-            hand = (pos[0], 3.5, 1.8)
-            cup = hand if caught else (mix(YARD + 6, hand[0], fall), mix(26, 3.5, fall), hand[2])
-            mug(sc, cup, 1.0, t, 1.6, 1.25)
-            if not caught:
-                for j in range(30):
-                    q = j / 30
-                    d = 1.4 * (1 - q)
-                    FX(sc, (cup[0] + q * 7 + (hsh(j + int(t * 12)) - 0.5) * q, cup[1] + q * 24 * (1 - fall * 0.5) + 0.5,
-                            cup[2]), (d, d, d), ['#ffea00', '#ff8500', '#ff4800'][j % 3], 1.0, R=rot(j * 40, 0, 45))
-            else:
-                for j in range(24):
-                    a, r = j * 0.262, (p - 0.86) * 45
-                    FX(sc, (hand[0] + math.cos(a) * r, 0.2, hand[2] + math.sin(a) * r), (0.5, 0.3, 0.5), '#ffcf70', 0.9)
-            light((cup[0], cup[1], 3), '#ff8500', 3.0, 16)
-            shot((5, 4, 22), (-3, 5, 16), (0, 8, 0), (-1, 3.6, 0), (p - 0.66) / 0.3, 58, ox=YARD)
+        ws = ease(p * 2)
+        for j in range(70):
+            x = CLD - 28 + ((t * (55 + 35 * hsh(j)) + hsh(j + 1) * 60) % 60)
+            FX(sc, (x, 1 + hsh(j + 2) * 15, -8 + hsh(j + 3) * 20), (3 + 5 * hsh(j + 4), 0.1, 0.1), '#ffffff', 0.9)
+        for j in range(8):
+            x = CLD - 28 + ((t * 40 * (0.6 + hsh(j)) + hsh(j + 9) * 60) % 60)
+            B(sc, (x, 3 + 8 * hsh(j + 10), -3 + 8 * hsh(j + 11)), (0.9, 0.5, 0.9), '#6c757d',
+              R=rot(t * 200 + j * 40, t * 150, 0), rl=2)
+        for j in (-1, 0, 1):
+            if j == 0 and p > 0.7:
+                continue
+            bx = CLD + j * 3.4 + ws * 5
+            by = 11 - ws * 1.6 + 0.4 * math.sin(t * 9 + j)
+            B(sc, (bx, by, 0), (3.6, 4.2, 3.6), ['#e63946', '#ffd60a', '#4cc9f0'][j + 1], rl=3, R=rot(0, 0, -ws * 25))
+            for s in range(1, 8):
+                k = s / 8.0
+                B(sc, (mix(CLD + j * 2.6, bx, k) + math.sin(t * 20) * 0.1, mix(2.8, by - 2.2, k), mix(j * 0.8, 0, k)),
+                  (0.1, 0.1, 0.1), '#e9ecef')
+        if p > 0.7:
+            for j in range(14):
+                a = j * 0.449
+                FX(sc, (CLD + (p - 0.7) * 30 * math.cos(a) * 0.4, 12 + math.sin(a) * (p - 0.7) * 20, 0), (0.6, 0.6, 0.6), '#ffd60a', 1.0)
+        s = math.sin(t * 14)
+        hero(sc, (CLD - 3.0, 0.7 + 0.35 * s, 2.5), yaw=90, face='terror',
+             pose={'la': 175, 'ra': 175, 'll': 55 * s, 'rl': -55 * s, 'lk': 30, 'rk': 30, 'lean': -35, 'hy': 20 * s})
+        B(sc, (CLD - 3.0, 5.4, 2.5), (0.3, 0.3, 3.2), '#e63946', rl=2)
+        tx = CLD - 16 + p * 38
+        character(sc, (tx, 3 + 2 * math.sin(p * 7), 5), yaw=p * 1080, face='scared', shirt='#ffd60a', pants='#2d3142',
+                  design='tee', pose={'la': 160 * math.sin(t * 9), 'ra': -160 * math.sin(t * 9), 'll': 50 * math.sin(t * 7),
+                                      'rl': -50 * math.sin(t * 7)})
+        word(sc, '350', CLD, 16, -4, 0.55, '#ff4d6d')
+        shot((CLD + 12, 5, 17), (CLD + 5, 5, 14), (CLD - 2, 3.5, 2), (CLD, 4, 2), p, 57)
+        amp = 0.5
 
     elif i == 10:
-        k = ease(p / 0.3)
-        sink = ease((p - 0.48) / 0.35)
-        pos = (mix(8, 4.3, k), 0, 1.8)
-        step = math.sin(t * 9) * 25 * (1 - k)
-        me(sc, pos, yaw=-90, face='terror' if p > 0.5 else 'worried',
-           pose=hold(78, ll=step, rl=-step, lean=8 + 10 * ease((p - 0.3) * 6)))
-        hand = loc(pos, -90, (0, 3.4, 1.7))
-        release = ease((p - 0.42) / 0.12)
-        cup = mix3((hand[0] - 2.2 * k, 2.9, 1.8), (0.3, 2.5, 1.8), ease((p - 0.25) / 0.15))
-        cup = (cup[0], mix(cup[1], 0.5, sink), cup[2])
-        mug(sc, cup, 1.0, t, 1.3)
-        tip = mix3((cup[0] + 0.4, cup[1], cup[2]), (hand[0] - 1.2, 3.0, 1.8), release)
-        for d in (-0.4, 0.4):
-            for s in range(15):
-                q = s / 14
-                B(sc, (mix(hand[0], tip[0], q), mix(hand[1], tip[1], q), 1.8 + d), (0.24, 0.18, 0.18), '#495057')
-        for j in range(16):
-            q = (t * 1.3 + hsh(j)) % 1
-            if sink > 0:
-                FX(sc, (0.3 + (hsh(j + 2) - 0.5) * 1.2, mix(1.8, 0.1, q), 1.8 + (hsh(j + 3) - 0.5)),
-                   (0.16, 0.35, 0.16), '#ff5400', 1.0)
-        FX(sc, (0.3, 0.12, 1.8), (3.0 * sink + 0.01, 0.06, 2.6 * sink + 0.01), '#ff6d00', 1.0)
-        smoke(sc, 0.3, 1.5, 2.5, t * 2, 0.5 * sink, 14, 2)
-        appa(sc, t, 0.0, 'neutral')
-        light((0.3, 2.5, 3), '#ff5400', 1.5 + 2.0 * sink, 10)
-        shot((5, 8, 20), (1, 7, 14), (0.5, 3, 1), (0, 2, 1.5), p)
+        heat = clamp(p * 1.15)
+        c = ease((p - 0.55) / 0.35)
+        pcol = hexmix('#9aa3ad', '#ff4b1f', heat)
+        sx, sy, sz = 3.2 + 0.9 * c, 3.2 * (1 - 0.55 * c), 3.2 + 0.9 * c
+        px, pz = VEN + 1.5, 0
+        B(sc, (px, sy / 2 + 0.3, pz), (sx, sy, sz), pcol, rl=3, emit=heat * 0.7)
+        B(sc, (px, 0.3 + sy * 0.55, pz), (sx + 0.7, 0.35, sz + 0.7), '#6c757d', rl=2)
+        B(sc, (px, 0.3 + sy * 0.55, pz + sz / 2 + 0.05), (1.0, 0.8, 0.1), '#212529', rl=2)
+        for d in (-1, 1):
+            B(sc, (px + d * 1.2, sy + 1.6 - 1.2 * c * 0.8, pz), (0.15, 2.4, 0.15), '#adb5bd', R=rot(0, 0, d * (10 + 60 * c)))
+            B(sc, (px + d * 0.7, 0.35, pz + d * 1.1), (0.8, 0.6, 0.8), '#6c757d', rl=2)
+        B(sc, (px, sy + 0.5, pz), (0.8, 0.3, 0.8), '#e63946', rl=2)
+        word(sc, '2 HRS', VEN, 11, -2, 0.5, '#ffd60a')
+        for j in range(20):
+            q = (t * 2 + hsh(j)) % 1
+            if p > 0.5:
+                FX(sc, (px + (hsh(j + 1) - 0.5) * 4 * q, sy * 0.6 + q * 3, pz + (hsh(j + 2) - 0.5) * 3), (0.2, 0.2, 0.2), '#ffd000', 1.0)
+        smoke(sc, px, sy + 0.5, pz, t, 0.4 + 0.8 * c, 14, 2.5)
+        hero(sc, (VEN - 6, 0, 4), yaw=40, face='sad',
+             pose={'ra': 100, 're': 100, 'la': 5, 'hp': -12, 'lean': 4})
+        light((px, 3, pz + 4), '#ff4b1f', 0.6 + 2.5 * heat, 14)
+        shot((VEN + 10, 4, 18), (VEN + 5, 4.5, 14), (px, 3, 0), (px - 1.5, 2.5, 1), p, 56)
+        if p > 0.55:
+            amp = 0.4 * math.exp(-(p - 0.55) * 6)
 
     else:
-        for j, (x, y) in enumerate(((-8, 6), (7, 8), (0, 12), (9, 3))):
-            B(sc, (x, y, -5.9), (3 + hsh(j), 2.4, 0.15), '#1c1410', rl=3)
-            flames(sc, x, y - 1.2, -5.6, 0.45, 8, t + j, 2)
-        smoke(sc, 0, 7, -3.5, t, 0.55, 14, 18)
-        rise = ease(p / 0.15)
-        sip = ease((p - 0.12) / 0.12) * (1 - ease((p - 0.5) / 0.1))
-        give = ease((p - 0.66) / 0.12)
-        breath = p > 0.84
-        m = appa(sc, t, sip, 'happy' if p < 0.66 else 'neutral', yaw=25)
-        cup = mix3((0.3, 0.5, 1.8), m, rise)
-        cup = mix3(cup, (0.8, 3.4, 1.9), give)
-        mug(sc, cup, mix(1.0, 0.15, ease((p - 0.2) / 0.4)), t, mix(1.4, 0.2, ease((p - 0.2) / 0.4)))
-        FX(sc, (0.3, 0.12, 1.8), (2.8, 0.06, 2.4), '#ff6d00', 0.8)
-        kneel = ease((p - 0.68) / 0.15)
-        me(sc, (3.1, 0, 0.8), yaw=-50,
-           face='terror' if breath else ('tears' if p > 0.6 else 'worried'),
-           pose={'ll': 80 * kneel, 'lk': 90 * kneel, 'rk': 90 * kneel, 'y': -0.9 * kneel,
-                 'la': 55 * give, 'ra': 55 * give, 'lean': 10 * kneel})
-        if 0.22 < p < 0.52:
-            for j in range(10):
-                q = (t * 0.6 + hsh(j)) % 1
-                FX(sc, (-4.5 + 4 * hsh(j + 1), 5.5 + q * 3, 1), (0.22, 0.22, 0.22), '#ff8fab', 0.8, R=rot(0, 0, 45))
-        if p > 0.68:
-            word(sc, '10 SEC', 0.2, 9.6, 0, 0.3, '#ffd60a')
-        if breath:
-            mouth = loc(APPA, 25, (0, 4.4, 0.9))
-            k = ease((p - 0.84) / 0.06)
-            for j in range(40):
-                q = (t * 2.5 + hsh(j)) % 1
-                d = 0.2 + 0.9 * q
-                FX(sc, (mouth[0] + q * 6.5 * k, mouth[1] + (hsh(j + 1) - 0.5) * 2.2 * q + q,
-                        mouth[2] + q * 2.5 * k), (d, d, d), ['#ffea00', '#ff8500', '#ff3000'][j % 3], 1.0,
-                   R=rot(j * 50, j * 20, 0))
-            for d in (-0.32, 0.32):
-                FX(sc, loc(APPA, 25, (d, 4.85, 0.82)), (0.34, 0.24, 0.08), '#ff2200', 1.0)
-            light((0, 5, 4), '#ff5400', 4.0, 18)
-        light((-3, 7, 5), '#ffd6a5', 1.5, 14)
-        if p < 0.62:
-            shot((3, 5, 17), (-3, 5, 13.5), (-0.5, 3.5, 0.5), (-1.6, 4.2, 0.5), p / 0.62)
+        c = (VEN, 9.5, -6)
+        B(sc, c, (10.4, 10.4, 0.8), '#e9ecef', rl=2)
+        B(sc, (c[0], c[1], c[2] + 0.45), (9.2, 9.2, 0.1), '#fff8e7')
+        for k in range(12):
+            a = k * 0.5236
+            B(sc, (c[0] + math.sin(a) * 4.1, c[1] + math.cos(a) * 4.1, c[2] + 0.55), (0.35, 0.8, 0.1), '#222222', R=rot(0, 0, -math.degrees(a)))
+        for L, spd, wd, col in ((3.1, 3.0, 0.45, '#222222'), (4.1, 30.0, 0.25, '#e63946')):
+            a = t * spd
+            FX(sc, (c[0] + math.sin(a) * L / 2, c[1] + math.cos(a) * L / 2, c[2] + 0.62), (wd, L, 0.12), col, 0.6,
+               R=rot(0, 0, -math.degrees(a)))
+        FX(sc, (VEN + 15, 6, -18), (9, 9, 1), '#ff7a1a', 1.0)
+        word(sc, '243', VEN, 20.5, -6, 0.9, '#ffd60a')
+        word(sc, 'DAYS', VEN, 14.8, -6, 0.9, '#ff3b3b')
+        for j in range(30):
+            q = (t * 0.6 + hsh(j)) % 1
+            B(sc, (VEN - 12 + 24 * q, 2 + 8 * hsh(j + 1) + math.sin(t * 3 + j), -3 + 8 * hsh(j + 2)), (0.8, 1.0, 0.05),
+              '#fff8e7', R=rot(t * 200 + j * 30, t * 120, 0), emit=0.3)
+        scared = p > 0.6
+        hero(sc, (VEN, 0, 4), yaw=0 if p > 0.7 else 15, face='terror' if scared else 'tears',
+             pose={'sit': not scared, 'lean': 12 if not scared else -4, 'hp': -20 if not scared else 0,
+                   'la': 35 if not scared else 150, 'ra': 35 if not scared else 150, 'lar': 15 if scared else 8,
+                   'rar': 15 if scared else 8, 'le': 90 if not scared else 20})
+        light((VEN, 7, 10), '#ff3355', 1.8 + math.sin(t * 6) * 0.5, 22)
+        light((VEN + 14, 6, -10), '#ff7a1a', 2.5, 30)
+        if p < 0.7:
+            shot((VEN + 9, 5, 18), (VEN + 3, 5, 14), (VEN, 5, 1), (VEN, 5, 0), p / 0.7)
         else:
-            shot((0, 5.5, 18), (1, 6.5, 21), (-0.2, 4.8, 0), (0, 4.8, 0), (p - 0.62) / 0.38)
+            shot((VEN, 6, 15), (VEN, 11, 34), (VEN, 7, 0), (VEN, 9, -4), (p - 0.7) / 0.3, 58)
+        if p > 0.6:
+            amp = 0.5 * math.exp(-(p - 0.6) * 8)
 
-    amp = 0.0
-    hits = {1: 0.56, 3: 0.56, 7: 0.6, 9: 0.14, 10: 0.48, 11: 0.84}
-    if i in (0, 5):
-        amp = 0.4 * math.exp(-bt * 4)
-    if i in hits and p > hits[i]:
-        amp = 0.6 * math.exp(-(p - hits[i]) * 8)
-    if i == 9 and p > 0.86:
-        amp = 0.9 * math.exp(-(p - 0.86) * 18)
+    if i in (0, 2, 3, 4, 6, 8, 10) and bt < 0.5:
+        amp += 0.45 * math.exp(-bt * 7)
+    if i in (5, 7, 11) and bt < 0.4:
+        amp += 0.35 * math.exp(-bt * 7)
     x, y, z = sc.cam['pos']
     sc.cam['pos'] = (x + math.sin(t * 61) * amp, y + math.cos(t * 47) * amp, z)
     sc.cam['roll'] = math.sin(t * 40) * amp * 3
