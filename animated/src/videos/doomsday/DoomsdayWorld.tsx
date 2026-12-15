@@ -5,12 +5,28 @@ import { GroundedSkybox } from "three/examples/jsm/objects/GroundedSkybox.js";
 import { continueRender, delayRender, staticFile } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
-import { Pen, bodyFront, Expr, Outfit, HANDS } from "../bridge/toon";
-import { Pool, Actor } from "../bridge/cast";
+import { Pen, bodyFront, bodySide, Expr, Outfit, HANDS } from "../bridge/toon";
+import { Pool, Actor, Fx } from "../bridge/cast";
 import { NOINK, noInkFallback } from "../bridge/ink";
 import { LIGHTS } from "../bridge/lights";
 import { TONE, CHAR } from "../bridge/shade";
 import { Assets, surf, prop } from "../germs/gassets";
+
+type V3 = [number, number, number];
+const INK = "#1c1c22";
+const cl = (v: number) => Math.max(0, Math.min(1, v));
+const ease = (v: number) => {
+  const k = cl(v);
+  return k * k * (3 - 2 * k);
+};
+const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+const lv = (a: V3, b: V3, k: number): V3 => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
+const q = (v: number, n = 12) => Math.round(v * n) / n;
+const hh = (i: number, s = 0) => {
+  const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453;
+  return v - Math.floor(v);
+};
+const tier = (d: number): [number, number, number] => (d < 1.8 ? [900, 1500, 1.5] : d < 4.5 ? [720, 1200, 1.2] : [540, 900, 0.9]);
 
 const SKY_BACKDROPS = ["qwantani_moonrise", "roofless_ruins"] as const;
 const DOOM_TEX = ["metal_plate", "dark_paneled_wood", "marble_tiles", "dirty_carpet", "white_plaster_02"] as const;
@@ -24,11 +40,14 @@ const DOOM_MODELS = [
   "Chandelier_01",
   "portable_searchlight",
   "sofa_02",
-  "book_encyclopedia_set_01",
+  "drawer_cabinet",
+  "wall_clock",
 ] as const;
 
 let doomAssetsPromise: Promise<Assets> | null = null;
-const loadDoomAssets = () => {
+let doomAssetsCache: Assets | null = null;
+
+const loadDoomAssets = (): Promise<Assets> => {
   if (doomAssetsPromise) return doomAssetsPromise;
   const tl = new THREE.TextureLoader();
   const gl = new GLTFLoader();
@@ -66,105 +85,129 @@ const loadDoomAssets = () => {
     Promise.all(DOOM_TEX.map(tex)),
     Promise.all(DOOM_MODELS.map(mod)),
     Promise.all(SKY_BACKDROPS.map(bdl)),
-  ]).then(([t, m, bd]) => ({
-    bd: Object.fromEntries(bd.filter((e) => e[1])) as Assets["bd"],
-    tex: Object.fromEntries(t.filter((e) => e[1])) as Assets["tex"],
-    models: Object.fromEntries(m.filter((e) => e[1])) as Assets["models"],
-  }));
+  ]).then(([t, m, bd]) => {
+    const A = {
+      bd: Object.fromEntries(bd.filter((e) => e[1])) as Assets["bd"],
+      tex: Object.fromEntries(t.filter((e) => e[1])) as Assets["tex"],
+      models: Object.fromEntries(m.filter((e) => e[1])) as Assets["models"],
+    } as Assets;
+    doomAssetsCache = A;
+    return A;
+  });
   return doomAssetsPromise;
 };
 
 const useDoomAssets = () => {
-  const [a, setA] = useState<Assets | null>(null);
-  const [handle] = useState(() => delayRender("doomsday cooper assets", { timeoutInMilliseconds: 180000 }));
+  const [a, setA] = useState<Assets | null>(doomAssetsCache);
+  const [handle] = useState<number | null>(() =>
+    doomAssetsCache ? null : delayRender("doomsday assets", { timeoutInMilliseconds: 180000 })
+  );
   useEffect(() => {
+    if (doomAssetsCache) {
+      setA(doomAssetsCache);
+      if (handle !== null) continueRender(handle);
+      return;
+    }
     loadDoomAssets().then((x) => {
       setA(x);
-      continueRender(handle);
+      if (handle !== null) continueRender(handle);
     });
   }, [handle]);
   return a;
 };
 
-// Cooper-style Character Outfits
-const DOOM_OUTFIT: Outfit = {
-  jacket: "#166534",
-  pants: "#334155",
-  boots: "#475569",
-  hat: "none",
-  skin: "#94a3b8",
-  buttons: "#eab308",
-  belt: "#78350f",
-  build: "adult",
+const outfit = (o: Partial<Outfit> & { jacket: string; pants: string; skin: string }): Outfit =>
+  ({
+    boots: "#16161c",
+    hat: "none",
+    hair: "#2a2018",
+    buttons: "#d0d4dc",
+    build: "adult",
+    ...o,
+  } as Outfit);
+
+const OF = {
+  doom: outfit({ jacket: "#14532d", pants: "#334155", boots: "#475569", skin: "#94a3b8", buttons: "#eab308", hair: "#14532d" }),
+  sam: outfit({ jacket: "#1d4ed8", pants: "#1e293b", boots: "#dc2626", skin: "#7c4a2d", hair: "#18181b", buttons: "#f8fafc" }),
+  steve: outfit({ jacket: "#1e3a8a", pants: "#1e293b", boots: "#7f1d1d", skin: "#f0c8a0", hair: "#d4a359", buttons: "#e2e8f0" }),
+  peggy: outfit({ jacket: "#a51c30", pants: "#7f1d1d", dress: "#a51c30", skin: "#f3ccb0", hair: "#4a2c1a", buttons: "#f0c850" }),
+  thor: outfit({ jacket: "#334155", pants: "#1e293b", boots: "#3b2a1a", skin: "#f0c8a0", hair: "#e8c15a", buttons: "#cbd5e1" }),
+  ant: outfit({ jacket: "#7f1d1d", pants: "#1f2937", boots: "#111827", skin: "#e5b78f", hair: "#3a2a1a", buttons: "#cbd5e1" }),
+  shang: outfit({ jacket: "#7f1d1d", pants: "#111827", boots: "#0b0b0e", skin: "#e0b48a", hair: "#16110d", buttons: "#facc15" }),
+  shuri: outfit({ jacket: "#0b0b12", pants: "#111118", boots: "#0b0b0e", skin: "#7a4a2d", hair: "#0b0b12", buttons: "#cbd5e1" }),
+  mbaku: outfit({ jacket: "#3f2e21", pants: "#1f2937", boots: "#2a1c12", skin: "#6a3f26", hair: "#0b0b12", buttons: "#facc15" }),
+  reed: outfit({ jacket: "#0284c7", pants: "#0369a1", boots: "#0f172a", skin: "#ecc09b", hair: "#3f2e21", buttons: "#bae6fd" }),
+  sue: outfit({ jacket: "#0284c7", pants: "#0369a1", boots: "#0f172a", skin: "#f3ccb0", hair: "#d9b45a", buttons: "#bae6fd" }),
+  johnny: outfit({ jacket: "#0284c7", pants: "#0369a1", boots: "#0f172a", skin: "#f0c8a0", hair: "#7a4a22", buttons: "#bae6fd" }),
+  thing: outfit({ jacket: "#c2561b", pants: "#1d4ed8", boots: "#9a3f12", skin: "#c2561b", hair: "#c2561b", buttons: "#f59e0b" }),
+  xavier: outfit({ jacket: "#334155", pants: "#1e293b", boots: "#0f172a", skin: "#f3ccb0", hair: "#f3ccb0", buttons: "#facc15" }),
+  magneto: outfit({ jacket: "#7f1d1d", pants: "#581c87", boots: "#2e1065", skin: "#eac09a", hair: "#cbd5e1", buttons: "#cbd5e1" }),
+  cyclops: outfit({ jacket: "#7c2d12", pants: "#4a2511", boots: "#1c1917", skin: "#f0c8a0", hair: "#5a3820", buttons: "#facc15" }),
+  gambit: outfit({ jacket: "#6b4423", pants: "#1c1917", boots: "#0b0b0e", skin: "#e5b78f", hair: "#3a2415", buttons: "#ec4899" }),
+  night: outfit({ jacket: "#111827", pants: "#111827", boots: "#0b0b0e", skin: "#2a3f8c", hair: "#0f1a45", buttons: "#facc15" }),
+  beast: outfit({ jacket: "#1e3a8a", pants: "#1e3a8a", boots: "#172554", skin: "#2f56b8", hair: "#1e40af", buttons: "#93c5fd" }),
+  loki: outfit({ jacket: "#14532d", pants: "#052e16", boots: "#0f172a", skin: "#f5d0b5", hair: "#111827", buttons: "#facc15" }),
 };
 
-const SAM_OUTFIT: Outfit = {
-  jacket: "#1d4ed8",
-  pants: "#1e293b",
-  boots: "#dc2626",
-  hat: "none",
-  hair: "#18181b",
-  skin: "#7c4a2d",
-  buttons: "#f8fafc",
-  belt: "#dc2626",
-  build: "adult",
+type G2 = CanvasRenderingContext2D;
+const ell = (g: G2, x: number, y: number, rx: number, ry: number, fill: string) => {
+  g.fillStyle = fill;
+  g.beginPath();
+  g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  g.fill();
+  g.stroke();
+};
+const poly = (g: G2, pts: [number, number][], fill: string) => {
+  g.fillStyle = fill;
+  g.beginPath();
+  pts.forEach((pt, i) => (i ? g.lineTo(pt[0], pt[1]) : g.moveTo(pt[0], pt[1])));
+  g.closePath();
+  g.fill();
+  g.stroke();
+};
+const setInk = (g: G2, w = 6) => {
+  g.strokeStyle = INK;
+  g.lineWidth = w;
+  g.lineJoin = "round";
+};
+const capeSides = (g: G2, col: string) => {
+  poly(g, [[212, 424], [150, 880], [205, 900], [236, 440]], col);
+  poly(g, [[388, 424], [450, 880], [395, 900], [364, 440]], col);
+};
+const faceMask = (g: G2, base: string, lens: string) => {
+  ell(g, 300, 309, 114, 108, base);
+  g.fillStyle = lens;
+  g.beginPath();
+  g.roundRect(236, 278, 128, 30, 10);
+  g.fill();
+  g.stroke();
+};
+const shield = (g: G2) => {
+  const cx = HANDS.r[0] + 68;
+  const cy = HANDS.r[1] + 55;
+  setInk(g, 6);
+  for (const [r, col] of [[90, "#dc2626"], [64, "#f8fafc"], [38, "#1d4ed8"]] as const) {
+    ell(g, cx, cy, r, r, col);
+  }
+  poly(g, [[cx, cy - 26], [cx + 8, cy - 6], [cx + 28, cy - 6], [cx + 12, cy + 6], [cx + 18, cy + 26], [cx, cy + 14], [cx - 18, cy + 26], [cx - 12, cy + 6], [cx - 28, cy - 6], [cx - 8, cy - 6]], "#f8fafc");
+};
+const star = (g: G2, x: number, y: number, r: number, col: string) => {
+  g.fillStyle = col;
+  g.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const rr = i % 2 ? r * 0.45 : r;
+    g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+  }
+  g.closePath();
+  g.fill();
 };
 
-const STEVE_OUTFIT: Outfit = {
-  jacket: "#1e3a8a",
-  pants: "#1e293b",
-  boots: "#7f1d1d",
-  hat: "none",
-  hair: "#d4a359",
-  skin: "#f0c8a0",
-  buttons: "#e2e8f0",
-  belt: "#7f1d1d",
-  build: "adult",
-};
-
-const REED_OUTFIT: Outfit = {
-  jacket: "#0284c7",
-  pants: "#0369a1",
-  boots: "#0f172a",
-  hat: "none",
-  hair: "#3f2e21",
-  skin: "#ecc09b",
-  buttons: "#bae6fd",
-  belt: "#f8fafc",
-  build: "adult",
-};
-
-const XAVIER_OUTFIT: Outfit = {
-  jacket: "#334155",
-  pants: "#1e293b",
-  boots: "#0f172a",
-  hat: "none",
-  skin: "#f3ccb0",
-  buttons: "#facc15",
-  build: "adult",
-};
-
-const LOKI_OUTFIT: Outfit = {
-  jacket: "#14532d",
-  pants: "#052e16",
-  boots: "#0f172a",
-  hat: "none",
-  hair: "#111827",
-  skin: "#f5d0b5",
-  buttons: "#facc15",
-  belt: "#eab308",
-  build: "adult",
-};
-
-// toon.ts coordinates: head center = (300, 309), crown ~198, chin ~420, eyes ~294, torso 420..685
-const drawDoomSuit = (p: Pen) => {
+const drawDoom = (p: Pen) => {
   const g = p.g;
   g.save();
-
-  // 1. Flowing green cloak behind & around body
+  setInk(g, 7);
   g.fillStyle = "#14532d";
-  g.strokeStyle = "#1c1c22";
-  g.lineWidth = 7;
   g.beginPath();
   g.moveTo(210, 415);
   g.lineTo(148, 885);
@@ -173,50 +216,20 @@ const drawDoomSuit = (p: Pen) => {
   g.closePath();
   g.fill();
   g.stroke();
-
-  // 2. Armored silver chestplate + green tunic + gold clasps
   g.fillStyle = "#94a3b8";
   g.beginPath();
   g.roundRect(218, 432, 164, 155, 28);
   g.fill();
   g.stroke();
-
-  // Green tunic skirt below belt
-  g.fillStyle = "#15803d";
-  g.beginPath();
-  g.moveTo(222, 585);
-  g.lineTo(205, 735);
-  g.lineTo(395, 735);
-  g.lineTo(378, 585);
-  g.closePath();
-  g.fill();
-  g.stroke();
-
-  // Belt + gold buckle
+  poly(g, [[222, 585], [205, 735], [395, 735], [378, 585]], "#15803d");
   g.fillStyle = "#78350f";
   g.fillRect(216, 568, 168, 24);
   g.strokeRect(216, 568, 168, 24);
   g.fillStyle = "#facc15";
   g.fillRect(284, 564, 32, 32);
   g.strokeRect(284, 564, 32, 32);
-
-  // Two gold cape clasps on shoulders
-  for (const cx of [238, 362]) {
-    g.fillStyle = "#eab308";
-    g.beginPath();
-    g.arc(cx, 456, 16, 0, Math.PI * 2);
-    g.fill();
-    g.stroke();
-  }
-
-  // 3. Full metallic silver Doctor Doom mask covering the entire head (center 300, 309)
-  g.fillStyle = "#cbd5e1";
-  g.beginPath();
-  g.ellipse(300, 309, 114, 108, 0, 0, Math.PI * 2);
-  g.fill();
-  g.stroke();
-
-  // Cheek/jaw armor lines
+  for (const cx of [238, 362]) ell(g, cx, 456, 16, 16, "#eab308");
+  ell(g, 300, 309, 114, 108, "#cbd5e1");
   g.strokeStyle = "#64748b";
   g.lineWidth = 4;
   g.beginPath();
@@ -225,21 +238,15 @@ const drawDoomSuit = (p: Pen) => {
   g.moveTo(380, 330);
   g.lineTo(342, 365);
   g.stroke();
-
-  // Dark emerald hood wrapping around the mask (crown ~198 to chin ~420)
   g.strokeStyle = "#15803d";
   g.lineWidth = 36;
   g.beginPath();
   g.arc(300, 305, 126, Math.PI * 0.72, Math.PI * 2.28);
   g.stroke();
-
-  g.strokeStyle = "#1c1c22";
-  g.lineWidth = 7;
+  setInk(g, 7);
   g.beginPath();
   g.arc(300, 305, 144, Math.PI * 0.72, Math.PI * 2.28);
   g.stroke();
-
-  // Scowling eye slits + glowing emerald eyes at y = 288..304
   g.fillStyle = "#0f172a";
   g.beginPath();
   g.roundRect(238, 280, 48, 26, 6);
@@ -248,11 +255,8 @@ const drawDoomSuit = (p: Pen) => {
   g.fillStyle = "#4ade80";
   g.fillRect(246, 287, 32, 12);
   g.fillRect(322, 287, 32, 12);
-
-  // Metallic mouth grille at y = 348..382
   g.fillStyle = "#94a3b8";
-  g.strokeStyle = "#1c1c22";
-  g.lineWidth = 4;
+  setInk(g, 4);
   g.beginPath();
   g.roundRect(264, 348, 72, 34, 8);
   g.fill();
@@ -266,126 +270,308 @@ const drawDoomSuit = (p: Pen) => {
   g.restore();
 };
 
-const drawShield = (p: Pen) => {
+const drawSam = (p: Pen) => {
   const g = p.g;
-  const cx = HANDS.r[0] + 68;
-  const cy = HANDS.r[1] + 55;
   g.save();
-  g.lineWidth = 6;
-  g.strokeStyle = "#1c1c22";
-  for (const [r, col] of [
-    [90, "#dc2626"],
-    [64, "#f8fafc"],
-    [38, "#1d4ed8"],
-  ] as const) {
-    g.fillStyle = col;
+  setInk(g, 6);
+  poly(g, [[220, 460], [42, 345], [75, 520], [220, 540]], "#dc2626");
+  poly(g, [[380, 460], [558, 345], [525, 520], [380, 540]], "#dc2626");
+  g.strokeStyle = "#cbd5e1";
+  g.lineWidth = 5;
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      g.beginPath();
+      g.moveTo(300 + s * 90, 470 + i * 18);
+      g.lineTo(300 + s * (210 + i * 12), 380 + i * 52);
+      g.stroke();
+    }
+  }
+  setInk(g, 6);
+  star(g, 300, 505, 20, "#f8fafc");
+  shield(g);
+  g.restore();
+};
+
+const drawSteve = (p: Pen) => {
+  const g = p.g;
+  g.save();
+  setInk(g, 6);
+  g.save();
+  g.beginPath();
+  g.rect(170, 150, 260, 116);
+  g.clip();
+  ell(g, 300, 309, 116, 110, "#1d4ed8");
+  g.restore();
+  g.fillStyle = "#f8fafc";
+  g.font = "900 38px Arial";
+  g.textAlign = "center";
+  g.fillText("A", 300, 252);
+  poly(g, [[190, 262], [210, 330], [226, 270]], "#1d4ed8");
+  poly(g, [[410, 262], [390, 330], [374, 270]], "#1d4ed8");
+  star(g, 300, 505, 20, "#f8fafc");
+  shield(g);
+  g.restore();
+};
+
+const drawPeggy = (p: Pen) => {
+  const g = p.g;
+  g.save();
+  setInk(g, 5);
+  ell(g, 300, 372, 22, 8, "#dc2626");
+  ell(g, 292, 214, 74, 22, "#7f1d1d");
+  poly(g, [[250, 200], [290, 150], [330, 200]], "#7f1d1d");
+  g.restore();
+};
+
+const drawThor = (p: Pen) => {
+  const g = p.g;
+  g.save();
+  setInk(g, 6);
+  capeSides(g, "#b91c1c");
+  for (const cx of [250, 350]) ell(g, cx, 500, 24, 24, "#cbd5e1");
+  g.fillStyle = "#94a3b8";
+  g.fillRect(220, 560, 160, 18);
+  g.strokeRect(220, 560, 160, 18);
+  const [hx, hy] = HANDS.r;
+  g.fillStyle = "#6b4423";
+  g.fillRect(hx - 8, hy - 70, 16, 110);
+  g.strokeRect(hx - 8, hy - 70, 16, 110);
+  g.fillStyle = "#94a3b8";
+  g.beginPath();
+  g.roundRect(hx - 44, hy - 112, 88, 52, 8);
+  g.fill();
+  g.stroke();
+  g.fillStyle = "#38bdf8";
+  g.fillRect(hx - 6, hy - 106, 12, 40);
+  g.restore();
+};
+
+const drawAnt = (p: Pen) => {
+  const g = p.g;
+  g.save();
+  setInk(g, 6);
+  faceMask(g, "#b91c1c", "#0b1020");
+  g.fillStyle = "#cbd5e1";
+  g.fillRect(262, 346, 76, 22);
+  g.strokeRect(262, 346, 76, 22);
+  g.fillStyle = "#e2e8f0";
+  g.fillRect(212, 400, 176, 14);
+  ell(g, 300, 500, 18, 18, "#cbd5e1");
+  g.restore();
+};
+
+const drawShang = (p: Pen) => {
+  const g = p.g;
+  g.save();
+  setInk(g, 4);
+  for (const h of [HANDS.l, HANDS.r]) {
+    for (let i = 0; i < 4; i++) {
+      g.strokeStyle = "#facc15";
+      g.lineWidth = 8;
+      g.beginPath();
+      g.ellipse(h[0], h[1] - 40 - i * 14, 26, 8, 0, 0, Math.PI * 2);
+      g.stroke();
+    }
+  }
+  g.fillStyle = "#facc15";
+  g.fillRect(250, 448, 100, 12);
+  g.restore();
+};
+
+const drawShuri = (p: Pen) => {
+  const g = p.g;
+  g.save();
+  setInk(g, 6);
+  faceMask(g, "#0b0b12", "#e5e7eb");
+  g.strokeStyle = "#cbd5e1";
+  g.lineWidth = 8;
+  g.beginPath();
+  g.arc(300, 430, 66, 0.15 * Math.PI, 0.85 * Math.PI);
+  g.stroke();
+  g.fillStyle = "#cbd5e1";
+  g.fillRect(250, 470, 100, 8);
+  g.restore();
+};
+
+const drawMbaku = (p: Pen) => {
+  const g = p.g;
+  g.save();
+  setInk(g, 6);
+  ell(g, 228, 452, 62, 34, "#f8fafc");
+  ell(g, 372, 452, 62, 34, "#f8fafc");
+  g.strokeStyle = "#cbd5e1";
+  g.lineWidth = 3;
+  for (let i = 0; i < 6; i++) {
     g.beginPath();
-    g.arc(cx, cy, r, 0, Math.PI * 2);
-    g.fill();
+    g.moveTo(190 + i * 10, 432);
+    g.lineTo(184 + i * 10, 470);
+    g.moveTo(350 + i * 10, 432);
+    g.lineTo(344 + i * 10, 470);
     g.stroke();
   }
+  g.fillStyle = "#facc15";
+  g.fillRect(250, 462, 100, 10);
   g.restore();
 };
 
-const drawSamSuit = (p: Pen) => {
-  const g = p.g;
-  g.save();
-  // Red & silver mechanical wings behind shoulders
-  g.fillStyle = "#dc2626";
-  g.strokeStyle = "#1c1c22";
-  g.lineWidth = 6;
-  g.beginPath();
-  g.moveTo(220, 460);
-  g.lineTo(42, 345);
-  g.lineTo(75, 520);
-  g.lineTo(220, 540);
-  g.closePath();
-  g.fill();
-  g.stroke();
-
-  g.beginPath();
-  g.moveTo(380, 460);
-  g.lineTo(558, 345);
-  g.lineTo(525, 520);
-  g.lineTo(380, 540);
-  g.closePath();
-  g.fill();
-  g.stroke();
-
-  // White star on chest (y = 505)
-  g.fillStyle = "#f8fafc";
-  g.beginPath();
-  g.arc(300, 505, 18, 0, Math.PI * 2);
-  g.fill();
-  g.restore();
-  drawShield(p);
-};
-
-const drawSteveSuit = (p: Pen) => {
-  const g = p.g;
-  g.save();
-  // Classic Cap cowl over top of head (crown ~198..265)
-  g.fillStyle = "#1d4ed8";
-  g.strokeStyle = "#1c1c22";
-  g.lineWidth = 6;
-  g.beginPath();
-  g.arc(300, 305, 118, Math.PI * 1.05, Math.PI * 1.95);
-  g.closePath();
-  g.fill();
-  g.stroke();
-  // White "A" on forehead
-  g.fillStyle = "#f8fafc";
-  g.font = "900 34px Arial";
-  g.textAlign = "center";
-  g.fillText("A", 300, 245);
-  // White star on chest
-  g.beginPath();
-  g.arc(300, 505, 18, 0, Math.PI * 2);
-  g.fill();
-  g.restore();
-  drawShield(p);
-};
-
-const drawReedSuit = (p: Pen) => {
-  const g = p.g;
-  g.save();
-  // White collar + "4" circle on chest
-  g.fillStyle = "#f8fafc";
-  g.strokeStyle = "#1c1c22";
-  g.lineWidth = 5;
-  g.beginPath();
-  g.arc(300, 510, 28, 0, Math.PI * 2);
-  g.fill();
-  g.stroke();
+const fourEmblem = (g: G2) => {
+  setInk(g, 5);
+  ell(g, 300, 510, 28, 28, "#f8fafc");
   g.fillStyle = "#0284c7";
-  g.font = "900 36px Arial";
+  g.font = "900 38px Arial";
   g.textAlign = "center";
-  g.fillText("4", 300, 523);
+  g.fillText("4", 300, 524);
+};
+const drawReed = (p: Pen) => {
+  const g = p.g;
+  g.save();
+  fourEmblem(g);
+  g.fillStyle = "#cbd5e1";
+  g.fillRect(210, 262, 18, 40);
+  g.fillRect(372, 262, 18, 40);
+  g.restore();
+};
+const drawSue = (p: Pen) => {
+  const g = p.g;
+  g.save();
+  fourEmblem(g);
+  ell(g, 300, 612, 70, 10, "#f8fafc");
+  g.restore();
+};
+const drawJohnny = (p: Pen) => {
+  const g = p.g;
+  g.save();
+  setInk(g, 5);
+  fourEmblem(g);
+  poly(g, [[230, 215], [250, 120], [275, 190], [300, 90], [326, 190], [352, 120], [372, 215]], "#f97316");
+  poly(g, [[262, 212], [284, 150], [300, 190], [318, 150], [338, 212]], "#facc15");
+  for (const h of [HANDS.l, HANDS.r]) ell(g, h[0], h[1] - 20, 26, 34, "#f97316");
+  g.restore();
+};
+const drawThing = (p: Pen) => {
+  const g = p.g;
+  g.save();
+  setInk(g, 6);
+  ell(g, 300, 309, 112, 106, "#c2561b");
+  g.fillStyle = "#9a3f12";
+  g.fillRect(200, 262, 200, 20);
+  g.strokeStyle = "#7c2d0b";
+  g.lineWidth = 4;
+  for (let i = 0; i < 6; i++) {
+    g.beginPath();
+    g.moveTo(210 + i * 34, 300);
+    g.lineTo(226 + i * 34, 350);
+    g.stroke();
+  }
+  ell(g, 262, 294, 12, 12, "#e0f2fe");
+  ell(g, 338, 294, 12, 12, "#e0f2fe");
+  g.fillStyle = "#c2561b";
+  g.fillRect(222, 432, 156, 160);
+  g.strokeRect(222, 432, 156, 160);
+  g.strokeStyle = "#7c2d0b";
+  for (let i = 0; i < 4; i++) {
+    g.beginPath();
+    g.moveTo(222, 470 + i * 34);
+    g.lineTo(378, 470 + i * 34);
+    g.stroke();
+  }
+  g.fillStyle = "#1d4ed8";
+  g.fillRect(222, 592, 156, 58);
   g.restore();
 };
 
-const drawLokiSuit = (p: Pen) => {
+const drawMagneto = (p: Pen) => {
   const g = p.g;
   g.save();
-  // Flowing green cape
-  g.fillStyle = "#14532d";
-  g.strokeStyle = "#1c1c22";
-  g.lineWidth = 6;
+  setInk(g, 6);
+  capeSides(g, "#b91c1c");
+  g.save();
   g.beginPath();
-  g.moveTo(215, 425);
-  g.lineTo(158, 865);
-  g.lineTo(442, 865);
-  g.lineTo(385, 425);
-  g.closePath();
+  g.rect(170, 120, 260, 176);
+  g.clip();
+  ell(g, 300, 309, 118, 112, "#dc2626");
+  g.restore();
+  poly(g, [[188, 240], [168, 330], [206, 320]], "#dc2626");
+  poly(g, [[412, 240], [432, 330], [394, 320]], "#dc2626");
+  poly(g, [[300, 120], [284, 214], [316, 214]], "#dc2626");
+  g.restore();
+};
+const drawCyclops = (p: Pen) => {
+  const g = p.g;
+  g.save();
+  setInk(g, 5);
+  g.fillStyle = "#ef4444";
+  g.beginPath();
+  g.roundRect(226, 280, 148, 22, 8);
   g.fill();
   g.stroke();
-
-  // Gold Asgardian chest armor trim
+  g.fillStyle = "rgba(255,80,80,0.8)";
+  g.fillRect(232, 286, 136, 8);
+  g.restore();
+};
+const drawGambit = (p: Pen) => {
+  const g = p.g;
+  g.save();
+  setInk(g, 4);
+  ell(g, 262, 290, 18, 12, "#0b0b0e");
+  ell(g, 338, 290, 18, 12, "#0b0b0e");
+  ell(g, 262, 290, 5, 5, "#ef4444");
+  ell(g, 338, 290, 5, 5, "#ef4444");
+  const [hx, hy] = HANDS.r;
+  g.save();
+  g.translate(hx, hy - 46);
+  g.rotate(-0.35);
+  g.shadowColor = "#ec4899";
+  g.shadowBlur = 30;
+  g.fillStyle = "#fdf2f8";
+  g.fillRect(-26, -38, 52, 76);
+  g.strokeRect(-26, -38, 52, 76);
+  g.fillStyle = "#ec4899";
+  g.fillRect(-12, -16, 24, 32);
+  g.restore();
+  g.restore();
+};
+const drawNight = (p: Pen) => {
+  const g = p.g;
+  g.save();
+  setInk(g, 5);
+  g.strokeStyle = "#2a3f8c";
+  g.lineWidth = 14;
+  g.beginPath();
+  g.moveTo(380, 690);
+  g.quadraticCurveTo(520, 640, 470, 520);
+  g.stroke();
+  poly(g, [[470, 520], [496, 500], [486, 540]], "#2a3f8c");
+  setInk(g, 5);
+  poly(g, [[192, 300], [158, 250], [218, 268]], "#2a3f8c");
+  poly(g, [[408, 300], [442, 250], [382, 268]], "#2a3f8c");
+  ell(g, 262, 290, 16, 11, "#facc15");
+  ell(g, 338, 290, 16, 11, "#facc15");
+  ell(g, 262, 290, 4, 8, "#0b0b0e");
+  ell(g, 338, 290, 4, 8, "#0b0b0e");
+  g.restore();
+};
+const drawBeast = (p: Pen) => {
+  const g = p.g;
+  g.save();
+  setInk(g, 5);
+  poly(g, [[196, 270], [170, 216], [226, 240]], "#1e3a8a");
+  poly(g, [[404, 270], [430, 216], [374, 240]], "#1e3a8a");
+  g.fillStyle = "#f8fafc";
+  g.fillRect(278, 372, 12, 18);
+  g.fillRect(310, 372, 12, 18);
+  g.fillStyle = "#1e3a8a";
+  g.fillRect(232, 438, 136, 120);
+  g.restore();
+};
+const drawLoki = (p: Pen) => {
+  const g = p.g;
+  g.save();
+  setInk(g, 6);
+  poly(g, [[215, 425], [158, 865], [442, 865], [385, 425]], "#14532d");
   g.fillStyle = "#eab308";
   g.fillRect(236, 445, 128, 22);
   g.strokeRect(236, 445, 128, 22);
-
-  // Gold horned crown seated properly on brow (y ~ 215)
   g.fillStyle = "#facc15";
   g.beginPath();
   g.moveTo(218, 232);
@@ -394,7 +580,6 @@ const drawLokiSuit = (p: Pen) => {
   g.closePath();
   g.fill();
   g.stroke();
-
   g.beginPath();
   g.moveTo(382, 232);
   g.quadraticCurveTo(435, 95, 365, 55);
@@ -402,48 +587,161 @@ const drawLokiSuit = (p: Pen) => {
   g.closePath();
   g.fill();
   g.stroke();
+  g.fillRect(232, 214, 136, 14);
+  g.strokeRect(232, 214, 136, 14);
   g.restore();
 };
+
+const glowDraw = (col: string) => (p: Pen) => {
+  const g = p.g;
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, "rgba(255,255,255,1)");
+  gr.addColorStop(0.25, col);
+  gr.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 128, 128);
+};
+const sparkDraw = (col: string) => (p: Pen) => {
+  const g = p.g;
+  g.save();
+  g.translate(64, 64);
+  g.fillStyle = col;
+  g.shadowColor = col;
+  g.shadowBlur = 18;
+  g.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4;
+    const r = i % 2 ? 12 : 56;
+    g.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  g.closePath();
+  g.fill();
+  g.restore();
+};
+
+type Shot = { a: V3; b: V3; la: V3; lb: V3; fov: number };
+const S = (a: V3, b: V3, la: V3, lb: V3, fov = 46): Shot => ({ a, b, la, lb, fov });
+type Scn = { room: string; sky?: string; acc: string; fx: string; shots: Shot[] };
+
+const SCN: Record<number, Scn> = {
+  0: {
+    room: "portal", sky: "qwantani_moonrise", acc: "#22c55e", fx: "#4ade80",
+    shots: [
+      S([0, 1.2, 5.6], [0, 1.35, 4.0], [0, 1.5, -1.1], [0, 1.6, -1.1], 46),
+      S([-3.0, 0.45, 3.6], [-1.6, 0.7, 3.0], [0, 1.7, -1.1], [0, 1.8, -1.1], 44),
+      S([3.6, 2.6, 5.4], [1.2, 1.9, 4.2], [0, 2.4, -3.5], [0, 1.5, -1.1], 50),
+    ],
+  },
+  2: {
+    room: "planets", sky: "roofless_ruins", acc: "#38bdf8", fx: "#7dd3fc",
+    shots: [
+      S([0, 1.4, 6.2], [0, 1.7, 5.0], [0, 2.4, -2.5], [0, 2.6, -2.5], 52),
+      S([-2.4, 1.1, 3.4], [-1.4, 1.3, 2.9], [-1.0, 1.2, -1.1], [-0.9, 1.3, -1.1], 44),
+      S([2.6, 1.1, 3.4], [1.6, 1.3, 2.9], [0.95, 1.3, -1.1], [0.95, 1.35, -1.1], 44),
+      S([0, 0.5, 4.4], [0, 0.9, 4.0], [0, 3.0, -3.0], [0, 3.6, -3.0], 58),
+    ],
+  },
+  4: {
+    room: "throne", acc: "#22c55e", fx: "#4ade80",
+    shots: [
+      S([0, 1.5, 5.2], [0, 1.6, 3.6], [0, 1.3, -2.6], [0, 1.4, -2.6], 46),
+      S([-2.6, 0.7, 2.4], [-1.5, 0.9, 1.6], [0, 1.4, -2.6], [0, 1.5, -2.6], 42),
+      S([2.8, 2.8, 4.0], [0.8, 2.0, 3.2], [0, 1.1, -2.6], [0, 1.2, -2.6], 48),
+    ],
+  },
+  9: {
+    room: "brief", acc: "#3b82f6", fx: "#93c5fd",
+    shots: [
+      S([0, 1.7, 5.6], [0.6, 1.5, 4.6], [0, 1.2, -1.8], [0, 1.2, -1.8], 50),
+      S([-2.0, 1.1, 2.6], [-1.0, 1.2, 2.2], [-0.6, 1.2, -1.0], [-0.5, 1.2, -1.0], 44),
+      S([-3.0, 1.3, 3.8], [3.0, 1.3, 3.8], [-1.5, 1.2, -2.4], [1.5, 1.2, -2.4], 48),
+      S([3.4, 2.4, 4.4], [1.4, 1.6, 3.0], [0, 1.2, -2.0], [-0.5, 1.2, -1.2], 46),
+    ],
+  },
+  12: {
+    room: "gold", acc: "#f59e0b", fx: "#fcd34d",
+    shots: [
+      S([-1.0, 1.1, 5.0], [-0.6, 1.2, 4.2], [-1.2, 1.2, -1.1], [-0.9, 1.2, -1.1], 46),
+      S([0, 1.2, 4.2], [0, 1.25, 2.6], [0, 1.3, -1.1], [0, 1.35, -1.1], 44),
+      S([-3.2, 1.0, 3.0], [-2.2, 1.3, 2.4], [0, 1.3, -1.1], [0, 1.3, -1.1], 46),
+      S([0, 2.8, 5.4], [0, 1.9, 4.6], [0, 1.2, -1.1], [0, 1.3, -1.1], 52),
+    ],
+  },
+  14: {
+    room: "lab", acc: "#38bdf8", fx: "#7dd3fc",
+    shots: [
+      S([0, 1.8, 6.0], [0.4, 1.6, 5.0], [0, 1.2, -1.5], [0, 1.2, -1.5], 52),
+      S([-2.8, 1.1, 3.0], [-1.6, 1.3, 2.6], [-0.9, 1.2, -1.2], [-0.4, 1.3, -1.2], 44),
+      S([3.4, 1.0, 3.2], [2.6, 1.3, 2.6], [1.6, 1.2, -1.2], [2.0, 1.3, -1.2], 44),
+      S([0, 0.5, 4.6], [0, 1.2, 4.0], [0, 2.4, -3.0], [0, 1.6, -1.5], 54),
+    ],
+  },
+  16: {
+    room: "mansion", acc: "#facc15", fx: "#fde047",
+    shots: [
+      S([0, 1.7, 6.0], [0, 1.5, 4.8], [0, 1.2, -1.5], [0, 1.2, -1.5], 52),
+      S([-1.6, 1.0, 3.0], [-0.8, 1.2, 2.4], [-0.5, 1.1, -1.2], [-0.5, 1.2, -1.2], 42),
+      S([3.4, 1.4, 4.0], [1.8, 1.3, 3.4], [1.2, 1.2, -1.3], [0.4, 1.2, -1.3], 46),
+      S([-3.6, 1.0, 3.6], [-1.0, 1.3, 3.6], [-2.8, 1.2, -1.6], [0.6, 1.2, -1.4], 48),
+    ],
+  },
+  18: {
+    room: "loki", sky: "qwantani_moonrise", acc: "#22c55e", fx: "#fde047",
+    shots: [
+      S([0, 1.3, 6.2], [0, 1.9, 5.0], [0, 2.4, -2.4], [0, 3.0, -2.4], 54),
+      S([-2.2, 0.8, 3.4], [-1.0, 1.1, 2.8], [0, 1.5, -2.2], [0, 1.6, -2.2], 42),
+      S([2.6, 3.4, 5.0], [0.4, 2.0, 4.0], [0, 3.0, -2.6], [0, 1.4, -2.2], 52),
+    ],
+  },
+  22: {
+    room: "standoff", sky: "roofless_ruins", acc: "#ef4444", fx: "#fb923c",
+    shots: [
+      S([0, 1.6, 7.0], [0.4, 1.7, 6.0], [-0.4, 1.3, -1.4], [-0.2, 1.3, -1.4], 56),
+      S([1.0, 0.7, 3.4], [1.8, 1.1, 2.8], [2.0, 1.9, -1.6], [2.0, 2.0, -1.6], 44),
+      S([-4.8, 1.4, 3.6], [-0.6, 1.4, 3.6], [-2.6, 1.2, -1.2], [-0.6, 1.2, -1.2], 50),
+      S([0, 0.4, 4.8], [0, 1.0, 4.2], [0.8, 1.8, -1.6], [0.8, 2.1, -1.6], 56),
+    ],
+  },
+};
+
+type PropName = Parameters<typeof prop>[1];
+type SurfMat = ReturnType<typeof surf>;
+type Pz = { l?: [number, number, boolean?]; r?: [number, number, boolean?] };
+type CharSpec = {
+  key: string; o: Outfit; x: number; z: number; e: Expr; look?: number; over?: (p: Pen) => void;
+  sc?: number; y?: number; mode?: "stand" | "sit"; side?: boolean; talk?: boolean; seed: number; pose?: Pz; phase?: number;
+};
+type FxSpec = { key: string; draw: (p: Pen) => void; at: V3; w: number; soft?: boolean; rot?: number };
 
 class DWorld {
   root = new THREE.Group();
   private pool = new Pool();
   private actors: Actor[] = [];
+  private fxs: Fx[] = [];
   private skyBds: Record<string, THREE.Mesh> = {};
   private catcher: THREE.Mesh;
-  private roomGroup: THREE.Group;
-  private roomFloor: THREE.Mesh;
-  private roomBack: THREE.Mesh;
-  private roomLeft: THREE.Mesh;
-  private roomRight: THREE.Mesh;
-  private roomCeil: THREE.Mesh;
-  private desk: THREE.Group;
-  private lamp: THREE.Group;
-  private tv: THREE.Group;
-  private chem: THREE.Group;
-  private micro: THREE.Group;
-  private chair: THREE.Group;
-  private sofa: THREE.Group;
-  private searchlight: THREE.Group;
+  private rooms: Record<string, THREE.Group> = {};
   private sun: THREE.DirectionalLight;
   private hemi: THREE.HemisphereLight;
   private accent: THREE.PointLight;
-  private planets: THREE.Group;
-  private lokiBranches: THREE.Group;
+  private planets: THREE.Mesh[] = [];
+  private branches: THREE.Mesh[] = [];
+  private portal: THREE.Mesh;
+  private gem: THREE.Mesh;
+  private orb: THREE.Mesh;
+  private v = new THREE.Vector3();
 
   constructor(A: Assets) {
     const R = this.root;
     this.hemi = new THREE.HemisphereLight("#d8f3e5", "#1c2430", 0.95);
     this.sun = new THREE.DirectionalLight("#fff1dc", 2.2);
-    this.sun.position.set(4, 7, 5);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(1024, 1024);
     this.accent = new THREE.PointLight("#22c55e", 3.2, 18);
-    this.accent.position.set(-2.5, 2.8, 1.5);
     R.add(this.hemi, this.sun, this.sun.target, this.accent);
 
     for (const [n, tx] of Object.entries(A.bd)) {
-      const m = new GroundedSkybox(tx, 1.6, 36, 96);
+      const m = new GroundedSkybox(tx, 2.2, 40, 96);
       const mm = m.material as THREE.MeshBasicMaterial;
       mm.depthWrite = true;
       mm.fog = false;
@@ -453,97 +751,221 @@ class DWorld {
       R.add(m);
       this.skyBds[n] = m;
     }
-
     this.catcher = new THREE.Mesh(
-      new THREE.PlaneGeometry(40, 40),
+      new THREE.PlaneGeometry(46, 46),
       new THREE.ShadowMaterial({ color: "#0b1118", opacity: 0.42, depthWrite: false })
     );
     this.catcher.rotation.x = -Math.PI / 2;
+    this.catcher.position.y = 0.003;
     this.catcher.receiveShadow = true;
+    this.catcher.renderOrder = 1;
     R.add(this.catcher);
 
-    // Real enclosed 3D room
-    this.roomGroup = new THREE.Group();
-    const floorMat = surf(A, "marble_tiles", 2.2, "#cbd5e1");
-    const wallMat = surf(A, "dark_paneled_wood", 2.0, "#94a3b8");
-    const ceilMat = surf(A, "white_plaster_02", 2.5, "#64748b");
-
-    this.roomFloor = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), floorMat);
-    this.roomFloor.rotation.x = -Math.PI / 2;
-    this.roomFloor.receiveShadow = true;
-
-    this.roomBack = new THREE.Mesh(new THREE.PlaneGeometry(16, 6), wallMat);
-    this.roomBack.position.set(0, 3, -4.2);
-    this.roomBack.receiveShadow = true;
-
-    this.roomLeft = new THREE.Mesh(new THREE.PlaneGeometry(12, 6), wallMat);
-    this.roomLeft.position.set(-7.5, 3, 1.5);
-    this.roomLeft.rotation.y = Math.PI / 2;
-
-    this.roomRight = new THREE.Mesh(new THREE.PlaneGeometry(12, 6), wallMat);
-    this.roomRight.position.set(7.5, 3, 1.5);
-    this.roomRight.rotation.y = -Math.PI / 2;
-
-    this.roomCeil = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), ceilMat);
-    this.roomCeil.position.set(0, 6, 1.5);
-    this.roomCeil.rotation.x = Math.PI / 2;
-
-    this.roomGroup.add(this.roomFloor, this.roomBack, this.roomLeft, this.roomRight, this.roomCeil);
-    R.add(this.roomGroup);
-
-    const addProp = (name: string, x: number, y: number, z: number, yaw = 0, scale = 1) => {
-      const m = prop(A, name as any, x, y, z, { scale, yaw });
-      R.add(m);
+    const P = (grp: THREE.Group, name: PropName, x: number, y: number, z: number, scale = 1, yaw = 0) => {
+      const m = prop(A, name, x, y, z, { s: scale, ry: yaw });
+      grp.add(m);
       return m;
     };
-    this.desk = addProp("metal_office_desk", 1.75, 0, -1.7, -0.3, 1.0);
-    this.lamp = addProp("desk_lamp_arm_01", 1.55, 0.76, -1.6, -0.4, 1.0);
-    this.tv = addProp("Television_01", -2.1, 0.76, -2.2, 0.35, 1.05);
-    this.chem = addProp("chemistry_set", 1.65, 0.76, -1.65, 0.2, 1.15);
-    this.micro = addProp("industrial_microscope", -1.75, 0, -1.7, 0.3, 1.1);
-    this.chair = addProp("wheelchair_01", -1.25, 0, -1.3, 0.45, 1.0);
-    this.sofa = addProp("sofa_02", -2.3, 0, -2.5, 0.4, 1.0);
-    this.searchlight = addProp("portable_searchlight", -2.5, 0, -2.0, 0.5, 1.15);
-
-    this.planets = new THREE.Group();
-    const mkPlanet = (col: string, pos: [number, number, number], r: number) => {
-      const s = new THREE.Mesh(
-        new THREE.SphereGeometry(r, 24, 24),
-        new THREE.MeshStandardMaterial({ color: col, roughness: 0.35, metalness: 0.2 })
-      );
-      s.position.set(...pos);
+    const bx = (grp: THREE.Group, m: THREE.Material, w: number, h: number, d: number, x: number, y: number, z: number, ry = 0) => {
+      const s = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+      s.position.set(x, y, z);
+      s.rotation.y = ry;
+      s.castShadow = true;
+      s.receiveShadow = true;
+      grp.add(s);
       return s;
     };
-    this.planets.add(
-      mkPlanet("#ef4444", [-2.3, 2.5, -3.2], 0.65),
-      mkPlanet("#38bdf8", [2.3, 2.5, -3.2], 0.62),
-      mkPlanet("#facc15", [0, 3.1, -4.0], 0.6)
-    );
-    R.add(this.planets);
+    const mkRoom = (name: string, ft: string, fc: string, wt: string, wc: string, cc: string, rep: [number, number, number] = [3, 2.4, 2.5]) => {
+      const g = new THREE.Group();
+      const fm = surf(A, ft as any, rep[0], fc) as SurfMat;
+      const wm = surf(A, wt as any, rep[1], wc) as SurfMat;
+      const cm = surf(A, "white_plaster_02", rep[2], cc) as SurfMat;
+      const pl = (w: number, h: number, m: THREE.Material, x: number, y: number, z: number, rx: number, ry: number) => {
+        const s = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+        s.position.set(x, y, z);
+        s.rotation.set(rx, ry, 0);
+        s.receiveShadow = true;
+        g.add(s);
+      };
+      pl(16, 10.8, fm, 0, 0, 1.2, -Math.PI / 2, 0);
+      pl(16, 6.4, wm, 0, 3.2, -4.2, 0, 0);
+      pl(10.8, 6.4, wm, -8, 3.2, 1.2, 0, Math.PI / 2);
+      pl(10.8, 6.4, wm, 8, 3.2, 1.2, 0, -Math.PI / 2);
+      pl(16, 10.8, cm, 0, 6.4, 1.2, Math.PI / 2, 0);
+      g.visible = false;
+      R.add(g);
+      this.rooms[name] = g;
+      return g;
+    };
+    const metalDark = surf(A, "metal_plate", 1.5, "#2c3a34") as SurfMat;
+    const gold = surf(A, "metal_plate", 1.5, "#d4a62a") as SurfMat;
+    const steel = surf(A, "metal_plate", 1.5, "#8a96a6") as SurfMat;
+    const glowMat = (c: string, o = 1) => new THREE.MeshBasicMaterial({ color: c, transparent: o < 1, opacity: o, depthWrite: o >= 1 });
+    const screenTex = (col: string) => {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 256;
+      const g = c.getContext("2d")!;
+      g.fillStyle = "#06120c";
+      g.fillRect(0, 0, 512, 256);
+      g.strokeStyle = col;
+      g.globalAlpha = 0.45;
+      g.lineWidth = 2;
+      for (let x = 0; x <= 512; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 256); g.stroke(); }
+      for (let y = 0; y <= 256; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke(); }
+      g.globalAlpha = 1;
+      g.lineWidth = 5;
+      for (const [cx, r] of [[150, 70], [256, 40], [362, 70]] as const) {
+        g.beginPath();
+        g.arc(cx, 128, r, 0, Math.PI * 2);
+        g.stroke();
+      }
+      g.fillStyle = col;
+      g.font = "900 34px Arial";
+      g.textAlign = "center";
+      g.fillText("INCURSION ALERT", 256, 232);
+      const t = new THREE.CanvasTexture(g.canvas);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    };
 
-    this.lokiBranches = new THREE.Group();
-    [-2.0, -1.1, -0.4, 0.4, 1.1, 2.0].forEach((bx, i) => {
-      const br = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.06, 0.14, 5.0, 10),
-        new THREE.MeshStandardMaterial({
-          color: i % 2 === 0 ? "#22c55e" : "#facc15",
-          emissive: i % 2 === 0 ? "#16a34a" : "#eab308",
-          emissiveIntensity: 1.4,
-        })
+    const portalG = new THREE.Group();
+    this.portal = new THREE.Mesh(new THREE.TorusGeometry(2.7, 0.14, 14, 64), glowMat("#22c55e"));
+    this.portal.position.set(0, 2.5, -4.2);
+    portalG.add(this.portal);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(2.6, 48), glowMat("#16a34a", 0.22));
+    disc.position.set(0, 2.5, -4.25);
+    portalG.add(disc);
+    const slab = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.7, 0.18, 28), metalDark);
+    slab.position.set(0, 0.09, -1.1);
+    slab.receiveShadow = true;
+    portalG.add(slab);
+    portalG.visible = false;
+    R.add(portalG);
+    this.rooms.portal = portalG;
+
+    const planetG = new THREE.Group();
+    for (const col of ["#ef4444", "#38bdf8", "#facc15"]) {
+      const s = new THREE.Mesh(
+        new THREE.SphereGeometry(0.95, 28, 28),
+        new THREE.MeshStandardMaterial({ color: col, roughness: 0.4, metalness: 0.15, emissive: col, emissiveIntensity: 0.35 })
       );
-      br.position.set(bx * 0.85, 2.6, -2.4);
-      br.rotation.z = -bx * 0.22;
-      this.lokiBranches.add(br);
-    });
-    R.add(this.lokiBranches);
+      planetG.add(s);
+      this.planets.push(s);
+    }
+    planetG.visible = false;
+    R.add(planetG);
+    this.rooms.planets = planetG;
+
+    const lokiG = new THREE.Group();
+    const dais = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.6, 0.5, 32), gold);
+    dais.position.set(0, 0.25, -2.2);
+    lokiG.add(dais);
+    bx(lokiG, gold, 1.6, 0.18, 1.2, 0, 0.55, -2.8);
+    bx(lokiG, gold, 1.8, 2.4, 0.3, 0, 1.7, -3.3);
+    for (const sx of [-1, 1]) bx(lokiG, gold, 0.25, 3.2, 0.25, sx * 0.95, 2.1, -3.3);
+    for (let i = 0; i < 9; i++) {
+      const col = i % 2 ? "#facc15" : "#22c55e";
+      const br = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.04, 0.12, 5.4, 10),
+        new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.6 })
+      );
+      br.position.set((i - 4) * 0.62, 3.2, -3.6 - Math.abs(i - 4) * 0.12);
+      br.rotation.z = -(i - 4) * 0.2;
+      lokiG.add(br);
+      this.branches.push(br);
+    }
+    lokiG.visible = false;
+    R.add(lokiG);
+    this.rooms.loki = lokiG;
+
+    const standG = new THREE.Group();
+    const scorch = new THREE.Mesh(new THREE.CircleGeometry(4.6, 40), new THREE.MeshBasicMaterial({ color: "#1b0f0f", transparent: true, opacity: 0.55, depthWrite: false }));
+    scorch.rotation.x = -Math.PI / 2;
+    scorch.position.set(0, 0.01, -1.4);
+    standG.add(scorch);
+    this.orb = new THREE.Mesh(new THREE.SphereGeometry(0.5, 20, 20), glowMat("#4ade80", 0.85));
+    this.orb.position.set(1.0, 2.6, -1.6);
+    standG.add(this.orb);
+    for (let i = 0; i < 9; i++) {
+      bx(standG, steel, 0.4 + hh(i) * 0.5, 0.3 + hh(i, 1) * 0.5, 0.4 + hh(i, 2) * 0.4, -4 + i * 1.0, 0.2, -3.2 - hh(i, 3), hh(i, 4) * 3);
+    }
+    standG.visible = false;
+    R.add(standG);
+    this.rooms.standoff = standG;
+
+    const th = mkRoom("throne", "marble_tiles", "#7c8492", "white_plaster_02", "#5f6772", "#3b424c");
+    bx(th, metalDark, 4.2, 0.2, 2.6, 0, 0.1, -2.6);
+    bx(th, metalDark, 3.4, 0.2, 2.0, 0, 0.3, -2.6);
+    bx(th, metalDark, 1.8, 0.2, 1.4, 0, 0.5, -2.6);
+    bx(th, metalDark, 1.8, 2.8, 0.3, 0, 2.0, -3.3);
+    for (const sx of [-0.8, 0, 0.8]) {
+      const sp = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.9, 6), metalDark);
+      sp.position.set(sx, 3.9, -3.3);
+      th.add(sp);
+    }
+    this.gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.22), glowMat("#4ade80"));
+    this.gem.position.set(0, 2.7, -3.12);
+    th.add(this.gem);
+    for (const sx of [-6.0, 6.0]) {
+      bx(th, metalDark, 0.9, 4.4, 0.9, sx, 2.2, -3.6);
+      const fl = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.8, 8), glowMat("#22c55e", 0.9));
+      fl.position.set(sx, 4.8, -3.6);
+      th.add(fl);
+    }
+    P(th, "Chandelier_01", 0, 5.2, -1.0, 1.4, 0);
+    P(th, "portable_searchlight", -4.6, 0, -2.6, 1.1, 0.7);
+
+    const br = mkRoom("brief", "dirty_carpet", "#3a4254", "dark_paneled_wood", "#8a95a8", "#55607a");
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 2.7), new THREE.MeshBasicMaterial({ map: screenTex("#4ade80") }));
+    scr.position.set(0, 3.3, -4.15);
+    br.add(scr);
+    P(br, "metal_office_desk", 0, 0, -1.7, 1.25, 0);
+    P(br, "desk_lamp_arm_01", -0.9, 0.78, -1.7, 1.0, 0.4);
+    P(br, "Television_01", 1.1, 0.78, -1.8, 0.9, -0.2);
+    P(br, "Chandelier_01", 0, 5.3, -1.0, 1.2, 0);
+    P(br, "drawer_cabinet", -5.6, 0, -3.2, 1.2, 0.3);
+
+    const go = mkRoom("gold", "marble_tiles", "#e8d49c", "white_plaster_02", "#d9b45a", "#c9a24a");
+    for (const sx of [-5.5, -2.8, 2.8, 5.5]) {
+      bx(go, gold, 0.8, 6.0, 0.8, sx, 3.0, -3.8);
+      bx(go, gold, 1.1, 0.3, 1.1, sx, 0.15, -3.8);
+    }
+    P(go, "Chandelier_01", 0, 5.2, -1.0, 1.6, 0);
+    P(go, "sofa_02", -3.6, 0, -2.6, 1.2, 0.35);
+    P(go, "wall_clock", 4.6, 3.2, -4.1, 1.2, 0);
+
+    const lab = mkRoom("lab", "marble_tiles", "#e6f0f4", "white_plaster_02", "#9fd8e6", "#cfe9f0");
+    const lscr = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.1), new THREE.MeshBasicMaterial({ map: screenTex("#38bdf8") }));
+    lscr.position.set(-3.4, 3.4, -4.15);
+    lab.add(lscr);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.09, 12, 40), glowMat("#38bdf8"));
+    ring.position.set(3.6, 3.6, -4.1);
+    lab.add(ring);
+    P(lab, "metal_office_desk", 3.4, 0, -2.8, 1.2, -0.25);
+    P(lab, "chemistry_set", 3.3, 0.78, -2.8, 1.2, 0.2);
+    P(lab, "industrial_microscope", -3.6, 0, -2.9, 1.1, 0.3);
+    P(lab, "Television_01", -5.4, 0, -2.6, 1.0, 0.5);
+    P(lab, "Chandelier_01", 0, 5.3, -1.0, 1.1, 0);
+
+    const ma = mkRoom("mansion", "dirty_carpet", "#5a3a3a", "dark_paneled_wood", "#a88660", "#6b5a48");
+    P(ma, "wheelchair_01", -0.5, 0, -1.9, 1.0, 0.1);
+    P(ma, "drawer_cabinet", 5.4, 0, -3.4, 1.3, -0.3);
+    P(ma, "wall_clock", -4.6, 3.4, -4.1, 1.3, 0);
+    P(ma, "sofa_02", -5.4, 0, -2.6, 1.2, 0.5);
+    P(ma, "Chandelier_01", 0, 5.3, -1.0, 1.3, 0);
   }
 
   private actor(i: number) {
     while (this.actors.length <= i) this.actors.push(new Actor(this.root));
     return this.actors[i];
   }
+  private fx(i: number) {
+    while (this.fxs.length <= i) this.fxs.push(new Fx(this.root));
+    return this.fxs[i];
+  }
 
-  update(beatIdx: number, p: number, t: number, cam: THREE.PerspectiveCamera) {
+  update(beatIdx: number, p: number, t: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene, vert: boolean) {
     cam.layers.enable(NOINK);
     const L = LIGHTS.day;
     TONE.uLitCol.value.set(1.45, 1.35, 1.25);
@@ -559,116 +981,231 @@ class DWorld {
     CHAR.uGrad.value = L.charGrad;
     CHAR.uBodyGrad.value = L.bodyGrad;
     CHAR.uSideTint.value.set(...L.sideTint);
+    scene.fog = null;
+    scene.background = new THREE.Color("#05080c");
 
-    const isOutdoor = [0, 2, 18].includes(beatIdx);
-    const wantSky = beatIdx === 2 ? "roofless_ruins" : "qwantani_moonrise";
-    for (const [k, m] of Object.entries(this.skyBds)) m.visible = isOutdoor && k === wantSky;
-    this.catcher.visible = isOutdoor;
-    this.roomGroup.visible = !isOutdoor;
+    const sc: Scn = SCN[beatIdx] ?? SCN[0];
 
-    this.desk.visible = [9, 14].includes(beatIdx);
-    this.lamp.visible = [9, 14].includes(beatIdx);
-    this.tv.visible = [9].includes(beatIdx);
-    this.chem.visible = beatIdx === 14;
-    this.micro.visible = beatIdx === 14;
-    this.chair.visible = beatIdx === 16;
-    this.sofa.visible = [12].includes(beatIdx);
-    this.searchlight.visible = [4, 16].includes(beatIdx);
-    this.planets.visible = beatIdx === 2;
-    this.planets.rotation.y = t * 0.25;
-    this.lokiBranches.visible = beatIdx === 18;
+    const n = sc.shots.length;
+    const si = Math.min(n - 1, Math.floor(p * n));
+    const u = p * n - si;
+    const sh = sc.shots[si];
+    const e = ease(u);
+    const look = lv(sh.la, sh.lb, e);
+    const dm = vert ? 1.28 : 1;
+    const raw = lv(sh.a, sh.b, e);
+    const pos: V3 = [look[0] + (raw[0] - look[0]) * dm, look[1] + (raw[1] - look[1]) * dm, look[2] + (raw[2] - look[2]) * dm];
+    const shake = 0.05 * Math.exp(-u * 9) * (si > 0 ? 1 : 0.5) + (beatIdx === 22 || beatIdx === 0 ? 0.008 : 0);
+    cam.position.set(pos[0] + Math.sin(t * 61) * shake, pos[1] + Math.cos(t * 47) * shake, pos[2]);
+    cam.up.set(0, 1, 0);
+    cam.lookAt(look[0], look[1], look[2]);
+    cam.rotateZ(Math.sin(t * 40) * shake * 0.3);
+    cam.fov = sh.fov * (vert ? 1.18 : 1);
+    cam.near = 0.05;
+    cam.far = 200;
+    cam.updateProjectionMatrix();
+    cam.updateMatrixWorld();
 
-    const k = p * p * (3 - 2 * p);
-    const camZ = beatIdx === 22 ? 5.2 - k * 0.5 : 4.1 - k * 0.7;
-    cam.position.set(Math.sin(k * 1.1) * 0.9 - 0.3 + k * 0.6, 1.4 + Math.sin(t * 0.7) * 0.03, camZ);
-    cam.lookAt(0, 1.05, -1.1);
+    for (const [k, m] of Object.entries(this.skyBds)) {
+      m.visible = k === sc.sky;
+      if (m.visible) m.position.set(cam.position.x, 2.2, cam.position.z);
+    }
+    this.catcher.visible = !!sc.sky || sc.room === "portal";
+    this.catcher.position.set(cam.position.x, 0.003, cam.position.z - 6);
+    for (const [k, g] of Object.entries(this.rooms)) g.visible = k === sc.room;
+    this.accent.color.set(sc.acc);
+    this.accent.position.set(look[0] - 2.2, 2.8, 1.5);
+    this.hemi.intensity = sc.sky ? 0.7 : 0.95;
+    this.sun.position.set(look[0] + 4, 7, look[2] + 6);
+    this.sun.target.position.set(look[0], 0, look[2]);
+    const scam = this.sun.shadow.camera;
+    scam.left = -8; scam.right = 8; scam.top = 8; scam.bottom = -8; scam.near = 1; scam.far = 60;
+    scam.updateProjectionMatrix();
 
-    this.accent.color.set(
-      beatIdx === 12 ? "#f59e0b" : beatIdx === 14 ? "#38bdf8" : beatIdx === 16 ? "#facc15" : "#22c55e"
-    );
+    this.portal.rotation.z = t * 0.5;
+    this.gem.rotation.y = t * 1.6;
+    this.gem.scale.setScalar(1 + 0.2 * Math.sin(t * 4));
+    const pk = ease(p);
+    const pp: V3[] = [
+      [lerp(-3.6, -1.6, pk), 3.1 + Math.sin(t) * 0.12, -3.2],
+      [lerp(3.6, 1.6, pk), 3.1 + Math.cos(t * 1.1) * 0.12, -3.2],
+      [0, lerp(4.8, 3.4, pk), -4.2],
+    ];
+    this.planets.forEach((m, i) => {
+      m.position.set(...pp[i]);
+      m.rotation.y = t * 0.4 + i;
+      m.scale.setScalar(1 + 0.22 * pk);
+    });
+    this.branches.forEach((b, i) => {
+      b.rotation.z = -(i - 4) * 0.2 + Math.sin(t * 1.3 + i) * 0.05;
+      (b.material as THREE.MeshStandardMaterial).emissiveIntensity = 1.2 + 0.7 * Math.sin(t * 3 + i);
+    });
+    this.orb.scale.setScalar(1 + 0.25 * Math.sin(t * 6));
 
-    const mouthOpen = Math.sin(t * 16) > 0.15;
-    const talkExpr = (base: Expr): Expr => (mouthOpen ? "laugh" : base);
+    const open = Math.floor(t * 7) % 2 === 0;
+    const ex = (base: Expr, talk?: boolean): Expr => (talk && open ? "relief_open" : base);
+    const cs: CharSpec[] = [];
+    const add = (c: Omit<CharSpec, "e"> & { e: Expr }) => cs.push(c);
 
-    type CharSpec = {
-      key: string;
-      outfit: Outfit;
-      x: number;
-      z: number;
-      expr: Expr;
-      look?: number;
-      over?: (pen: Pen) => void;
-    };
-    const chars: CharSpec[] = [];
-
-    if (beatIdx === 0 || beatIdx === 4) {
-      chars.push({ key: `doom_${mouthOpen ? 1 : 0}`, outfit: DOOM_OUTFIT, x: 0, z: -1.1, expr: talkExpr("stern"), over: drawDoomSuit });
-    } else if (beatIdx === 2) {
-      chars.push(
-        { key: `sam_${mouthOpen ? 1 : 0}`, outfit: SAM_OUTFIT, x: -1.0, z: -1.1, expr: "shock", look: 1, over: drawSamSuit },
-        { key: "doom_2", outfit: DOOM_OUTFIT, x: 0.95, z: -1.1, expr: "stern", look: -1, over: drawDoomSuit }
-      );
-    } else if (beatIdx === 9) {
-      chars.push(
-        { key: `sam_main_${mouthOpen ? 1 : 0}`, outfit: SAM_OUTFIT, x: -0.4, z: -1.1, expr: talkExpr("stern"), over: drawSamSuit },
-        { key: "steve_bg", outfit: STEVE_OUTFIT, x: 0.9, z: -1.5, expr: "neutral", look: -1, over: drawSteveSuit }
-      );
-    } else if (beatIdx === 12) {
-      chars.push({ key: `steve_main_${mouthOpen ? 1 : 0}`, outfit: STEVE_OUTFIT, x: 0, z: -1.1, expr: talkExpr("relief"), over: drawSteveSuit });
-    } else if (beatIdx === 14) {
-      chars.push({ key: `reed_${mouthOpen ? 1 : 0}`, outfit: REED_OUTFIT, x: -0.25, z: -1.1, expr: talkExpr("stern"), over: drawReedSuit });
-    } else if (beatIdx === 16) {
-      chars.push({ key: `xavier_${mouthOpen ? 1 : 0}`, outfit: XAVIER_OUTFIT, x: 0.15, z: -1.1, expr: talkExpr("stern") });
-    } else if (beatIdx === 18) {
-      chars.push({ key: `loki_${mouthOpen ? 1 : 0}`, outfit: LOKI_OUTFIT, x: 0, z: -1.1, expr: talkExpr("stern"), over: drawLokiSuit });
-    } else if (beatIdx === 22) {
-      // Full cast lineup in one shot
-      chars.push(
-        { key: "lineup_sam", outfit: SAM_OUTFIT, x: -2.2, z: -1.4, expr: "stern", look: 1, over: drawSamSuit },
-        { key: "lineup_steve", outfit: STEVE_OUTFIT, x: -1.3, z: -1.3, expr: "stern", look: 1, over: drawSteveSuit },
-        { key: "lineup_reed", outfit: REED_OUTFIT, x: -0.45, z: -1.3, expr: "neutral", over: drawReedSuit },
-        { key: `lineup_doom_${mouthOpen ? 1 : 0}`, outfit: DOOM_OUTFIT, x: 0.45, z: -1.0, expr: talkExpr("stern"), over: drawDoomSuit },
-        { key: "lineup_xavier", outfit: XAVIER_OUTFIT, x: 1.35, z: -1.3, expr: "stern", look: -1 },
-        { key: "lineup_loki", outfit: LOKI_OUTFIT, x: 2.2, z: -1.4, expr: "stern", look: -1, over: drawLokiSuit }
-      );
+    switch (beatIdx) {
+      case 0:
+        add({ key: "doom", o: OF.doom, x: 0, z: -1.1, e: ex("stern", true), over: drawDoom, sc: 1.12, talk: true, seed: 1 });
+        break;
+      case 2:
+        add({ key: "sam", o: OF.sam, x: -1.1, z: -1.1, e: "shock", look: 1, over: drawSam, seed: 2 });
+        add({ key: "doom", o: OF.doom, x: 1.0, z: -1.1, e: ex("stern", true), look: -1, over: drawDoom, sc: 1.1, talk: true, seed: 1 });
+        break;
+      case 4:
+        add({ key: "doom_t", o: OF.doom, x: 0, z: -2.6, e: ex("stern", true), over: drawDoom, mode: "sit", y: 0.5, sc: 1.1, talk: true, seed: 1 });
+        break;
+      case 9:
+        add({ key: "thor", o: OF.thor, x: -2.9, z: -2.5, e: "stern", look: 1, over: drawThor, sc: 1.08, seed: 4 });
+        add({ key: "ant", o: OF.ant, x: -1.7, z: -2.5, e: "nervous", look: 1, over: drawAnt, sc: 0.92, seed: 5 });
+        add({ key: "mbaku", o: OF.mbaku, x: 0.9, z: -2.9, e: "stern", look: -1, over: drawMbaku, sc: 1.15, seed: 8 });
+        add({ key: "shang", o: OF.shang, x: 1.9, z: -2.5, e: "neutral", look: -1, over: drawShang, seed: 6 });
+        add({ key: "shuri", o: OF.shuri, x: 3.0, z: -2.5, e: "grin", look: -1, over: drawShuri, seed: 7 });
+        add({ key: "sam", o: OF.sam, x: -0.5, z: -1.0, e: ex("stern", true), over: drawSam, talk: true, seed: 2, pose: { r: [0.6 + 0.2 * Math.sin(t * 3), 0.2, true] } });
+        break;
+      case 12: {
+        const w = cl(p / 0.22);
+        add({
+          key: w < 1 ? "steve_walk" : "steve", o: OF.steve, x: lerp(-3.8, -0.95, ease(w)), z: -1.1, e: ex("grin", w >= 1),
+          over: drawSteve, side: w < 1, talk: w >= 1, seed: 3, phase: t * 3.2, look: 1,
+        });
+        add({ key: "peggy", o: OF.peggy, x: 0.95, z: -1.1, e: "grin", look: -1, over: drawPeggy, seed: 9 });
+        break;
+      }
+      case 14:
+        add({ key: "sue", o: OF.sue, x: -2.0, z: -1.3, e: "grin", look: 1, over: drawSue, seed: 11 });
+        add({ key: "reed", o: OF.reed, x: -0.5, z: -1.1, e: ex("stern", true), over: drawReed, talk: true, seed: 10, pose: { r: [0.5 + 0.25 * Math.sin(t * 2.6), 0.15, true] } });
+        add({ key: "johnny", o: OF.johnny, x: 0.9, z: -1.3, e: "grin", look: -1, over: drawJohnny, seed: 12 });
+        add({ key: "thing", o: OF.thing, x: 2.3, z: -1.3, e: "stern", look: -1, over: drawThing, sc: 1.22, seed: 13 });
+        break;
+      case 16:
+        add({ key: "gambit", o: OF.gambit, x: -3.3, z: -1.9, e: "grin", look: 1, over: drawGambit, seed: 17 });
+        add({ key: "cyclops", o: OF.cyclops, x: -2.0, z: -1.6, e: "stern", look: 1, over: drawCyclops, seed: 16 });
+        add({ key: "xavier", o: OF.xavier, x: -0.5, z: -1.9, e: ex("stern", true), mode: "sit", talk: true, seed: 14 });
+        add({ key: "magneto", o: OF.magneto, x: 1.2, z: -1.5, e: "stern", look: -1, over: drawMagneto, seed: 15 });
+        add({ key: "beast", o: OF.beast, x: 2.5, z: -1.6, e: "grin", look: -1, over: drawBeast, sc: 1.1, seed: 19 });
+        add({ key: "night", o: OF.night, x: 3.6, z: -1.9, e: "grin", look: -1, over: drawNight, seed: 18 });
+        break;
+      case 18:
+        add({ key: "loki", o: OF.loki, x: 0, z: -2.2, y: 0.5, e: ex("stern", true), over: drawLoki, talk: true, seed: 20, pose: { l: [0.9, 0.2, true], r: [0.9, -0.2, true] } });
+        break;
+      case 22: {
+        add({ key: "cy", o: OF.cyclops, x: -3.0, z: -2.4, e: "stern", look: 1, over: drawCyclops, seed: 16 });
+        add({ key: "mg", o: OF.magneto, x: -2.0, z: -2.4, e: "stern", look: 1, over: drawMagneto, seed: 15 });
+        add({ key: "lk", o: OF.loki, x: 0.2, z: -2.5, e: "neutral", look: 1, over: drawLoki, seed: 20 });
+        add({ key: "sam", o: OF.sam, x: -3.5, z: -1.0, e: "stern", look: 1, over: drawSam, seed: 2 });
+        add({ key: "stv", o: OF.steve, x: -2.6, z: -1.3, e: "stern", look: 1, over: drawSteve, seed: 3 });
+        add({ key: "thr", o: OF.thor, x: -1.7, z: -1.2, e: "stern", look: 1, over: drawThor, sc: 1.08, seed: 4 });
+        add({ key: "rd", o: OF.reed, x: -0.8, z: -1.0, e: "stern", look: 1, over: drawReed, seed: 10 });
+        add({ key: "doom", o: OF.doom, x: 2.0, z: -1.6, e: ex("stern", true), look: -1, over: drawDoom, sc: 1.4, talk: true, seed: 1 });
+        break;
+      }
+      default:
+        break;
     }
 
     let ai = 0;
-    for (const c of chars) {
+    const lightA = -Math.PI / 4;
+    for (const c of cs) {
       const a = this.actor(ai++);
-      a.r = this.pool.req(c.key, 900, 1500, 1.5, (pen) => {
-        bodyFront(pen, c.outfit, {
-          seed: ai + 1,
-          expr: c.expr,
-          look: c.look ?? 0,
-          blink: 0,
-          pose: { l: [0.25, 0.2], r: [0.3, -0.2] },
-        });
-        if (c.over) c.over(pen);
+      const d = cam.position.distanceTo(this.v.set(c.x, 1.2, c.z));
+      const [w, h, k] = tier(d);
+      const bl = (t + hh(c.seed, 12) * 2.5) % 2.5 < 0.1;
+      const ph = q(c.phase ?? 0, 32);
+      const ht = q(Math.sin(t * 1.5 + c.seed * 1.3) * 3, 1);
+      const sw = Math.sin(t * 2 + c.seed);
+      const pose = c.pose ?? { l: [0.22 + 0.06 * sw, 0.2, true], r: [0.26 - 0.06 * sw, -0.2, true] };
+      const qp = (z?: [number, number, boolean?]) => (z ? ([q(z[0], 20), q(z[1], 20), true] as [number, number, boolean]) : undefined);
+      const pz = { l: qp(pose.l), r: qp(pose.r) };
+      const key = `${c.key}|${c.e}|${c.mode ?? "st"}|${c.side ? 1 : 0}|${ph}|${ht}|${bl ? 1 : 0}|${c.look ?? 0}|${JSON.stringify(pz)}`;
+      a.r = this.pool.req(key, w, h, k, (pen: Pen) => {
+        if (c.side) {
+          bodySide(pen, c.o, { phase: ph, expr: c.e, mode: "march", blink: bl, light: lightA, seed: c.seed, stride: 1.1 });
+        } else {
+          bodyFront(pen, c.o, {
+            phase: ph, expr: c.e, mode: c.mode ?? "stand", blink: bl, light: lightA, seed: c.seed,
+            headTilt: ht, look: c.look ?? 0, facing: 0, pose: pz,
+          });
+          c.over?.(pen);
+        }
       });
+      const sy = c.sc ?? 1;
       a.mesh.visible = true;
-      a.mesh.position.set(c.x, 0, c.z);
-      a.mesh.rotation.set(0, Math.atan2(cam.position.x - c.x, cam.position.z - c.z), 0);
-      a.mesh.scale.set(1, 1, 1);
+      a.mesh.position.set(c.x, c.y ?? 0, c.z);
+      a.mesh.rotation.set(0, Math.atan2(cam.position.x - c.x, cam.position.z - c.z), Math.sin(t * 1.4 + c.seed * 2.1) * 0.014);
+      a.mesh.scale.set(sy, sy, sy);
       a.mesh.castShadow = true;
     }
     for (let i = ai; i < this.actors.length; i++) this.actors[i].mesh.visible = false;
 
+    const fl: FxSpec[] = [];
+    const gk = `g${sc.fx}`;
+    const sk = `s${sc.fx}`;
+    const cx = look[0];
+    for (let i = 0; i < 16; i++) {
+      const uu = (t * (0.18 + hh(i) * 0.2) + hh(i, 3)) % 1;
+      fl.push({
+        key: sk, draw: sparkDraw(sc.fx),
+        at: [cx + (hh(i, 1) - 0.5) * 7 + Math.sin(t * 1.3 + i) * 0.2, 0.1 + uu * 4.2, -0.5 - hh(i, 2) * 3.4],
+        w: 0.13 * (1 - uu * 0.6), soft: true, rot: t * 2 + i,
+      });
+    }
+    if (p < 0.17 || (u < 0.12 && si > 0)) {
+      const kb = p < 0.17 ? ease(p / 0.17) : ease(u / 0.12);
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2;
+        fl.push({
+          key: sk, draw: sparkDraw(sc.fx),
+          at: [look[0] + Math.cos(a) * (0.3 + kb * 1.9), look[1] + Math.sin(a) * (0.3 + kb * 1.5), -0.9],
+          w: 0.3 * (1 - kb * 0.7), soft: true, rot: a,
+        });
+      }
+      fl.push({ key: gk, draw: glowDraw(sc.fx), at: [look[0], look[1], -0.95], w: 1.2 + kb * 1.4, soft: true });
+    }
+    if (beatIdx === 22) {
+      fl.push({ key: "gdoom", draw: glowDraw("rgba(74,222,128,0.9)"), at: [1.0, 2.6, -1.5], w: 1.8 + 0.3 * Math.sin(t * 6), soft: true });
+    }
+    if (beatIdx === 18) {
+      for (let i = 0; i < 6; i++) {
+        fl.push({ key: "gy", draw: glowDraw("rgba(250,204,21,0.9)"), at: [(i - 2.5) * 0.8, 3.4 + Math.sin(t * 2 + i) * 0.5, -3.4], w: 0.7, soft: true });
+      }
+    }
+    if (beatIdx === 4) {
+      fl.push({ key: "gg", draw: glowDraw("rgba(74,222,128,0.8)"), at: [0, 2.7, -3.0], w: 0.9 + 0.15 * Math.sin(t * 4), soft: true });
+    }
+    let fi = 0;
+    for (const f of fl) {
+      const e2 = this.fx(fi++);
+      e2.r = this.pool.req(f.key, 128, 128, 1, f.draw);
+      e2.use(!!f.soft);
+      e2.mesh.visible = true;
+      e2.mesh.position.set(...f.at);
+      e2.mesh.renderOrder = f.soft ? 5 : 0;
+      e2.mesh.quaternion.copy(cam.quaternion);
+      e2.mesh.rotateZ(f.rot ?? 0);
+      e2.mesh.scale.set(f.w, f.w, 1);
+    }
+    for (let i = fi; i < this.fxs.length; i++) this.fxs[i].mesh.visible = false;
+
     this.pool.flush();
     for (let i = 0; i < ai; i++) this.actors[i].bind();
+    for (let i = 0; i < fi; i++) this.fxs[i].bind();
     void HANDS;
   }
 }
 
-const Inner: React.FC<{ A: Assets; beatIdx: number; p: number; t: number }> = ({ A, beatIdx, p, t }) => {
-  const { camera, gl } = useThree();
+const Inner: React.FC<{ A: Assets; beatIdx: number; p: number; t: number; vert: boolean }> = ({ A, beatIdx, p, t, vert }) => {
+  const { camera, gl, scene } = useThree();
   const world = useMemo(() => new DWorld(A), [A]);
   useEffect(() => {
     gl.toneMapping = THREE.NeutralToneMapping;
     gl.toneMappingExposure = 1.05;
     gl.outputColorSpace = THREE.SRGBColorSpace;
   }, [gl]);
-  world.update(beatIdx, p, t, camera as THREE.PerspectiveCamera);
+  world.update(beatIdx, p, t, camera as THREE.PerspectiveCamera, scene, vert);
   noInkFallback(world.root);
   return <primitive object={world.root} dispose={null} />;
 };
@@ -690,7 +1227,7 @@ export const DoomsdayWorld: React.FC<{
       camera={{ fov: 44, near: 0.05, far: 150 }}
       gl={{ preserveDrawingBuffer: true, antialias: true, stencil: false, powerPreference: "high-performance" }}
     >
-      <Inner A={A} beatIdx={beatIdx} p={p} t={t} />
+      <Inner A={A} beatIdx={beatIdx} p={p} t={t} vert={height > width} />
     </ThreeCanvas>
   );
 };
