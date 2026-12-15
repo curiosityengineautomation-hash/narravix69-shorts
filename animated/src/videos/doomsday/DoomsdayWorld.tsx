@@ -680,9 +680,9 @@ const SCN: Record<number, Scn> = {
   0: {
     room: "portal", sky: "qwantani_moonrise", acc: "#22c55e", fx: "#4ade80",
     shots: [
-      S([0, 1.5, 2.9], [0, 1.65, 2.1], [0, 1.55, -1.1], [0, 1.65, -1.1], 40),
-      S([-2.4, 0.8, 2.4], [-1.2, 1.1, 1.8], [0, 1.5, -1.1], [0, 1.6, -1.1], 42),
-      S([2.2, 2.4, 4.8], [0, 1.6, 4.0], [0, 1.3, -1.1], [0, 1.4, -1.1], 52),
+      S([0, 1.2, 5.6], [0, 1.35, 4.0], [0, 1.5, -1.1], [0, 1.6, -1.1], 46),
+      S([-3.0, 0.45, 3.6], [-1.6, 0.7, 3.0], [0, 1.7, -1.1], [0, 1.8, -1.1], 44),
+      S([3.6, 2.6, 5.4], [1.2, 1.9, 4.2], [0, 2.4, -3.5], [0, 1.5, -1.1], 50),
     ],
   },
   2: {
@@ -1066,9 +1066,7 @@ class DWorld {
     this.catcher.visible = !!sc.sky || sc.room === "portal";
     this.catcher.position.set(cam.position.x, 0.003, cam.position.z - 6);
     for (const [k, g] of Object.entries(this.rooms)) g.visible = k === sc.room;
-    this.accent.color.set(beatIdx === 12 && p > 0.58 ? "#38bdf8" : sc.acc);
-    if (beatIdx === 12) this.portal.scale.setScalar(p > 0.58 ? ease((p - 0.58) * 3) * 0.75 : 0.001);
-    else this.portal.scale.setScalar(1);
+    this.accent.color.set(sc.acc);
     this.accent.position.set(look[0] - 2.2, 2.8, 1.5);
     this.hemi.intensity = sc.sky ? 0.7 : 0.95;
     this.sun.position.set(look[0] + 4, 7, look[2] + 6);
@@ -1080,24 +1078,20 @@ class DWorld {
     this.portal.rotation.z = t * 0.5;
     this.gem.rotation.y = t * 1.6;
     this.gem.scale.setScalar(1 + 0.2 * Math.sin(t * 4));
-    const pk = ease(cl(p / 0.72));
+    const pk = ease(p);
     const pp: V3[] = [
-      [lerp(-4.0, -0.85, pk), 3.1 + Math.sin(t) * 0.1, -3.2],
-      [lerp(4.0, 0.85, pk), 3.1 + Math.cos(t * 1.1) * 0.1, -3.2],
-      [0, lerp(5.0, 3.15, pk), -3.8],
+      [lerp(-3.6, -1.6, pk), 3.1 + Math.sin(t) * 0.12, -3.2],
+      [lerp(3.6, 1.6, pk), 3.1 + Math.cos(t * 1.1) * 0.12, -3.2],
+      [0, lerp(4.8, 3.4, pk), -4.2],
     ];
     this.planets.forEach((m, i) => {
       m.position.set(...pp[i]);
-      m.rotation.y = t * 0.45 + i;
-      m.scale.setScalar(1 + 0.28 * pk);
+      m.rotation.y = t * 0.4 + i;
+      m.scale.setScalar(1 + 0.22 * pk);
     });
     this.branches.forEach((b, i) => {
       b.rotation.z = -(i - 4) * 0.2 + Math.sin(t * 1.3 + i) * 0.05;
-      const mat = b.material as THREE.MeshStandardMaterial;
-      const healed = cl((p - i * 0.07) * 2.2);
-      mat.color.setHex(healed > 0.5 ? 0x22c55e : 0xf97316);
-      mat.emissive.setHex(healed > 0.5 ? 0x22c55e : 0xea580c);
-      mat.emissiveIntensity = 1.1 + 0.8 * Math.sin(t * 3 + i) + healed * 0.6;
+      (b.material as THREE.MeshStandardMaterial).emissiveIntensity = 1.2 + 0.7 * Math.sin(t * 3 + i);
     });
     const bolt = (t * 0.65) % 1;
     this.orb.position.set(lerp(1.55, -0.6, bolt), 1.55 + Math.sin(bolt * Math.PI) * 0.35, -1.55);
@@ -1110,11 +1104,11 @@ class DWorld {
 
     switch (beatIdx) {
       case 0:
-        add({ key: "doom", o: OF.doom, x: 0, z: -1.1, e: ex("stern", true), over: drawDoom, sc: 1.14, talk: true, seed: 1, pose: { l: [0.35, 0.25, true], r: [0.85, -0.25 + 0.1 * Math.sin(t * 3), true] } });
+        add({ key: "doom", o: OF.doom, x: 0, z: -1.1, e: ex("stern", true), over: drawDoom, sc: 1.12, talk: true, seed: 1 });
         break;
       case 2:
-        add({ key: "sam", o: OF.sam, x: -1.15, z: -1.1, e: "shock", look: 1, over: drawSam, seed: 2, pose: { l: [0.6, 0.1, true], r: [0.5, 0.2, true] } });
-        add({ key: "doom", o: OF.doom, x: 1.05, z: -1.1, e: ex("stern", true), look: -1, over: drawDoom, sc: 1.12, talk: true, seed: 1, pose: { l: [0.85, -0.3, true], r: [0.85, -0.3, true] } });
+        add({ key: "sam", o: OF.sam, x: -1.1, z: -1.1, e: "shock", look: 1, over: drawSam, seed: 2 });
+        add({ key: "doom", o: OF.doom, x: 1.0, z: -1.1, e: ex("stern", true), look: -1, over: drawDoom, sc: 1.1, talk: true, seed: 1 });
         break;
       case 4:
         add({ key: "doom_t", o: OF.doom, x: 0, z: -2.6, e: ex("stern", true), over: drawDoom, mode: "sit", y: 0.5, sc: 1.1, talk: true, seed: 1 });
@@ -1129,12 +1123,11 @@ class DWorld {
         break;
       case 12: {
         const w = cl(p / 0.22);
-        const alert = p > 0.58;
         add({
-          key: w < 1 ? "steve_walk" : "steve", o: OF.steve, x: lerp(-3.8, -0.95, ease(w)), z: -1.1, e: alert ? "shock" : ex("grin", w >= 1),
-          over: drawSteve, side: w < 1, talk: w >= 1 && !alert, seed: 3, phase: t * 3.2, look: alert ? -1 : 1,
+          key: w < 1 ? "steve_walk" : "steve", o: OF.steve, x: lerp(-3.8, -0.95, ease(w)), z: -1.1, e: ex("grin", w >= 1),
+          over: drawSteve, side: w < 1, talk: w >= 1, seed: 3, phase: t * 3.2, look: 1,
         });
-        add({ key: "peggy", o: OF.peggy, x: 0.95, z: -1.1, e: alert ? "nervous" : "grin", look: -1, over: drawPeggy, seed: 9 });
+        add({ key: "peggy", o: OF.peggy, x: 0.95, z: -1.1, e: "grin", look: -1, over: drawPeggy, seed: 9 });
         break;
       }
       case 14:
@@ -1160,9 +1153,9 @@ class DWorld {
         add({ key: "lk", o: OF.loki, x: 0.2, z: -2.5, e: "neutral", look: 1, over: drawLoki, seed: 20 });
         add({ key: "sam", o: OF.sam, x: -3.5, z: -1.0, e: "stern", look: 1, over: drawSam, seed: 2 });
         add({ key: "stv", o: OF.steve, x: -2.6, z: -1.3, e: "stern", look: 1, over: drawSteve, seed: 3 });
-        add({ key: "thr", o: OF.thor, x: -1.7, z: -1.2, e: "stern", look: 1, over: drawThor, sc: 1.1, seed: 4, pose: { l: [0.65, 0.25, false], r: [1.05, -0.65, true] } });
+        add({ key: "thr", o: OF.thor, x: -1.7, z: -1.2, e: "stern", look: 1, over: drawThor, sc: 1.08, seed: 4, pose: { l: [0.55, 0.35, false], r: [1.1, 0.28, true] } });
         add({ key: "rd", o: OF.reed, x: -0.8, z: -1.0, e: "stern", look: 1, over: drawReed, seed: 10 });
-        add({ key: "doom", o: OF.doom, x: 2.0, z: -1.6, e: ex("stern", true), look: -1, over: drawDoom, sc: 1.4, talk: true, seed: 1, pose: { l: [1.0, -0.15, true], r: [0.4, 0.3, false] } });
+        add({ key: "doom", o: OF.doom, x: 2.0, z: -1.6, e: ex("stern", true), look: -1, over: drawDoom, sc: 1.4, talk: true, seed: 1 });
         break;
       }
       default:
@@ -1217,7 +1210,6 @@ class DWorld {
     if (beatIdx === 22) {
       const bolt = (t * 0.65) % 1;
       fl.push({ key: "gdoom", draw: glowDraw("rgba(74,222,128,0.85)"), at: [lerp(1.55, -0.6, bolt), 1.55 + Math.sin(bolt * Math.PI) * 0.35, -1.5], w: 0.95 + 0.35 * Math.sin(bolt * Math.PI), soft: true });
-      fl.push({ key: "sthor", draw: sparkDraw("#38bdf8"), at: [-1.45, 2.05, -1.15], w: 0.45 + 0.15 * Math.sin(t * 11), soft: true, rot: t * 5 });
     }
     if (beatIdx === 18) {
       for (let i = 0; i < 6; i++) {
