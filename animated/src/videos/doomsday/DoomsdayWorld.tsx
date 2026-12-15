@@ -8,6 +8,8 @@ import { Pen, bodyFront, Expr, Outfit, HANDS } from "../bridge/toon";
 import { Pool, Actor } from "../bridge/cast";
 import { NOINK, noInkFallback } from "../bridge/ink";
 import { Assets, surf, prop } from "../germs/gassets";
+import { LIGHTS } from "../bridge/lights";
+import { TONE, CHAR } from "../bridge/shade";
 
 const BACKDROPS = [
   "castle_zavelstein_cellar",
@@ -283,10 +285,7 @@ class DWorld {
 
     // Real Polyhaven 3D Props
     const addProp = (name: string, pos: [number, number, number], rotY = 0, sc = 1) => {
-      const m = prop(A, name as any, sc);
-      if (!m) return null;
-      m.position.set(...pos);
-      m.rotation.y = rotY;
+      const m = prop(A, name as any, pos[0], pos[1], pos[2], { scale: sc, yaw: rotY });
       R.add(m);
       return m;
     };
@@ -324,6 +323,21 @@ class DWorld {
   }
 
   update(beatIdx: number, p: number, t: number, cam: THREE.PerspectiveCamera) {
+    cam.layers.enable(NOINK);
+    const L = LIGHTS.day;
+    TONE.uLitCol.value.set(1.45, 1.35, 1.25);
+    TONE.uShadeCol.value.set(0.48, 0.45, 0.62);
+    TONE.uShadeLift.value.set(0.03, 0.03, 0.06);
+    TONE.uLambert.value = L.lambert;
+    TONE.uSideK.value = L.sideK;
+    TONE.uTerm.value = L.term;
+    TONE.uBounce.value.set(0, 0, 0);
+    TONE.uSat.value = 1.04;
+    CHAR.uCharTint.value.set(...L.charTint);
+    CHAR.uCharShade.value = L.charShade;
+    CHAR.uGrad.value = L.charGrad;
+    CHAR.uBodyGrad.value = L.bodyGrad;
+    CHAR.uSideTint.value.set(...L.sideTint);
     // Select backdrop per scene
     const bdMap: Record<number, string> = {
       0: "qwantani_moonrise",
