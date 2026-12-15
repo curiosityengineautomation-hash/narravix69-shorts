@@ -1,0 +1,293 @@
+{
+  "long": {
+    "title": "Everything You Need to Know Before Avengers: Doomsday",
+    "beats": [
+      {
+        "id": 1,
+        "mode": "hero_title",
+        "badge": "NO SPOILERS",
+        "headline": "AVENGERS: DOOMSDAY",
+        "sub": "7 YEARS AFTER ENDGAME",
+        "fx": [
+          "impact"
+        ],
+        "spoken": "Avengers: Doomsday drops this week\u2014seven years after Endgame\u2014and if you skipped half of Phase 4 and 5, here is everything you actually need to know in three minutes, zero spoilers."
+      },
+      {
+        "id": 2,
+        "mode": "collision",
+        "badge": "THE PREMISE",
+        "headline": "3 UNIVERSES COLLIDE",
+        "sub": "MULTIVERSE INCURSION",
+        "fx": [
+          "whoosh"
+        ],
+        "spoken": "Three separate universes are crashing into each other, and Earth's heroes are caught right in the middle of a total multiverse collapse."
+      },
+      {
+        "id": 3,
+        "mode": "doom_reveal",
+        "badge": "THE VILLAIN",
+        "headline": "VICTOR VON DOOM",
+        "sub": "ROBERT DOWNEY JR. RETURNS",
+        "fx": [
+          "impact"
+        ],
+        "spoken": "The biggest twist happened before the movie even started: Robert Downey Jr. is back\u2014not as Tony Stark, but as Victor von Doom, the main villain."
+      },
+      {
+        "id": 4,
+        "mode": "directors",
+        "badge": "THE CREATORS",
+        "headline": "RUSSO BROTHERS RETURN",
+        "sub": "INFINITY WAR & ENDGAME TEAM",
+        "fx": [
+          "whoosh"
+        ],
+        "spoken": "Doom isn't just after one world; he's targeting the multiverse itself, and the Russo Brothers\u2014the directors of Infinity War and Endgame\u2014are back behind the camera."
+      },
+      {
+        "id": 5,
+        "mode": "roster",
+        "badge": "UNIVERSE 1 \u2022 EARTH-616",
+        "headline": "AVENGERS & NEW AVENGERS",
+        "sub": "TWO TEAMS ON ONE EARTH",
+        "items": [
+          "Sam Wilson (Cap)",
+          "Bucky Barnes",
+          "Yelena Belova",
+          "Red Guardian",
+          "Ghost",
+          "Sentry"
+        ],
+        "fx": [
+          "pop"
+        ],
+        "spoken": "On Earth-616, Sam Wilson is leading a new Avengers roster, while Bucky, Yelena, Red Guardian, Ghost, and Sentry form the New Avengers from Thunderbolts."
+      },
+      {
+        "id": 6,
+        "mode": "roster",
+        "badge": "RETURNING LEGENDS",
+        "headline": "STEVE ROGERS IS BACK",
+        "sub": "+ WAKANDA & ASGARD",
+        "items": [
+          "Chris Evans (Steve)",
+          "Hayley Atwell (Peggy)",
+          "Thor",
+          "Ant-Man",
+          "Shang-Chi",
+          "Shuri & M'Baku"
+        ],
+        "fx": [
+          "impact"
+        ],
+        "spoken": "Plus, Chris Evans is officially back as Steve Rogers alongside Hayley Atwell's Peggy Carter\u2014joined by Thor, Ant-Man, Shang-Chi, and Wakanda's Shuri and M'Baku."
+      },
+      {
+        "id": 7,
+        "mode": "roster",
+        "badge": "UNIVERSE 2 \u2022 RETRO-FUTURE",
+        "headline": "THE FANTASTIC FOUR",
+        "sub": "DOOM'S ULTIMATE RIVAL",
+        "items": [
+          "Reed Richards (Pedro Pascal)",
+          "Sue Storm (Vanessa Kirby)",
+          "Johnny Storm (Joseph Quinn)",
+          "The Thing (Ebon Moss-Bachrach)"
+        ],
+        "fx": [
+          "whoosh"
+        ],
+        "spoken": "Stepping in from their own retro-futuristic universe are Pedro Pascal's Reed Richards, Sue Storm, Johnny Storm, and The Thing\u2014and in Marvel lore, Reed is Doom's ultimate rival."
+      },
+      {
+        "id": 8,
+        "mode": "roster",
+        "badge": "UNIVERSE 3 \u2022 FOX UNIVERSE",
+        "headline": "THE X-MEN CROSS OVER",
+        "sub": "CLASSIC MUTANTS RETURN",
+        "items": [
+          "Professor X",
+          "Magneto",
+          "Cyclops",
+          "Beast",
+          "Nightcrawler",
+          "Mystique & Gambit"
+        ],
+        "fx": [
+          "impact"
+        ],
+        "spoken": "And from the Fox universe, the classic X-Men are crossing over: Patrick Stewart's Professor X, Ian McKellen's Magneto, Cyclops, Beast, Nightcrawler, Mystique, and Channing Tatum's Gambit."
+      },
+      {
+        "id": 9,
+        "mode": "loki_tree",
+        "badge": "CENTER OF REALITY",
+        "headline": "GOD LOKI'S TIMELINES",
+        "sub": "HOLDING THE MULTIVERSE",
+        "fx": [
+          "whoosh"
+        ],
+        "spoken": "Sitting at the center of all those timelines is Tom Hiddleston's Loki\u2014literally holding the branches of reality together after Loki Season 2."
+      },
+      {
+        "id": 10,
+        "mode": "watchlist",
+        "badge": "SKIP THE HOMEWORK",
+        "headline": "ONLY WATCH THESE",
+        "sub": "JOE RUSSO'S SHORTCUT",
+        "items": [
+          "1. Avengers: Endgame (Essential)",
+          "2. Loki Seasons 1 & 2 (Essential)",
+          "3. Thunderbolts* (Bonus)",
+          "4. Fantastic Four: First Steps (Bonus)"
+        ],
+        "fx": [
+          "pop"
+        ],
+        "spoken": "Marvel dropped a 15-project rewatch list, which nobody has time for\u2014Joe Russo himself said you only really need Avengers: Endgame and Loki, plus Thunderbolts and Fantastic Four for extra context."
+      },
+      {
+        "id": 11,
+        "mode": "missing",
+        "badge": "WHO'S MISSING?",
+        "headline": "NOT ON THE ROSTER",
+        "sub": "CONFIRMED & QUESTION MARKS",
+        "items": [
+          "Miles Morales (Ruled Out)",
+          "Hawkeye",
+          "War Machine",
+          "Nick Fury",
+          "Wasp"
+        ],
+        "fx": [
+          "pop"
+        ],
+        "spoken": "Don't expect everyone\u2014Kevin Feige already ruled out a live-action Miles Morales, and names like Hawkeye, War Machine, and Nick Fury weren't on the main roster."
+      },
+      {
+        "id": 12,
+        "mode": "timeline_end",
+        "badge": "THE FINALE",
+        "headline": "151 MINUTES \u2192 SECRET WARS",
+        "sub": "STAY THROUGH THE CREDITS",
+        "fx": [
+          "impact"
+        ],
+        "spoken": "The movie runs two hours and thirty-one minutes\u2014just like Infinity War\u2014leading straight into Avengers: Secret Wars next December. Stay through the credits, and subscribe for our full breakdown."
+      }
+    ]
+  },
+  "short1": {
+    "title": "Why RDJ Is Doctor Doom",
+    "beats": [
+      {
+        "id": 1,
+        "mode": "doom_reveal",
+        "badge": "WAIT WHAT?!",
+        "headline": "RDJ IS DOCTOR DOOM",
+        "sub": "NOT IRON MAN",
+        "fx": [
+          "impact"
+        ],
+        "spoken": "Robert Downey Jr. is back in Avengers: Doomsday\u2014but he's NOT playing Iron Man."
+      },
+      {
+        "id": 2,
+        "mode": "collision",
+        "badge": "THE TWIST",
+        "headline": "VICTOR VON DOOM",
+        "sub": "MULTIVERSE THREAT",
+        "fx": [
+          "whoosh"
+        ],
+        "spoken": "He's Victor von Doom, the main villain threatening to collapse three entire universes at once."
+      },
+      {
+        "id": 3,
+        "mode": "roster",
+        "badge": "THE RIVALRY",
+        "headline": "DOOM VS. FANTASTIC FOUR",
+        "sub": "REED RICHARDS' NEMESIS",
+        "items": [
+          "Doctor Doom",
+          "Reed Richards",
+          "Avengers",
+          "X-Men"
+        ],
+        "fx": [
+          "pop"
+        ],
+        "spoken": "And with Pedro Pascal's Fantastic Four and the classic X-Men crossing over, Doom has a whole multiverse in his crosshairs."
+      },
+      {
+        "id": 4,
+        "mode": "timeline_end",
+        "badge": "THIS WEEK",
+        "headline": "STAY FOR CREDITS",
+        "sub": "LINK BELOW FOR FULL GUIDE",
+        "fx": [
+          "impact"
+        ],
+        "spoken": "Check the related video below for everything you need to know before Doomsday hits theaters."
+      }
+    ]
+  },
+  "short2": {
+    "title": "Only Watch These 2 Before Doomsday",
+    "beats": [
+      {
+        "id": 1,
+        "mode": "watchlist",
+        "badge": "DON'T WATCH 15 MOVIES",
+        "headline": "SKIP THE HOMEWORK",
+        "sub": "THE 2-PROJECT SHORTCUT",
+        "items": [
+          "15 Marvel Projects?",
+          "NOPE."
+        ],
+        "fx": [
+          "impact"
+        ],
+        "spoken": "Marvel listed 15 movies and shows to rewatch before Avengers: Doomsday\u2014nobody has time for that."
+      },
+      {
+        "id": 2,
+        "mode": "watchlist",
+        "badge": "MUST WATCH #1",
+        "headline": "AVENGERS: ENDGAME",
+        "sub": "WHY STEVE & TONY MATTER",
+        "items": [
+          "Avengers: Endgame"
+        ],
+        "fx": [
+          "pop"
+        ],
+        "spoken": "Director Joe Russo said only two projects are truly essential. First: Avengers: Endgame, especially with Chris Evans and RDJ both returning."
+      },
+      {
+        "id": 3,
+        "mode": "loki_tree",
+        "badge": "MUST WATCH #2",
+        "headline": "LOKI (SEASONS 1 & 2)",
+        "sub": "THE MULTIVERSE EXPLAINED",
+        "fx": [
+          "whoosh"
+        ],
+        "spoken": "Second: Loki, because he's literally holding the multiverse timelines together right now."
+      },
+      {
+        "id": 4,
+        "mode": "timeline_end",
+        "badge": "FULL RECAP",
+        "headline": "151 MIN \u2022 NO SPOILERS",
+        "sub": "WATCH FULL VIDEO BELOW",
+        "fx": [
+          "impact"
+        ],
+        "spoken": "Want the full 3-minute crash course before Friday? Tap the related video below."
+      }
+    ]
+  }
+}
