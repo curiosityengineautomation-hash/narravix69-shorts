@@ -88,13 +88,13 @@ const useDoomAssets = () => {
 
 // Cooper-style Character Outfits
 const DOOM_OUTFIT: Outfit = {
-  jacket: "#15803d",
-  pants: "#1e293b",
-  boots: "#0f172a",
+  jacket: "#166534",
+  pants: "#334155",
+  boots: "#475569",
   hat: "none",
   skin: "#94a3b8",
-  buttons: "#4ade80",
-  belt: "#064e3b",
+  buttons: "#eab308",
+  belt: "#78350f",
   build: "adult",
 };
 
@@ -145,7 +145,7 @@ const XAVIER_OUTFIT: Outfit = {
 };
 
 const LOKI_OUTFIT: Outfit = {
-  jacket: "#166534",
+  jacket: "#14532d",
   pants: "#052e16",
   boots: "#0f172a",
   hat: "none",
@@ -156,82 +156,127 @@ const LOKI_OUTFIT: Outfit = {
   build: "adult",
 };
 
-// Proper Doctor Doom metallic mask + emerald hood wrapping the head
-const drawDoomMask = (p: Pen) => {
+// toon.ts coordinates: head center = (300, 309), crown ~198, chin ~420, eyes ~294, torso 420..685
+const drawDoomSuit = (p: Pen) => {
   const g = p.g;
-  // Metallic silver faceplate covering the face
-  g.fillStyle = "#cbd5e1";
+  g.save();
+
+  // 1. Flowing green cloak behind & around body
+  g.fillStyle = "#14532d";
   g.strokeStyle = "#1c1c22";
   g.lineWidth = 7;
   g.beginPath();
-  g.ellipse(300, 265, 92, 102, 0, 0, Math.PI * 2);
+  g.moveTo(210, 415);
+  g.lineTo(148, 885);
+  g.quadraticCurveTo(300, 915, 452, 885);
+  g.lineTo(390, 415);
+  g.closePath();
   g.fill();
   g.stroke();
 
-  // Emerald hood framing the mask
-  g.strokeStyle = "#15803d";
-  g.lineWidth = 34;
+  // 2. Armored silver chestplate + green tunic + gold clasps
+  g.fillStyle = "#94a3b8";
   g.beginPath();
-  g.arc(300, 260, 114, Math.PI * 0.78, Math.PI * 2.22);
+  g.roundRect(218, 432, 164, 155, 28);
+  g.fill();
   g.stroke();
 
-  g.strokeStyle = "#1c1c22";
-  g.lineWidth = 7;
+  // Green tunic skirt below belt
+  g.fillStyle = "#15803d";
   g.beginPath();
-  g.arc(300, 260, 131, Math.PI * 0.78, Math.PI * 2.22);
+  g.moveTo(222, 585);
+  g.lineTo(205, 735);
+  g.lineTo(395, 735);
+  g.lineTo(378, 585);
+  g.closePath();
+  g.fill();
   g.stroke();
 
-  // Glowing green eyes + metallic mouth grille
-  g.fillStyle = "#0f172a";
-  g.fillRect(246, 240, 42, 18);
-  g.fillRect(312, 240, 42, 18);
-  g.fillStyle = "#4ade80";
-  g.fillRect(252, 244, 30, 10);
-  g.fillRect(318, 244, 30, 10);
+  // Belt + gold buckle
+  g.fillStyle = "#78350f";
+  g.fillRect(216, 568, 168, 24);
+  g.strokeRect(216, 568, 168, 24);
+  g.fillStyle = "#facc15";
+  g.fillRect(284, 564, 32, 32);
+  g.strokeRect(284, 564, 32, 32);
 
-  g.strokeStyle = "#475569";
-  g.lineWidth = 4;
-  for (let x = 272; x <= 328; x += 14) {
+  // Two gold cape clasps on shoulders
+  for (const cx of [238, 362]) {
+    g.fillStyle = "#eab308";
     g.beginPath();
-    g.moveTo(x, 305);
-    g.lineTo(x, 330);
+    g.arc(cx, 456, 16, 0, Math.PI * 2);
+    g.fill();
     g.stroke();
   }
-};
 
-const drawLokiHorns = (p: Pen) => {
-  const g = p.g;
-  g.fillStyle = "#facc15";
+  // 3. Full metallic silver Doctor Doom mask covering the entire head (center 300, 309)
+  g.fillStyle = "#cbd5e1";
+  g.beginPath();
+  g.ellipse(300, 309, 114, 108, 0, 0, Math.PI * 2);
+  g.fill();
+  g.stroke();
+
+  // Cheek/jaw armor lines
+  g.strokeStyle = "#64748b";
+  g.lineWidth = 4;
+  g.beginPath();
+  g.moveTo(220, 330);
+  g.lineTo(258, 365);
+  g.moveTo(380, 330);
+  g.lineTo(342, 365);
+  g.stroke();
+
+  // Dark emerald hood wrapping around the mask (crown ~198 to chin ~420)
+  g.strokeStyle = "#15803d";
+  g.lineWidth = 36;
+  g.beginPath();
+  g.arc(300, 305, 126, Math.PI * 0.72, Math.PI * 2.28);
+  g.stroke();
+
   g.strokeStyle = "#1c1c22";
   g.lineWidth = 7;
   g.beginPath();
-  g.moveTo(228, 175);
-  g.quadraticCurveTo(175, 48, 238, 16);
-  g.quadraticCurveTo(218, 80, 255, 162);
-  g.closePath();
-  g.fill();
+  g.arc(300, 305, 144, Math.PI * 0.72, Math.PI * 2.28);
   g.stroke();
 
+  // Scowling eye slits + glowing emerald eyes at y = 288..304
+  g.fillStyle = "#0f172a";
   g.beginPath();
-  g.moveTo(372, 175);
-  g.quadraticCurveTo(425, 48, 362, 16);
-  g.quadraticCurveTo(382, 80, 345, 162);
-  g.closePath();
+  g.roundRect(238, 280, 48, 26, 6);
+  g.roundRect(314, 280, 48, 26, 6);
+  g.fill();
+  g.fillStyle = "#4ade80";
+  g.fillRect(246, 287, 32, 12);
+  g.fillRect(322, 287, 32, 12);
+
+  // Metallic mouth grille at y = 348..382
+  g.fillStyle = "#94a3b8";
+  g.strokeStyle = "#1c1c22";
+  g.lineWidth = 4;
+  g.beginPath();
+  g.roundRect(264, 348, 72, 34, 8);
   g.fill();
   g.stroke();
+  for (let x = 278; x <= 322; x += 11) {
+    g.beginPath();
+    g.moveTo(x, 350);
+    g.lineTo(x, 380);
+    g.stroke();
+  }
+  g.restore();
 };
 
-// Shield held at side/hip, never covering the character's face
 const drawShield = (p: Pen) => {
   const g = p.g;
   const cx = HANDS.r[0] + 68;
-  const cy = HANDS.r[1] + 45;
+  const cy = HANDS.r[1] + 55;
+  g.save();
   g.lineWidth = 6;
   g.strokeStyle = "#1c1c22";
   for (const [r, col] of [
-    [92, "#dc2626"],
-    [66, "#f8fafc"],
-    [40, "#1d4ed8"],
+    [90, "#dc2626"],
+    [64, "#f8fafc"],
+    [38, "#1d4ed8"],
   ] as const) {
     g.fillStyle = col;
     g.beginPath();
@@ -239,6 +284,125 @@ const drawShield = (p: Pen) => {
     g.fill();
     g.stroke();
   }
+  g.restore();
+};
+
+const drawSamSuit = (p: Pen) => {
+  const g = p.g;
+  g.save();
+  // Red & silver mechanical wings behind shoulders
+  g.fillStyle = "#dc2626";
+  g.strokeStyle = "#1c1c22";
+  g.lineWidth = 6;
+  g.beginPath();
+  g.moveTo(220, 460);
+  g.lineTo(42, 345);
+  g.lineTo(75, 520);
+  g.lineTo(220, 540);
+  g.closePath();
+  g.fill();
+  g.stroke();
+
+  g.beginPath();
+  g.moveTo(380, 460);
+  g.lineTo(558, 345);
+  g.lineTo(525, 520);
+  g.lineTo(380, 540);
+  g.closePath();
+  g.fill();
+  g.stroke();
+
+  // White star on chest (y = 505)
+  g.fillStyle = "#f8fafc";
+  g.beginPath();
+  g.arc(300, 505, 18, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
+  drawShield(p);
+};
+
+const drawSteveSuit = (p: Pen) => {
+  const g = p.g;
+  g.save();
+  // Classic Cap cowl over top of head (crown ~198..265)
+  g.fillStyle = "#1d4ed8";
+  g.strokeStyle = "#1c1c22";
+  g.lineWidth = 6;
+  g.beginPath();
+  g.arc(300, 305, 118, Math.PI * 1.05, Math.PI * 1.95);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  // White "A" on forehead
+  g.fillStyle = "#f8fafc";
+  g.font = "900 34px Arial";
+  g.textAlign = "center";
+  g.fillText("A", 300, 245);
+  // White star on chest
+  g.beginPath();
+  g.arc(300, 505, 18, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
+  drawShield(p);
+};
+
+const drawReedSuit = (p: Pen) => {
+  const g = p.g;
+  g.save();
+  // White collar + "4" circle on chest
+  g.fillStyle = "#f8fafc";
+  g.strokeStyle = "#1c1c22";
+  g.lineWidth = 5;
+  g.beginPath();
+  g.arc(300, 510, 28, 0, Math.PI * 2);
+  g.fill();
+  g.stroke();
+  g.fillStyle = "#0284c7";
+  g.font = "900 36px Arial";
+  g.textAlign = "center";
+  g.fillText("4", 300, 523);
+  g.restore();
+};
+
+const drawLokiSuit = (p: Pen) => {
+  const g = p.g;
+  g.save();
+  // Flowing green cape
+  g.fillStyle = "#14532d";
+  g.strokeStyle = "#1c1c22";
+  g.lineWidth = 6;
+  g.beginPath();
+  g.moveTo(215, 425);
+  g.lineTo(158, 865);
+  g.lineTo(442, 865);
+  g.lineTo(385, 425);
+  g.closePath();
+  g.fill();
+  g.stroke();
+
+  // Gold Asgardian chest armor trim
+  g.fillStyle = "#eab308";
+  g.fillRect(236, 445, 128, 22);
+  g.strokeRect(236, 445, 128, 22);
+
+  // Gold horned crown seated properly on brow (y ~ 215)
+  g.fillStyle = "#facc15";
+  g.beginPath();
+  g.moveTo(218, 232);
+  g.quadraticCurveTo(165, 95, 235, 55);
+  g.quadraticCurveTo(212, 130, 252, 218);
+  g.closePath();
+  g.fill();
+  g.stroke();
+
+  g.beginPath();
+  g.moveTo(382, 232);
+  g.quadraticCurveTo(435, 95, 365, 55);
+  g.quadraticCurveTo(388, 130, 348, 218);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  g.restore();
 };
 
 class DWorld {
@@ -278,7 +442,6 @@ class DWorld {
     this.accent.position.set(-2.5, 2.8, 1.5);
     R.add(this.hemi, this.sun, this.sun.target, this.accent);
 
-    // 1. Seamless GroundedSkyboxes for outdoor/cosmic scenes (no wrap-around seam!)
     for (const [n, tx] of Object.entries(A.bd)) {
       const m = new GroundedSkybox(tx, 1.6, 36, 96);
       const mm = m.material as THREE.MeshBasicMaterial;
@@ -291,7 +454,6 @@ class DWorld {
       this.skyBds[n] = m;
     }
 
-    // Shadow catcher on outdoor ground
     this.catcher = new THREE.Mesh(
       new THREE.PlaneGeometry(40, 40),
       new THREE.ShadowMaterial({ color: "#0b1118", opacity: 0.42, depthWrite: false })
@@ -300,53 +462,49 @@ class DWorld {
     this.catcher.receiveShadow = true;
     R.add(this.catcher);
 
-    // 2. Real Enclosed 3D Room for indoor scenes (no floating block, no photo seam!)
+    // Real enclosed 3D room
     this.roomGroup = new THREE.Group();
     const floorMat = surf(A, "marble_tiles", 2.2, "#cbd5e1");
     const wallMat = surf(A, "dark_paneled_wood", 2.0, "#94a3b8");
     const ceilMat = surf(A, "white_plaster_02", 2.5, "#64748b");
 
-    this.roomFloor = new THREE.Mesh(new THREE.PlaneGeometry(14, 12), floorMat);
+    this.roomFloor = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), floorMat);
     this.roomFloor.rotation.x = -Math.PI / 2;
     this.roomFloor.receiveShadow = true;
 
-    this.roomBack = new THREE.Mesh(new THREE.PlaneGeometry(14, 6), wallMat);
+    this.roomBack = new THREE.Mesh(new THREE.PlaneGeometry(16, 6), wallMat);
     this.roomBack.position.set(0, 3, -4.2);
     this.roomBack.receiveShadow = true;
 
     this.roomLeft = new THREE.Mesh(new THREE.PlaneGeometry(12, 6), wallMat);
-    this.roomLeft.position.set(-6.5, 3, 1.5);
+    this.roomLeft.position.set(-7.5, 3, 1.5);
     this.roomLeft.rotation.y = Math.PI / 2;
-    this.roomLeft.receiveShadow = true;
 
     this.roomRight = new THREE.Mesh(new THREE.PlaneGeometry(12, 6), wallMat);
-    this.roomRight.position.set(6.5, 3, 1.5);
+    this.roomRight.position.set(7.5, 3, 1.5);
     this.roomRight.rotation.y = -Math.PI / 2;
-    this.roomRight.receiveShadow = true;
 
-    this.roomCeil = new THREE.Mesh(new THREE.PlaneGeometry(14, 12), ceilMat);
+    this.roomCeil = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), ceilMat);
     this.roomCeil.position.set(0, 6, 1.5);
     this.roomCeil.rotation.x = Math.PI / 2;
 
     this.roomGroup.add(this.roomFloor, this.roomBack, this.roomLeft, this.roomRight, this.roomCeil);
     R.add(this.roomGroup);
 
-    // 3. Real Polyhaven 3D Props properly grounded at y=0 (or desk top y=0.76)
     const addProp = (name: string, x: number, y: number, z: number, yaw = 0, scale = 1) => {
       const m = prop(A, name as any, x, y, z, { scale, yaw });
       R.add(m);
       return m;
     };
-    this.desk = addProp("metal_office_desk", 1.55, 0, -1.6, -0.3, 1.0);
-    this.lamp = addProp("desk_lamp_arm_01", 1.35, 0.76, -1.5, -0.4, 1.0);
-    this.tv = addProp("Television_01", -1.9, 0.76, -2.1, 0.35, 1.05);
-    this.chem = addProp("chemistry_set", 1.45, 0.76, -1.55, 0.2, 1.15);
-    this.micro = addProp("industrial_microscope", -1.65, 0, -1.7, 0.3, 1.1);
-    this.chair = addProp("wheelchair_01", -1.15, 0, -1.25, 0.45, 1.0);
-    this.sofa = addProp("sofa_02", -2.2, 0, -2.5, 0.4, 1.0);
-    this.searchlight = addProp("portable_searchlight", -2.4, 0, -2.0, 0.5, 1.15);
+    this.desk = addProp("metal_office_desk", 1.75, 0, -1.7, -0.3, 1.0);
+    this.lamp = addProp("desk_lamp_arm_01", 1.55, 0.76, -1.6, -0.4, 1.0);
+    this.tv = addProp("Television_01", -2.1, 0.76, -2.2, 0.35, 1.05);
+    this.chem = addProp("chemistry_set", 1.65, 0.76, -1.65, 0.2, 1.15);
+    this.micro = addProp("industrial_microscope", -1.75, 0, -1.7, 0.3, 1.1);
+    this.chair = addProp("wheelchair_01", -1.25, 0, -1.3, 0.45, 1.0);
+    this.sofa = addProp("sofa_02", -2.3, 0, -2.5, 0.4, 1.0);
+    this.searchlight = addProp("portable_searchlight", -2.5, 0, -2.0, 0.5, 1.15);
 
-    // 4. 3 Universes cluster for Beat 2
     this.planets = new THREE.Group();
     const mkPlanet = (col: string, pos: [number, number, number], r: number) => {
       const s = new THREE.Mesh(
@@ -363,7 +521,6 @@ class DWorld {
     );
     R.add(this.planets);
 
-    // 5. Loki Yggdrasil glowing branches for Beat 18
     this.lokiBranches = new THREE.Group();
     [-2.0, -1.1, -0.4, 0.4, 1.1, 2.0].forEach((bx, i) => {
       const br = new THREE.Mesh(
@@ -409,22 +566,22 @@ class DWorld {
     this.catcher.visible = isOutdoor;
     this.roomGroup.visible = !isOutdoor;
 
-    // Props visibility per scene
     this.desk.visible = [9, 14].includes(beatIdx);
     this.lamp.visible = [9, 14].includes(beatIdx);
-    this.tv.visible = [9, 22].includes(beatIdx);
+    this.tv.visible = [9].includes(beatIdx);
     this.chem.visible = beatIdx === 14;
     this.micro.visible = beatIdx === 14;
     this.chair.visible = beatIdx === 16;
-    this.sofa.visible = [12, 22].includes(beatIdx);
-    this.searchlight.visible = [4, 16, 22].includes(beatIdx);
+    this.sofa.visible = [12].includes(beatIdx);
+    this.searchlight.visible = [4, 16].includes(beatIdx);
     this.planets.visible = beatIdx === 2;
     this.planets.rotation.y = t * 0.25;
     this.lokiBranches.visible = beatIdx === 18;
 
     const k = p * p * (3 - 2 * p);
-    cam.position.set(Math.sin(k * 1.1) * 1.1 - 0.4 + k * 0.8, 1.4 + Math.sin(t * 0.7) * 0.03, 4.1 - k * 0.7);
-    cam.lookAt(0, 1.05, -1.0);
+    const camZ = beatIdx === 22 ? 5.2 - k * 0.5 : 4.1 - k * 0.7;
+    cam.position.set(Math.sin(k * 1.1) * 0.9 - 0.3 + k * 0.6, 1.4 + Math.sin(t * 0.7) * 0.03, camZ);
+    cam.lookAt(0, 1.05, -1.1);
 
     this.accent.color.set(
       beatIdx === 12 ? "#f59e0b" : beatIdx === 14 ? "#38bdf8" : beatIdx === 16 ? "#facc15" : "#22c55e"
@@ -444,59 +601,36 @@ class DWorld {
     };
     const chars: CharSpec[] = [];
 
-    if (beatIdx === 0 || beatIdx === 4 || beatIdx === 22) {
-      chars.push({
-        key: `doom_${mouthOpen ? 1 : 0}`,
-        outfit: DOOM_OUTFIT,
-        x: 0,
-        z: -1.1,
-        expr: talkExpr("stern"),
-        over: drawDoomMask,
-      });
+    if (beatIdx === 0 || beatIdx === 4) {
+      chars.push({ key: `doom_${mouthOpen ? 1 : 0}`, outfit: DOOM_OUTFIT, x: 0, z: -1.1, expr: talkExpr("stern"), over: drawDoomSuit });
     } else if (beatIdx === 2) {
       chars.push(
-        { key: `sam_${mouthOpen ? 1 : 0}`, outfit: SAM_OUTFIT, x: -1.0, z: -1.1, expr: "shock", look: 1, over: drawShield },
-        { key: "doom_2", outfit: DOOM_OUTFIT, x: 0.95, z: -1.1, expr: "stern", look: -1, over: drawDoomMask }
+        { key: `sam_${mouthOpen ? 1 : 0}`, outfit: SAM_OUTFIT, x: -1.0, z: -1.1, expr: "shock", look: 1, over: drawSamSuit },
+        { key: "doom_2", outfit: DOOM_OUTFIT, x: 0.95, z: -1.1, expr: "stern", look: -1, over: drawDoomSuit }
       );
     } else if (beatIdx === 9) {
       chars.push(
-        { key: `sam_main_${mouthOpen ? 1 : 0}`, outfit: SAM_OUTFIT, x: -0.4, z: -1.1, expr: talkExpr("stern"), over: drawShield },
-        { key: "steve_bg", outfit: STEVE_OUTFIT, x: 0.9, z: -1.5, expr: "neutral", look: -1 }
+        { key: `sam_main_${mouthOpen ? 1 : 0}`, outfit: SAM_OUTFIT, x: -0.4, z: -1.1, expr: talkExpr("stern"), over: drawSamSuit },
+        { key: "steve_bg", outfit: STEVE_OUTFIT, x: 0.9, z: -1.5, expr: "neutral", look: -1, over: drawSteveSuit }
       );
     } else if (beatIdx === 12) {
-      chars.push({
-        key: `steve_main_${mouthOpen ? 1 : 0}`,
-        outfit: STEVE_OUTFIT,
-        x: 0,
-        z: -1.1,
-        expr: talkExpr("relief"),
-        over: drawShield,
-      });
+      chars.push({ key: `steve_main_${mouthOpen ? 1 : 0}`, outfit: STEVE_OUTFIT, x: 0, z: -1.1, expr: talkExpr("relief"), over: drawSteveSuit });
     } else if (beatIdx === 14) {
-      chars.push({
-        key: `reed_${mouthOpen ? 1 : 0}`,
-        outfit: REED_OUTFIT,
-        x: -0.25,
-        z: -1.1,
-        expr: talkExpr("stern"),
-      });
+      chars.push({ key: `reed_${mouthOpen ? 1 : 0}`, outfit: REED_OUTFIT, x: -0.25, z: -1.1, expr: talkExpr("stern"), over: drawReedSuit });
     } else if (beatIdx === 16) {
-      chars.push({
-        key: `xavier_${mouthOpen ? 1 : 0}`,
-        outfit: XAVIER_OUTFIT,
-        x: 0.15,
-        z: -1.1,
-        expr: talkExpr("stern"),
-      });
+      chars.push({ key: `xavier_${mouthOpen ? 1 : 0}`, outfit: XAVIER_OUTFIT, x: 0.15, z: -1.1, expr: talkExpr("stern") });
     } else if (beatIdx === 18) {
-      chars.push({
-        key: `loki_${mouthOpen ? 1 : 0}`,
-        outfit: LOKI_OUTFIT,
-        x: 0,
-        z: -1.1,
-        expr: talkExpr("stern"),
-        over: drawLokiHorns,
-      });
+      chars.push({ key: `loki_${mouthOpen ? 1 : 0}`, outfit: LOKI_OUTFIT, x: 0, z: -1.1, expr: talkExpr("stern"), over: drawLokiSuit });
+    } else if (beatIdx === 22) {
+      // Full cast lineup in one shot
+      chars.push(
+        { key: "lineup_sam", outfit: SAM_OUTFIT, x: -2.2, z: -1.4, expr: "stern", look: 1, over: drawSamSuit },
+        { key: "lineup_steve", outfit: STEVE_OUTFIT, x: -1.3, z: -1.3, expr: "stern", look: 1, over: drawSteveSuit },
+        { key: "lineup_reed", outfit: REED_OUTFIT, x: -0.45, z: -1.3, expr: "neutral", over: drawReedSuit },
+        { key: `lineup_doom_${mouthOpen ? 1 : 0}`, outfit: DOOM_OUTFIT, x: 0.45, z: -1.0, expr: talkExpr("stern"), over: drawDoomSuit },
+        { key: "lineup_xavier", outfit: XAVIER_OUTFIT, x: 1.35, z: -1.3, expr: "stern", look: -1 },
+        { key: "lineup_loki", outfit: LOKI_OUTFIT, x: 2.2, z: -1.4, expr: "stern", look: -1, over: drawLokiSuit }
+      );
     }
 
     let ai = 0;
