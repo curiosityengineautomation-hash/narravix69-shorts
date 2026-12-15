@@ -128,21 +128,21 @@ const outfit = (o: Partial<Outfit> & { jacket: string; pants: string; skin: stri
 
 const OF = {
   doom: outfit({ jacket: "#14532d", pants: "#334155", boots: "#475569", skin: "#94a3b8", buttons: "#eab308", hair: "#14532d" }),
-  sam: outfit({ jacket: "#1d4ed8", pants: "#1e293b", boots: "#dc2626", skin: "#7c4a2d", hair: "#18181b", buttons: "#f8fafc" }),
-  steve: outfit({ jacket: "#1e3a8a", pants: "#1e293b", boots: "#7f1d1d", skin: "#f0c8a0", hair: "#d4a359", buttons: "#e2e8f0" }),
-  peggy: outfit({ jacket: "#a51c30", pants: "#7f1d1d", dress: "#a51c30", skin: "#f3ccb0", hair: "#4a2c1a", buttons: "#f0c850" }),
+  sam: outfit({ jacket: "#1e3a8a", pants: "#1e293b", boots: "#dc2626", skin: "#7c4a2d", hair: "#18181b", buttons: "#f8fafc" }),
+  steve: outfit({ jacket: "#18181b", pants: "#1e3a5f", boots: "#27272a", skin: "#f0c8a0", hair: "#b88642", buttons: "#18181b" }),
+  peggy: outfit({ jacket: "#991b1b", pants: "#1e293b", boots: "#1c1917", skin: "#f3ccb0", hair: "#4a2c1a", buttons: "#f0c850" }),
   thor: outfit({ jacket: "#334155", pants: "#1e293b", boots: "#3b2a1a", skin: "#f0c8a0", hair: "#e8c15a", buttons: "#cbd5e1" }),
-  ant: outfit({ jacket: "#7f1d1d", pants: "#1f2937", boots: "#111827", skin: "#e5b78f", hair: "#3a2a1a", buttons: "#cbd5e1" }),
-  shang: outfit({ jacket: "#7f1d1d", pants: "#111827", boots: "#0b0b0e", skin: "#e0b48a", hair: "#16110d", buttons: "#facc15" }),
-  shuri: outfit({ jacket: "#0b0b12", pants: "#111118", boots: "#0b0b0e", skin: "#7a4a2d", hair: "#0b0b12", buttons: "#cbd5e1" }),
-  mbaku: outfit({ jacket: "#3f2e21", pants: "#1f2937", boots: "#2a1c12", skin: "#6a3f26", hair: "#0b0b12", buttons: "#facc15" }),
+  ant: outfit({ jacket: "#991b1b", pants: "#1f2937", boots: "#111827", skin: "#e5b78f", hair: "#3a2a1a", buttons: "#cbd5e1" }),
+  shang: outfit({ jacket: "#991b1b", pants: "#111827", boots: "#0b0b0e", skin: "#e0b48a", hair: "#16110d", buttons: "#facc15" }),
+  shuri: outfit({ jacket: "#0f0f17", pants: "#0f0f17", boots: "#0b0b0e", skin: "#7a4a2d", hair: "#0b0b12", buttons: "#94a3b8" }),
+  mbaku: outfit({ jacket: "#4a3525", pants: "#1f2937", boots: "#2a1c12", skin: "#6a3f26", hair: "#0b0b12", buttons: "#facc15" }),
   reed: outfit({ jacket: "#0284c7", pants: "#0369a1", boots: "#0f172a", skin: "#ecc09b", hair: "#3f2e21", buttons: "#bae6fd" }),
   sue: outfit({ jacket: "#0284c7", pants: "#0369a1", boots: "#0f172a", skin: "#f3ccb0", hair: "#d9b45a", buttons: "#bae6fd" }),
   johnny: outfit({ jacket: "#0284c7", pants: "#0369a1", boots: "#0f172a", skin: "#f0c8a0", hair: "#7a4a22", buttons: "#bae6fd" }),
   thing: outfit({ jacket: "#c2561b", pants: "#1d4ed8", boots: "#9a3f12", skin: "#c2561b", hair: "#c2561b", buttons: "#f59e0b" }),
-  xavier: outfit({ jacket: "#334155", pants: "#1e293b", boots: "#0f172a", skin: "#f3ccb0", hair: "#f3ccb0", buttons: "#facc15" }),
-  magneto: outfit({ jacket: "#7f1d1d", pants: "#581c87", boots: "#2e1065", skin: "#eac09a", hair: "#cbd5e1", buttons: "#cbd5e1" }),
-  cyclops: outfit({ jacket: "#7c2d12", pants: "#4a2511", boots: "#1c1917", skin: "#f0c8a0", hair: "#5a3820", buttons: "#facc15" }),
+  xavier: outfit({ jacket: "#334155", pants: "#1e293b", boots: "#0f172a", skin: "#f3ccb0", hair: "#f3ccb0", buttons: "#cbd5e1" }),
+  magneto: outfit({ jacket: "#7f1d1d", pants: "#581c87", boots: "#2e1065", skin: "#eac09a", hair: "#e2e8f0", buttons: "#cbd5e1" }),
+  cyclops: outfit({ jacket: "#1d4ed8", pants: "#1e3a8a", boots: "#eab308", skin: "#f0c8a0", hair: "#5a3820", buttons: "#facc15" }),
   gambit: outfit({ jacket: "#6b4423", pants: "#1c1917", boots: "#0b0b0e", skin: "#e5b78f", hair: "#3a2415", buttons: "#ec4899" }),
   night: outfit({ jacket: "#111827", pants: "#111827", boots: "#0b0b0e", skin: "#2a3f8c", hair: "#0f1a45", buttons: "#facc15" }),
   beast: outfit({ jacket: "#1e3a8a", pants: "#1e3a8a", boots: "#172554", skin: "#2f56b8", hair: "#1e40af", buttons: "#93c5fd" }),
@@ -249,22 +249,22 @@ const drawDoom = (p: Pen) => {
   g.stroke();
   g.fillStyle = "#0f172a";
   g.beginPath();
-  g.roundRect(238, 280, 48, 26, 6);
-  g.roundRect(314, 280, 48, 26, 6);
+  g.roundRect(238, 294, 48, 26, 6);
+  g.roundRect(314, 294, 48, 26, 6);
   g.fill();
   g.fillStyle = "#4ade80";
-  g.fillRect(246, 287, 32, 12);
-  g.fillRect(322, 287, 32, 12);
+  g.fillRect(246, 301, 32, 12);
+  g.fillRect(322, 301, 32, 12);
   g.fillStyle = "#94a3b8";
   setInk(g, 4);
   g.beginPath();
-  g.roundRect(264, 348, 72, 34, 8);
+  g.roundRect(264, 352, 72, 34, 8);
   g.fill();
   g.stroke();
   for (let x = 278; x <= 322; x += 11) {
     g.beginPath();
-    g.moveTo(x, 350);
-    g.lineTo(x, 380);
+    g.moveTo(x, 354);
+    g.lineTo(x, 384);
     g.stroke();
   }
   g.restore();
@@ -274,52 +274,62 @@ const drawSam = (p: Pen) => {
   const g = p.g;
   g.save();
   setInk(g, 6);
-  poly(g, [[220, 460], [42, 345], [75, 520], [220, 540]], "#dc2626");
-  poly(g, [[380, 460], [558, 345], [525, 520], [380, 540]], "#dc2626");
-  g.strokeStyle = "#cbd5e1";
-  g.lineWidth = 5;
+  // Symmetrical Falcon wings behind shoulders
+  poly(g, [[224, 455], [22, 290], [40, 440], [95, 535], [224, 555]], "#94a3b8");
+  poly(g, [[376, 455], [578, 290], [560, 440], [505, 535], [376, 555]], "#94a3b8");
+  poly(g, [[224, 468], [55, 340], [72, 430], [224, 515]], "#dc2626");
+  poly(g, [[376, 468], [545, 340], [528, 430], [376, 515]], "#dc2626");
+  g.strokeStyle = "#f8fafc";
+  g.lineWidth = 6;
   for (const s of [-1, 1]) {
     for (let i = 0; i < 3; i++) {
       g.beginPath();
-      g.moveTo(300 + s * 90, 470 + i * 18);
-      g.lineTo(300 + s * (210 + i * 12), 380 + i * 52);
+      g.moveTo(300 + s * 86, 474 + i * 18);
+      g.lineTo(300 + s * (225 + i * 14), 340 + i * 55);
       g.stroke();
     }
   }
   setInk(g, 6);
-  star(g, 300, 505, 20, "#f8fafc");
+  // White chest V-stripes + silver star
+  poly(g, [[236, 458], [300, 492], [364, 458], [364, 480], [300, 516], [236, 480]], "#f8fafc");
+  star(g, 300, 520, 22, "#f8fafc");
   shield(g);
   g.restore();
 };
 
 const drawSteve = (p: Pen) => {
+  // Avengers: Doomsday civilian look (black tee + jeans, no helmet, no shield)
   const g = p.g;
   g.save();
-  setInk(g, 6);
-  g.save();
+  setInk(g, 5);
+  g.fillStyle = "#f0c8a0";
   g.beginPath();
-  g.rect(170, 150, 260, 116);
-  g.clip();
-  ell(g, 300, 309, 116, 110, "#1d4ed8");
-  g.restore();
-  g.fillStyle = "#f8fafc";
-  g.font = "900 38px Arial";
-  g.textAlign = "center";
-  g.fillText("A", 300, 252);
-  poly(g, [[190, 262], [210, 330], [226, 270]], "#1d4ed8");
-  poly(g, [[410, 262], [390, 330], [374, 270]], "#1d4ed8");
-  star(g, 300, 505, 20, "#f8fafc");
-  shield(g);
+  g.ellipse(300, 436, 30, 14, 0, 0, Math.PI);
+  g.fill();
+  g.stroke();
   g.restore();
 };
 
 const drawPeggy = (p: Pen) => {
+  // Classic 1940s wavy brown hair + subtle lipstick + white blouse collar
   const g = p.g;
   g.save();
   setInk(g, 5);
-  ell(g, 300, 372, 22, 8, "#dc2626");
-  ell(g, 292, 214, 74, 22, "#7f1d1d");
-  poly(g, [[250, 200], [290, 150], [330, 200]], "#7f1d1d");
+  // Wavy hair framing crown and sides
+  g.fillStyle = "#4a2c1a";
+  g.beginPath();
+  g.moveTo(190, 320);
+  g.quadraticCurveTo(175, 220, 245, 194);
+  g.quadraticCurveTo(300, 176, 355, 194);
+  g.quadraticCurveTo(425, 220, 410, 320);
+  g.quadraticCurveTo(395, 250, 355, 232);
+  g.quadraticCurveTo(300, 220, 245, 232);
+  g.quadraticCurveTo(205, 250, 190, 320);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  // Blouse V-collar
+  poly(g, [[262, 432], [300, 478], [338, 432]], "#f8fafc");
   g.restore();
 };
 
@@ -354,13 +364,25 @@ const drawAnt = (p: Pen) => {
   const g = p.g;
   g.save();
   setInk(g, 6);
-  faceMask(g, "#b91c1c", "#0b1020");
+  // Red helmet dome + silver faceplate/jaw
+  ell(g, 300, 309, 114, 108, "#b91c1c");
   g.fillStyle = "#cbd5e1";
-  g.fillRect(262, 346, 76, 22);
-  g.strokeRect(262, 346, 76, 22);
-  g.fillStyle = "#e2e8f0";
-  g.fillRect(212, 400, 176, 14);
-  ell(g, 300, 500, 18, 18, "#cbd5e1");
+  g.beginPath();
+  g.roundRect(228, 326, 144, 84, 24);
+  g.fill();
+  g.stroke();
+  // Two distinct glowing red eye lenses at y=309
+  ell(g, 260, 304, 26, 15, "#111827");
+  ell(g, 340, 304, 26, 15, "#111827");
+  ell(g, 260, 304, 16, 8, "#ef4444");
+  ell(g, 340, 304, 16, 8, "#ef4444");
+  // Mouth regulator + side tubes
+  g.fillStyle = "#475569";
+  g.fillRect(272, 356, 56, 26);
+  g.strokeRect(272, 356, 56, 26);
+  g.fillStyle = "#cbd5e1";
+  g.fillRect(224, 444, 152, 16);
+  ell(g, 300, 505, 20, 20, "#cbd5e1");
   g.restore();
 };
 
@@ -386,14 +408,22 @@ const drawShuri = (p: Pen) => {
   const g = p.g;
   g.save();
   setInk(g, 6);
-  faceMask(g, "#0b0b12", "#e5e7eb");
-  g.strokeStyle = "#cbd5e1";
-  g.lineWidth = 8;
+  // Black Panther pointed ears
+  poly(g, [[204, 248], [186, 174], [250, 212]], "#0f0f17");
+  poly(g, [[396, 248], [414, 174], [350, 212]], "#0f0f17");
+  ell(g, 300, 309, 114, 108, "#0f0f17");
+  // Gold brow accents + sleek white panther eyes at y=306
+  poly(g, [[236, 304], [282, 314], [244, 320]], "#f8fafc");
+  poly(g, [[364, 304], [318, 314], [356, 320]], "#f8fafc");
+  // Gold/silver Vibranium fang necklace
+  g.strokeStyle = "#facc15";
+  g.lineWidth = 7;
   g.beginPath();
-  g.arc(300, 430, 66, 0.15 * Math.PI, 0.85 * Math.PI);
+  g.arc(300, 434, 64, 0.18 * Math.PI, 0.82 * Math.PI);
   g.stroke();
-  g.fillStyle = "#cbd5e1";
-  g.fillRect(250, 470, 100, 8);
+  for (const x of [266, 288, 312, 334]) {
+    poly(g, [[x - 5, 488], [x + 5, 488], [x, 506]], "#e2e8f0");
+  }
   g.restore();
 };
 
@@ -458,17 +488,17 @@ const drawThing = (p: Pen) => {
   setInk(g, 6);
   ell(g, 300, 309, 112, 106, "#c2561b");
   g.fillStyle = "#9a3f12";
-  g.fillRect(200, 262, 200, 20);
+  g.fillRect(202, 276, 196, 20);
   g.strokeStyle = "#7c2d0b";
   g.lineWidth = 4;
   for (let i = 0; i < 6; i++) {
     g.beginPath();
-    g.moveTo(210 + i * 34, 300);
-    g.lineTo(226 + i * 34, 350);
+    g.moveTo(210 + i * 34, 326);
+    g.lineTo(226 + i * 34, 376);
     g.stroke();
   }
-  ell(g, 262, 294, 12, 12, "#e0f2fe");
-  ell(g, 338, 294, 12, 12, "#e0f2fe");
+  ell(g, 262, 309, 13, 12, "#e0f2fe");
+  ell(g, 338, 309, 13, 12, "#e0f2fe");
   g.fillStyle = "#c2561b";
   g.fillRect(222, 432, 156, 160);
   g.strokeRect(222, 432, 156, 160);
@@ -484,43 +514,87 @@ const drawThing = (p: Pen) => {
   g.restore();
 };
 
+const drawXavier = (p: Pen) => {
+  const g = p.g;
+  g.save();
+  setInk(g, 4);
+  poly(g, [[274, 432], [300, 474], [326, 432]], "#f8fafc");
+  poly(g, [[294, 456], [306, 456], [308, 535], [300, 550], [292, 535]], "#1e40af");
+  g.restore();
+};
+
 const drawMagneto = (p: Pen) => {
   const g = p.g;
   g.save();
   setInk(g, 6);
-  capeSides(g, "#b91c1c");
-  g.save();
+  capeSides(g, "#7f1d1d");
+  // Iconic open-front Magneto helmet: dome + V-brow + side cheek guards framing the face
+  g.fillStyle = "#991b1b";
   g.beginPath();
-  g.rect(170, 120, 260, 176);
-  g.clip();
-  ell(g, 300, 309, 118, 112, "#dc2626");
-  g.restore();
-  poly(g, [[188, 240], [168, 330], [206, 320]], "#dc2626");
-  poly(g, [[412, 240], [432, 330], [394, 320]], "#dc2626");
-  poly(g, [[300, 120], [284, 214], [316, 214]], "#dc2626");
+  g.moveTo(186, 372);
+  g.quadraticCurveTo(174, 210, 300, 186);
+  g.quadraticCurveTo(426, 210, 414, 372);
+  g.lineTo(374, 382);
+  g.lineTo(366, 286);
+  g.lineTo(300, 262);
+  g.lineTo(234, 286);
+  g.lineTo(226, 382);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  // Silver metallic trim along helmet edge
+  g.strokeStyle = "#cbd5e1";
+  g.lineWidth = 5;
+  g.beginPath();
+  g.moveTo(226, 378);
+  g.lineTo(234, 286);
+  g.lineTo(300, 262);
+  g.lineTo(366, 286);
+  g.lineTo(374, 378);
+  g.stroke();
   g.restore();
 };
+
 const drawCyclops = (p: Pen) => {
   const g = p.g;
   g.save();
   setInk(g, 5);
-  g.fillStyle = "#ef4444";
+  // Yellow X-Men chest harness
+  g.strokeStyle = "#facc15";
+  g.lineWidth = 14;
   g.beginPath();
-  g.roundRect(226, 280, 148, 22, 8);
+  g.moveTo(228, 438);
+  g.lineTo(372, 560);
+  g.moveTo(372, 438);
+  g.lineTo(228, 560);
+  g.stroke();
+  // Ruby-quartz visor centered right over eyes at y=309
+  g.fillStyle = "#94a3b8";
+  g.beginPath();
+  g.roundRect(216, 290, 168, 36, 10);
   g.fill();
   g.stroke();
-  g.fillStyle = "rgba(255,80,80,0.8)";
-  g.fillRect(232, 286, 136, 8);
+  g.fillStyle = "#ef4444";
+  g.fillRect(226, 298, 148, 20);
+  g.fillStyle = "#fca5a5";
+  g.fillRect(234, 304, 132, 6);
   g.restore();
 };
+
 const drawGambit = (p: Pen) => {
   const g = p.g;
   g.save();
   setInk(g, 4);
-  ell(g, 262, 290, 18, 12, "#0b0b0e");
-  ell(g, 338, 290, 18, 12, "#0b0b0e");
-  ell(g, 262, 290, 5, 5, "#ef4444");
-  ell(g, 338, 290, 5, 5, "#ef4444");
+  // Black head-sock framing jaw/ears + red-iris eyes at y=309
+  g.strokeStyle = "#18181b";
+  g.lineWidth = 16;
+  g.beginPath();
+  g.arc(300, 314, 108, 0.12 * Math.PI, 0.88 * Math.PI);
+  g.stroke();
+  ell(g, 262, 309, 17, 11, "#0b0b0e");
+  ell(g, 338, 309, 17, 11, "#0b0b0e");
+  ell(g, 262, 309, 5, 5, "#ef4444");
+  ell(g, 338, 309, 5, 5, "#ef4444");
   const [hx, hy] = HANDS.r;
   g.save();
   g.translate(hx, hy - 46);
@@ -535,6 +609,7 @@ const drawGambit = (p: Pen) => {
   g.restore();
   g.restore();
 };
+
 const drawNight = (p: Pen) => {
   const g = p.g;
   g.save();
@@ -546,28 +621,32 @@ const drawNight = (p: Pen) => {
   g.quadraticCurveTo(520, 640, 470, 520);
   g.stroke();
   poly(g, [[470, 520], [496, 500], [486, 540]], "#2a3f8c");
+  // Red V-stripe on chest
+  poly(g, [[236, 434], [300, 548], [364, 434], [338, 434], [300, 506], [262, 434]], "#dc2626");
   setInk(g, 5);
-  poly(g, [[192, 300], [158, 250], [218, 268]], "#2a3f8c");
-  poly(g, [[408, 300], [442, 250], [382, 268]], "#2a3f8c");
-  ell(g, 262, 290, 16, 11, "#facc15");
-  ell(g, 338, 290, 16, 11, "#facc15");
-  ell(g, 262, 290, 4, 8, "#0b0b0e");
-  ell(g, 338, 290, 4, 8, "#0b0b0e");
+  poly(g, [[192, 314], [156, 266], [216, 284]], "#2a3f8c");
+  poly(g, [[408, 314], [444, 266], [384, 284]], "#2a3f8c");
+  ell(g, 262, 309, 16, 11, "#facc15");
+  ell(g, 338, 309, 16, 11, "#facc15");
+  ell(g, 262, 309, 4, 8, "#0b0b0e");
+  ell(g, 338, 309, 4, 8, "#0b0b0e");
   g.restore();
 };
+
 const drawBeast = (p: Pen) => {
   const g = p.g;
   g.save();
   setInk(g, 5);
-  poly(g, [[196, 270], [170, 216], [226, 240]], "#1e3a8a");
-  poly(g, [[404, 270], [430, 216], [374, 240]], "#1e3a8a");
+  poly(g, [[196, 280], [168, 224], [226, 248]], "#1e3a8a");
+  poly(g, [[404, 280], [432, 224], [374, 248]], "#1e3a8a");
   g.fillStyle = "#f8fafc";
-  g.fillRect(278, 372, 12, 18);
-  g.fillRect(310, 372, 12, 18);
+  g.fillRect(278, 354, 11, 16);
+  g.fillRect(311, 354, 11, 16);
   g.fillStyle = "#1e3a8a";
   g.fillRect(232, 438, 136, 120);
   g.restore();
 };
+
 const drawLoki = (p: Pen) => {
   const g = p.g;
   g.save();
@@ -888,7 +967,7 @@ class DWorld {
     scorch.rotation.x = -Math.PI / 2;
     scorch.position.set(0, 0.01, -1.4);
     standG.add(scorch);
-    this.orb = new THREE.Mesh(new THREE.SphereGeometry(0.5, 20, 20), glowMat("#4ade80", 0.85));
+    this.orb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 20), glowMat("#4ade80", 0.9));
     this.orb.position.set(1.0, 2.6, -1.6);
     standG.add(this.orb);
     for (let i = 0; i < 9; i++) {
@@ -1044,7 +1123,9 @@ class DWorld {
       b.rotation.z = -(i - 4) * 0.2 + Math.sin(t * 1.3 + i) * 0.05;
       (b.material as THREE.MeshStandardMaterial).emissiveIntensity = 1.2 + 0.7 * Math.sin(t * 3 + i);
     });
-    this.orb.scale.setScalar(1 + 0.25 * Math.sin(t * 6));
+    const bolt = (t * 0.65) % 1;
+    this.orb.position.set(lerp(1.55, -0.6, bolt), 1.55 + Math.sin(bolt * Math.PI) * 0.35, -1.55);
+    this.orb.scale.setScalar(0.8 + 0.45 * Math.sin(bolt * Math.PI));
 
     const open = Math.floor(t * 7) % 2 === 0;
     const ex = (base: Expr, talk?: boolean): Expr => (talk && open ? "relief_open" : base);
@@ -1065,7 +1146,7 @@ class DWorld {
       case 9:
         add({ key: "thor", o: OF.thor, x: -2.9, z: -2.5, e: "stern", look: 1, over: drawThor, sc: 1.08, seed: 4, pose: { l: [0.55, 0.35, false], r: [1.1, 0.28, true] } });
         add({ key: "ant", o: OF.ant, x: -1.7, z: -2.5, e: "nervous", look: 1, over: drawAnt, sc: 0.92, seed: 5 });
-        add({ key: "mbaku", o: OF.mbaku, x: 0.9, z: -2.9, e: "stern", look: -1, over: drawMbaku, sc: 1.15, seed: 8 });
+        add({ key: "mbaku", o: OF.mbaku, x: 1.05, z: -2.35, e: "stern", look: -1, over: drawMbaku, sc: 1.15, seed: 8 });
         add({ key: "shang", o: OF.shang, x: 1.9, z: -2.5, e: "neutral", look: -1, over: drawShang, seed: 6 });
         add({ key: "shuri", o: OF.shuri, x: 3.0, z: -2.5, e: "grin", look: -1, over: drawShuri, seed: 7 });
         add({ key: "sam", o: OF.sam, x: -0.5, z: -1.0, e: ex("stern", true), over: drawSam, talk: true, seed: 2, pose: { r: [0.6 + 0.2 * Math.sin(t * 3), 0.2, true] } });
@@ -1088,7 +1169,7 @@ class DWorld {
       case 16:
         add({ key: "gambit", o: OF.gambit, x: -3.3, z: -1.9, e: "grin", look: 1, over: drawGambit, seed: 17 });
         add({ key: "cyclops", o: OF.cyclops, x: -2.0, z: -1.6, e: "stern", look: 1, over: drawCyclops, seed: 16 });
-        add({ key: "xavier", o: OF.xavier, x: -0.5, y: 0.48, z: -1.84, e: ex("stern", true), mode: "sit", talk: true, seed: 14 });
+        add({ key: "xavier", o: OF.xavier, x: -0.5, y: 0.52, z: -1.82, e: ex("stern", true), over: drawXavier, mode: "sit", talk: true, seed: 14 });
         add({ key: "magneto", o: OF.magneto, x: 1.2, z: -1.5, e: "stern", look: -1, over: drawMagneto, seed: 15 });
         add({ key: "beast", o: OF.beast, x: 2.5, z: -1.6, e: "grin", look: -1, over: drawBeast, sc: 1.1, seed: 19 });
         add({ key: "night", o: OF.night, x: 3.6, z: -1.9, e: "grin", look: -1, over: drawNight, seed: 18 });
@@ -1157,20 +1238,9 @@ class DWorld {
         w: 0.13 * (1 - uu * 0.6), soft: true, rot: t * 2 + i,
       });
     }
-    if (p < 0.17 || (u < 0.12 && si > 0)) {
-      const kb = p < 0.17 ? ease(p / 0.17) : ease(u / 0.12);
-      for (let i = 0; i < 14; i++) {
-        const a = (i / 14) * Math.PI * 2;
-        fl.push({
-          key: sk, draw: sparkDraw(sc.fx),
-          at: [look[0] + Math.cos(a) * (0.3 + kb * 1.9), look[1] + Math.sin(a) * (0.3 + kb * 1.5), -0.9],
-          w: 0.3 * (1 - kb * 0.7), soft: true, rot: a,
-        });
-      }
-      fl.push({ key: gk, draw: glowDraw(sc.fx), at: [look[0], look[1], -0.95], w: 1.2 + kb * 1.4, soft: true });
-    }
     if (beatIdx === 22) {
-      fl.push({ key: "gdoom", draw: glowDraw("rgba(74,222,128,0.9)"), at: [1.0, 2.6, -1.5], w: 1.8 + 0.3 * Math.sin(t * 6), soft: true });
+      const bolt = (t * 0.65) % 1;
+      fl.push({ key: "gdoom", draw: glowDraw("rgba(74,222,128,0.85)"), at: [lerp(1.55, -0.6, bolt), 1.55 + Math.sin(bolt * Math.PI) * 0.35, -1.5], w: 0.95 + 0.35 * Math.sin(bolt * Math.PI), soft: true });
     }
     if (beatIdx === 18) {
       for (let i = 0; i < 6; i++) {
