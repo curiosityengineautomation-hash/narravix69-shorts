@@ -1,196 +1,264 @@
 {
   "long": {
-    "title": "Everything You Need to Know Before Avengers: Doomsday (10-Min Crash Course)",
+    "title": "Everything You Need to Know Before Avengers: Doomsday",
     "beats": [
       {
         "mode": "3d",
-        "title": "7 YEARS AFTER ENDGAME",
-        "spoken": "Avengers: Doomsday drops in theaters this week—seven full years after Avengers: Endgame changed cinema forever. If you fell behind on half of Phase Four and Phase Five, don't panic. Over the next ten minutes, here is literally everything you actually need to know before you walk into the theater, with zero spoilers.",
-        "fx": ["impact", "whoosh"],
+        "title": "THE DEBT IS DUE",
+        "spoken": "All of you have lived stolen lives... and now you must give them back. Seven years after Avengers: Endgame, Robert Downey Jr. is returning to the Marvel Cinematic Universe\u2014but not as a hero. He's coming as Doctor Doom, and the worst part? He isn't wrong. Here is everything you actually need to know before Avengers: Doomsday hits theaters, with zero spoilers.",
+        "fx": [
+          "impact",
+          "whoosh"
+        ],
         "voice": "narrator",
         "tone": "hype"
       },
       {
         "mode": "2d",
-        "title": "WHY EVERYONE FELL BEHIND",
-        "spoken": "Let's be honest: keeping up with Marvel after Endgame felt like a full-time job. Between twenty-something movies, Disney Plus shows, animated spin-offs, and post-credit scenes that went nowhere, millions of fans checked out. The good news? Almost none of that homework matters for Doomsday—because this movie resets the board around one massive, straightforward crisis.",
-        "fx": ["whoosh", "pop"],
+        "title": "SKIP THE HOMEWORK",
+        "spoken": "If you stopped watching Marvel after Endgame, good news: ninety percent of Phase Four and Phase Five was noise you can safely ignore. You don't need fifty hours of Disney Plus homework to understand this movie. Doomsday strips the entire Multiverse Saga down to one brutal problem\u2014and it starts with a mistake the Avengers themselves made.",
+        "fx": [
+          "whoosh",
+          "pop"
+        ],
         "voice": "narrator",
         "tone": "neutral"
       },
       {
         "mode": "3d",
         "title": "3 UNIVERSES COLLIDE",
-        "spoken": "Here is the core premise of Avengers: Doomsday. Three completely separate universes are hurtling straight toward each other. Earth-616—the main MCU timeline we've watched since Iron Man—the retro-futuristic world of the Fantastic Four, and the classic Fox X-Men universe are all about to collide in one catastrophic multiverse event.",
-        "fx": ["impact", "whoosh"],
+        "spoken": "Right now, three completely separate realities are hurtling straight toward the same point in space: Earth-616, the main MCU we've followed since Iron Man; the retro-futuristic world of the Fantastic Four; and the classic Fox X-Men universe. When three worlds try to occupy one space, two of them don't walk away.",
+        "fx": [
+          "impact",
+          "whoosh"
+        ],
         "voice": "narrator",
         "tone": "tense"
       },
       {
         "mode": "2d",
         "title": "INCURSIONS EXPLAINED",
-        "spoken": "In Marvel lore, when two universes drift too close and their boundaries overlap, it triggers something called an incursion. Think of it like two planets sharing the exact same orbit. Once an incursion starts, the clock ticks down until both realities shatter into nothing—unless one Earth is destroyed to save the other. And right now, three universes are locked in.",
-        "fx": ["impact", "pop"],
+        "spoken": "In Marvel lore, that collision is called an incursion. Picture two Earths drifting into the exact same orbit. Once their skies overlap, a countdown starts\u2014and when it hits zero, both universes shatter into nothing. The only way to stop an incursion is to destroy the other Earth first. That's the impossible choice hanging over every hero in this movie.",
+        "fx": [
+          "impact",
+          "pop"
+        ],
         "voice": "narrator",
         "tone": "mystery"
       },
       {
         "mode": "3d",
         "title": "RDJ IS DOCTOR DOOM",
-        "spoken": "Which brings us to the biggest bombshell in Marvel history. Robert Downey Jr. is back—but he is not playing Tony Stark, and he is not putting on an Iron Man suit. He is playing Victor von Doom, better known as Doctor Doom, the central villain threatening to tear the multiverse apart.",
-        "fx": ["impact"],
+        "spoken": "Which brings us to the twist that broke the internet. Robert Downey Jr. is back\u2014not as an evil Iron Man variant, and not in a Stark suit. He is playing Victor von Doom. Seeing the face of the man who died to save the universe now staring back at them from behind an iron mask is going to tear the Avengers apart from the inside.",
+        "fx": [
+          "impact"
+        ],
         "voice": "narrator",
         "tone": "twist"
       },
       {
         "mode": "2d",
         "title": "NOT TONY STARK",
-        "spoken": "Before you ask—no, he's not just an evil Iron Man variant. Victor von Doom is the armored, scarred ruler of Latveria, a genius who fuses bleeding-edge science with dark sorcery. In the comics, Doom believes only he has the will to rule and save reality. Having him share Tony Stark's face is going to mess with every Avenger's head.",
-        "fx": ["whoosh", "pop"],
+        "spoken": "Don't confuse him with Tony Stark. Victor von Doom is the scarred monarch of Latveria\u2014a genius who rivals Reed Richards in science and Doctor Strange in dark sorcery. Doom doesn't want to burn the multiverse down for fun. He genuinely believes only he has the will to rule it and keep reality alive.",
+        "fx": [
+          "whoosh",
+          "pop"
+        ],
         "voice": "narrator",
         "tone": "tense"
       },
       {
         "mode": "2d",
-        "title": "THE RUSSO BROTHERS RETURN",
-        "spoken": "If you're wondering whether Marvel can actually juggle a cast this gigantic without it falling apart, look at who's directing. Anthony and Joe Russo—the exact duo behind Winter Soldier, Civil War, Infinity War, and Endgame—are back behind the camera, joined by writers Stephen McFeely and Michael Waldron to stick the landing.",
-        "fx": ["pop", "whoosh"],
+        "title": "THE ENDGAME BRAIN TRUST",
+        "spoken": "If you're worried a cast this huge will turn into a mess, look at who Marvel called back to steer the ship. Anthony and Joe Russo\u2014the directors behind Winter Soldier, Civil War, Infinity War, and Endgame\u2014are back, with Stephen McFeely and Loki creator Michael Waldron writing. This is the exact creative team that pulled off the Infinity Saga.",
+        "fx": [
+          "pop",
+          "whoosh"
+        ],
         "voice": "narrator",
         "tone": "hype"
       },
       {
         "mode": "2d",
-        "title": "PHASE 4 IN 40 SECONDS",
-        "spoken": "So what actually happened in Phase Four that matters here? First, Spider-Man: No Way Home cracked the multiverse wide open when Doctor Strange's spell pulled villains across realities. Then Multiverse of Madness introduced the concept of incursions and dreamwalking—proving that messing with another universe leaves permanent cracks in reality.",
-        "fx": ["whoosh", "pop"],
+        "title": "2 MOVIES THAT BROKE REALITY",
+        "spoken": "Out of all of Phase Four, only two moments truly matter for Doomsday. In Spider-Man: No Way Home, Doctor Strange's botched spell tore open the walls between universes. Then Multiverse of Madness proved that dreamwalking into another world triggers incursions\u2014leaving permanent cracks across reality that never healed.",
+        "fx": [
+          "whoosh",
+          "pop"
+        ],
         "voice": "narrator",
         "tone": "neutral"
       },
       {
         "mode": "2d",
         "title": "THE PIVOT TO DOOM",
-        "spoken": "Originally, Phase Five was building toward Kang the Conqueror as the big bad of the Multiverse Saga. After Quantumania underperformed and real-world legal issues led Marvel to drop Jonathan Majors, the studio scrapped The Kang Dynasty completely and pivoted hard to Doctor Doom—turning Doomsday into the true spiritual sequel to Infinity War.",
-        "fx": ["impact", "whoosh"],
+        "spoken": "Originally, this entire saga was supposed to end with Kang the Conqueror. But after Quantumania stumbled and Marvel parted ways with Jonathan Majors, the studio scrapped Avengers: The Kang Dynasty completely. They pivoted hard to Doctor Doom\u2014turning Doomsday into the true spiritual successor to Infinity War.",
+        "fx": [
+          "impact",
+          "whoosh"
+        ],
         "voice": "narrator",
         "tone": "tense"
       },
       {
         "mode": "3d",
         "title": "SAM WILSON'S AVENGERS",
-        "spoken": "Now let's break down who is actually fighting on Earth-616. Sam Wilson is officially Captain America now, and he's been tasked with rebuilding the main Avengers roster from scratch—flying into a cosmic war without Tony Stark's tech, Natasha's leadership, or the original Avengers compound.",
-        "fx": ["whoosh", "impact"],
+        "spoken": "On Earth-616, the burden falls on Sam Wilson. He's officially Captain America now, trying to hold together a brand-new Avengers team with no Tony Stark funding them, no Natasha keeping them steady, and no original compound left standing. And worse\u2014his own world doesn't even agree on who the real Avengers are.",
+        "fx": [
+          "whoosh",
+          "impact"
+        ],
         "voice": "narrator",
         "tone": "hype"
       },
       {
         "mode": "2d",
         "title": "THE 616 CORE ROSTER",
-        "spoken": "Standing beside Sam Wilson are heavy hitters from across the MCU: Thor, Paul Rudd's Ant-Man, Simu Liu's Shang-Chi with the Ten Rings, and Wakanda's forces led by Shuri as Black Panther alongside M'Baku. It's a powerful lineup—but Earth-616 doesn't even agree on who the real Avengers are anymore.",
-        "fx": ["pop"],
+        "spoken": "Backing Sam up is a serious lineup: Thor returning with Mjolnir, Scott Lang as Ant-Man, Simu Liu's Shang-Chi wielding the Ten Rings, and Wakanda's heavy hitters led by Shuri as Black Panther alongside M'Baku. On paper, they look unstoppable\u2014until you realize Earth-616 is already split in two.",
+        "fx": [
+          "pop"
+        ],
         "voice": "narrator",
         "tone": "neutral"
       },
       {
         "mode": "2d",
         "title": "THE NEW AVENGERS",
-        "spoken": "Because of Thunderbolts, there is actually a second rival team operating out of the old Avengers Tower, calling themselves the New Avengers. That squad includes Bucky Barnes, Yelena Belova, Red Guardian, Ghost, and Sentry—meaning Sam's team and Bucky's team have to put aside their turf war fast when Doom arrives.",
-        "fx": ["impact", "pop"],
+        "spoken": "Because of Thunderbolts, a second rival squad is operating out of the old Avengers Tower, calling themselves the New Avengers: Bucky Barnes, Yelena Belova, Red Guardian, Ghost, and Sentry. Sam's team and Bucky's team are locked in a turf war\u2014right up until Doom forces both squads onto the same battlefield.",
+        "fx": [
+          "impact",
+          "pop"
+        ],
         "voice": "narrator",
         "tone": "tense"
       },
       {
         "mode": "3d",
-        "title": "STEVE & PEGGY RETURN",
-        "spoken": "And here is one of the biggest surprises on the call sheet: Chris Evans is officially back as Steve Rogers, alongside Hayley Atwell returning as Peggy Carter. After riding off into the sunset at the end of Endgame, the original Captain America is stepping back into the storm.",
-        "fx": ["impact", "whoosh"],
+        "title": "STEVE & PEGGY'S SECRET",
+        "spoken": "Then comes the bomb the trailers dropped: Chris Evans is back as Steve Rogers, alongside Hayley Atwell as Peggy Carter. He isn't wearing the Captain America suit anymore\u2014he's just a dad living a quiet civilian life with Peggy and their son. Until the multiverse finally comes knocking at their door.",
+        "fx": [
+          "impact",
+          "whoosh"
+        ],
         "voice": "narrator",
         "tone": "mystery"
       },
       {
         "mode": "2d",
-        "title": "WHY STEVE'S RETURN MATTERS",
-        "spoken": "Think about how Endgame ended: Steve went back in time to return the Infinity Stones and stayed in an alternate branch to live his life with Peggy. If Doom is hunting down timeline anomalies—or if Steve's quiet branch itself helped destabilize reality—his return connects the emotional heart of Endgame directly to Doomsday.",
-        "fx": ["pop", "whoosh"],
+        "title": "THE STOLEN TIMELINE",
+        "spoken": "Think about what Steve actually did at the end of Endgame. He went back in time and stayed in an alternate branch to live the life he missed. Now hear Doom's warning again: 'All of you have lived stolen lives.' If Steve's happy ending is the anomaly that cracked reality, he's the reason Doom is here.",
+        "fx": [
+          "pop",
+          "whoosh"
+        ],
         "voice": "narrator",
         "tone": "mystery"
       },
       {
         "mode": "3d",
-        "title": "THE FANTASTIC FOUR'S WORLD",
-        "spoken": "Next up is Universe Two: the retro-futuristic 1960s-inspired world of The Fantastic Four: First Steps. Unlike the Avengers, Marvel's First Family operates as celebrity astronauts and scientists in a bright, atomic-age metropolis—until their universe gets dragged straight into the collision path.",
-        "fx": ["whoosh", "pop"],
+        "title": "THE FANTASTIC FOUR",
+        "spoken": "Universe Two is the retro-futuristic 1960s world of The Fantastic Four: First Steps\u2014where Reed Richards, Sue Storm, Johnny Storm, and Ben Grimm aren't secret vigilantes, they're celebrity astronauts. When an incursion hits their Earth, they're the ones who track the breach straight to Steve and Peggy's doorstep.",
+        "fx": [
+          "whoosh",
+          "pop"
+        ],
         "voice": "narrator",
         "tone": "hype"
       },
       {
         "mode": "2d",
-        "title": "REED RICHARDS VS. DOOM",
-        "spoken": "Pedro Pascal leads the team as Reed Richards, joined by Vanessa Kirby's Sue Storm, Joseph Quinn's Johnny Storm, and Ebon Moss-Bachrach as The Thing. In Marvel history, Reed Richards—not Tony Stark—is Doctor Doom's ultimate nemesis, a decades-long rivalry built on ego, genius, and cosmic betrayal.",
-        "fx": ["impact", "pop"],
+        "title": "DOOM'S TRUE RIVAL",
+        "spoken": "This is why the Fantastic Four matter more than anyone else in the cast. In Marvel comics, Doom's deepest hatred isn't for the Avengers\u2014it's for Reed Richards, the one mind on Earth who can match his ego. Pedro Pascal's Reed isn't just helping Sam's team; he's walking into a personal war.",
+        "fx": [
+          "impact"
+        ],
         "voice": "narrator",
         "tone": "tense"
       },
       {
         "mode": "3d",
-        "title": "THE FOX X-MEN UNIVERSE",
-        "spoken": "Then comes Universe Three: the classic Fox X-Men timeline we grew up watching in the 2000s. After Deadpool and Wolverine reminded audiences how much love there is for that universe, Doomsday brings the original mutant heroes straight onto the main stage.",
-        "fx": ["whoosh", "impact"],
+        "title": "THE FOX X-MEN RETURN",
+        "spoken": "And Universe Three is pure nostalgia with real stakes: the original Fox X-Men. Patrick Stewart's Professor X, Ian McKellen's Magneto, James Marsden's Cyclops, Kelsey Grammer's Beast, Alan Cumming's Nightcrawler, and Channing Tatum's Gambit are all back\u2014facing the fight of their lives to keep their dying timeline from being erased.",
+        "fx": [
+          "impact",
+          "whoosh"
+        ],
         "voice": "narrator",
         "tone": "hype"
       },
       {
         "mode": "2d",
-        "title": "THE MUTANT LINEUP",
-        "spoken": "Look at the legends confirmed for this crossover: Patrick Stewart as Professor X, Ian McKellen as Magneto, James Marsden's Cyclops, Kelsey Grammer's Beast, Alan Cumming's Nightcrawler, Rebecca Romijn's Mystique, and Channing Tatum returning as Gambit. Three generations of Marvel cinema are sharing one screen.",
-        "fx": ["pop"],
+        "title": "HOW EARTH-10005 CONNECTS",
+        "spoken": "If you missed how the X-Men got into this, two quick scenes bridge the gap. At the end of The Marvels, Monica Rambeau woke up stranded in the X-Men's reality beside Beast. Then Deadpool and Wolverine officially folded Earth-10005 into the MCU\u2014putting these mutants directly in Doom's crosshairs.",
+        "fx": [
+          "pop",
+          "whoosh"
+        ],
         "voice": "narrator",
-        "tone": "hype"
+        "tone": "neutral"
       },
       {
         "mode": "3d",
-        "title": "LOKI'S YGGDRASIL THRONE",
-        "spoken": "If all of those universes are colliding, where is the center of the entire multiverse right now? It's sitting at the end of time with Tom Hiddleston's Loki. At the end of Loki Season Two, the former God of Mischief sacrificed his freedom to weave every dying timeline into a glowing cosmic tree.",
-        "fx": ["impact", "whoosh"],
+        "title": "LOKI'S THRONE",
+        "spoken": "Floating above every universe is the one character holding reality together: Tom Hiddleston's Loki. At the end of Loki Season Two, he sacrificed his freedom to sit at the End of Time, physically holding every dying timeline branch alive. If Doctor Doom reaches that throne, he doesn't just win one battle\u2014he rewrites existence.",
+        "fx": [
+          "whoosh",
+          "sparkles"
+        ],
         "voice": "narrator",
         "tone": "mystery"
       },
       {
         "mode": "2d",
-        "title": "IF DOOM REACHES LOKI",
-        "spoken": "Loki isn't just watching the multiverse—he is physically holding every branch alive with his bare hands. That makes his throne the ultimate prize. If Doctor Doom wants to reshape all of reality into his own image, every road in Avengers: Doomsday leads straight to Loki.",
-        "fx": ["impact", "pop"],
+        "title": "WHY DOOM WANTS THE TREE",
+        "spoken": "Think of Loki as the multiverse's life support. Every branch you see glowing in his hands is a universe\u2014including Earth-616, the Fantastic Four's world, and the X-Men's timeline. Whoever takes that throne controls which universes survive the incursion and which ones get pruned forever.",
+        "fx": [
+          "impact",
+          "pop"
+        ],
         "voice": "narrator",
         "tone": "tense"
       },
       {
         "mode": "2d",
-        "title": "SKIP 13, WATCH THESE 2",
-        "spoken": "Marvel recently posted a 15-project rewatch guide, which almost nobody has time to finish before Friday. Director Joe Russo himself cut through the noise: you really only need Avengers: Endgame and Loki to understand the emotional and cosmic stakes—with Thunderbolts and Fantastic Four as optional bonus viewing.",
-        "fx": ["pop", "whoosh"],
+        "title": "THE 2-TITLE SHORTCUT",
+        "spoken": "So what should you actually watch before Thursday night? Even director Joe Russo gave the shortest possible answer: just Avengers: Endgame and Loki. If you have an extra evening, add Thunderbolts and Fantastic Four: First Steps so you know the new teams\u2014and skip the rest guilt-free.",
+        "fx": [
+          "pop"
+        ],
         "voice": "narrator",
         "tone": "neutral"
       },
       {
         "mode": "2d",
-        "title": "WHO IS MISSING",
-        "spoken": "Just as important: keep your expectations realistic about who isn't on the main roster. Kevin Feige already shut down rumors of a live-action Miles Morales appearance, and major veterans like Hawkeye, War Machine, and Nick Fury weren't listed in the primary cast—likely being saved for later chapters.",
-        "fx": ["pop"],
+        "title": "151 MINUTES \u2022 RUMOR CHECK",
+        "spoken": "Before you buy into wild leaks online, here is what's actually confirmed: Doomsday runs two hours and thirty-one minutes\u2014leaner than Endgame, with zero wasted time. Kevin Feige personally shut down rumors of a live-action Miles Morales cameo, and major names like Hawkeye and Nick Fury aren't on the main roster.",
+        "fx": [
+          "whoosh",
+          "pop"
+        ],
         "voice": "narrator",
         "tone": "neutral"
       },
       {
         "mode": "3d",
         "title": "THE ROAD TO SECRET WARS",
-        "spoken": "Clocking in at two hours and thirty-one minutes—almost identical to Infinity War—Avengers: Doomsday is built as Part One of a massive two-year finale, leading straight into Avengers: Secret Wars on December 17, 2027. Expect a cliffhanger that leaves the entire theater stunned.",
-        "fx": ["impact", "whoosh"],
+        "spoken": "When Avengers, Fantastic Four, X-Men, and Loki's timelines collide on one battlefield, even Thor's hammer isn't enough\u2014the trailers literally show Doom stopping Thor's strike bare-handed. Just like Infinity War, Doomsday isn't built for a neat happy ending. It's built to break the board before Secret Wars.",
+        "fx": [
+          "impact",
+          "fire"
+        ],
         "voice": "narrator",
-        "tone": "twist"
+        "tone": "hype"
       },
       {
         "mode": "2d",
-        "title": "THEATER GUIDE & CREDITS",
-        "spoken": "Doomsday hits theaters December 16 in the UK, December 17 across Australia and India, and December 18 in the US. Do not leave when the screen cuts to black—stay through the credits, drop your boldest theory in the comments, and subscribe for our full spoiler breakdown right after opening night.",
-        "fx": ["impact", "pop"],
+        "title": "STAY THROUGH THE CREDITS",
+        "spoken": "Avengers: Doomsday opens December 16 in the UK, December 17 in Australia and India, and December 18 in the US\u2014leading straight into Avengers: Secret Wars on December 17, 2027. Stay all the way through the credits, and subscribe so you don't miss our full spoiler breakdown right after opening night.",
+        "fx": [
+          "sparkles",
+          "whoosh"
+        ],
         "voice": "narrator",
         "tone": "hype"
       }
@@ -200,26 +268,35 @@
     "title": "Why RDJ Is Doctor Doom (Not Iron Man)",
     "beats": [
       {
-        "spoken": "Robert Downey Jr. is back in Avengers: Doomsday—but he's NOT playing Iron Man.",
-        "fx": ["impact"],
+        "spoken": "Robert Downey Jr. is back in Avengers: Doomsday\u2014but he's NOT playing Iron Man.",
+        "fx": [
+          "impact"
+        ],
         "voice": "narrator",
         "tone": "twist"
       },
       {
         "spoken": "He's Victor von Doom, the main villain threatening to collapse three entire universes at once.",
-        "fx": ["whoosh", "impact"],
+        "fx": [
+          "whoosh",
+          "impact"
+        ],
         "voice": "narrator",
         "tone": "tense"
       },
       {
         "spoken": "And with Pedro Pascal's Fantastic Four and the classic X-Men crossing over, Doom has a whole multiverse in his crosshairs.",
-        "fx": ["pop"],
+        "fx": [
+          "pop"
+        ],
         "voice": "narrator",
         "tone": "hype"
       },
       {
         "spoken": "Check the related video below for everything you need to know before Doomsday hits theaters.",
-        "fx": ["impact"],
+        "fx": [
+          "impact"
+        ],
         "voice": "narrator",
         "tone": "hype"
       }
@@ -229,26 +306,35 @@
     "title": "Only Watch These 2 Before Doomsday",
     "beats": [
       {
-        "spoken": "Marvel listed 15 movies and shows to rewatch before Avengers: Doomsday—nobody has time for that.",
-        "fx": ["impact"],
+        "spoken": "Marvel listed 15 movies and shows to rewatch before Avengers: Doomsday\u2014nobody has time for that.",
+        "fx": [
+          "impact"
+        ],
         "voice": "narrator",
         "tone": "tense"
       },
       {
         "spoken": "Director Joe Russo said only two projects are truly essential. First: Avengers: Endgame, especially with Chris Evans and RDJ both returning.",
-        "fx": ["whoosh", "pop"],
+        "fx": [
+          "whoosh",
+          "pop"
+        ],
         "voice": "narrator",
         "tone": "neutral"
       },
       {
         "spoken": "Second: Loki, because he's literally holding the multiverse timelines together right now.",
-        "fx": ["pop"],
+        "fx": [
+          "pop"
+        ],
         "voice": "narrator",
         "tone": "mystery"
       },
       {
         "spoken": "Want the full 10-minute crash course before Friday? Tap the related video below.",
-        "fx": ["impact"],
+        "fx": [
+          "impact"
+        ],
         "voice": "narrator",
         "tone": "hype"
       }

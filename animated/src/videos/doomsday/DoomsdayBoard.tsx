@@ -247,7 +247,7 @@ export const DoomsdayBoard: React.FC<BoardProps> = ({ beatIdx, p, t, isVert, tit
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <Tag text={title} />
-          <div style={{ fontSize: 20, fontWeight: 800, color: "#4ade80", letterSpacing: 2 }}>PHASE 6 • NO SPOILERS</div>
+          <div style={{ fontSize: 18, fontWeight: 900, color: "#4ade80", letterSpacing: 2.5, border: "1.5px solid #22c55e66", padding: "6px 14px", borderRadius: 6, background: "rgba(4,14,10,0.7)" }}>TVA DOSSIER // FILE 616-DOOM</div>
         </div>
 
         {beatIdx === 1 && (
@@ -330,6 +330,18 @@ export const DoomsdayBoard: React.FC<BoardProps> = ({ beatIdx, p, t, isVert, tit
         {beatIdx === 5 && (
           <>
             <Head text="DOSSIER: TWO FACES, ONE ACTOR" />
+            <svg viewBox="0 0 800 135" style={{ width: "100%", height: 130 }}>
+              <circle cx="200" cy="68" r="46" fill="#1e293b" stroke={AC.r} strokeWidth="4" />
+              <circle cx="200" cy="68" r={22 + pulse * 4} fill="none" stroke="#93c5fd" strokeWidth="5" strokeDasharray="10 6" strokeDashoffset={t * 30} />
+              <circle cx="200" cy="68" r="10" fill="#e0f2fe" />
+              <line x1="150" y1="22" x2="250" y2="114" stroke={AC.r} strokeWidth="6" />
+              <text x="400" y="76" fill="#94a3b8" fontSize="28" fontWeight="900" textAnchor="middle">≠</text>
+              <polygon points="600,18 644,96 556,96" fill="none" stroke={AC.g} strokeWidth="4" transform={`rotate(${(t * 25) % 360} 600 68)`} />
+              <circle cx="600" cy="68" r="46" fill="rgba(20,83,45,0.45)" stroke={AC.g} strokeWidth="4" />
+              <rect x="576" y="54" width="18" height="8" rx="3" fill="#4ade80" />
+              <rect x="606" y="54" width="18" height="8" rx="3" fill="#4ade80" />
+              <rect x="584" y="76" width="32" height="12" rx="3" fill="#94a3b8" />
+            </svg>
             <Grid cols={C(2, 1)} gap={26}>
               <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                 <Card title="TONY STARK (IRON MAN)" sub="Arc Reactor • Billionaire • Sacrificed in Endgame (2019)" accent={AC.r} badge="NOT THIS" strike stamp="NOT HIM" delayP={0} p={p} t={t} big />
@@ -499,7 +511,20 @@ export const DoomsdayBoard: React.FC<BoardProps> = ({ beatIdx, p, t, isVert, tit
 
         {beatIdx === 17 && (
           <>
-            <Head text="UNIVERSE 3: CLASSIC FOX X-MEN CROSS OVER" color={AC.y} size={44} />
+            <Head text="HOW EARTH-10005 CONNECTS" color={AC.y} size={44} />
+            <svg viewBox="0 0 800 120" style={{ width: "100%", height: 115 }}>
+              <line x1="110" y1="60" x2="690" y2="60" stroke={AC.y} strokeWidth="4" strokeDasharray="12 8" strokeDashoffset={-t * 70} />
+              {[
+                ["THE MARVELS", 130, AC.p],
+                ["DEADPOOL & WOLVERINE", 390, AC.r],
+                ["DOOMSDAY", 670, AC.g],
+              ].map(([lbl, cx, col]) => (
+                <g key={String(lbl)}>
+                  <circle cx={cx as number} cy="60" r={30 + pulse * 4} fill="#071017" stroke={col as string} strokeWidth="5" />
+                  <text x={cx as number} y="112" fill={col as string} fontSize="15" fontWeight="900" textAnchor="middle">{lbl}</text>
+                </g>
+              ))}
+            </svg>
             <Grid cols={C(4, 2)}>
               {[
                 ["PROFESSOR X", "Patrick Stewart"], ["MAGNETO", "Ian McKellen"], ["CYCLOPS", "James Marsden"], ["BEAST", "Kelsey Grammer"],
@@ -564,7 +589,9 @@ export const DoomsdayBoard: React.FC<BoardProps> = ({ beatIdx, p, t, isVert, tit
 
         {beatIdx === 21 && (
           <>
-            <Head text="RULED OUT OR MISSING FROM MAIN ROSTER" color={AC.r} size={46} />
+            <Head text="151 MINUTES • RUMOR CHECK" color={AC.g} size={46} />
+            <Meter label="ENDGAME 181M" v={1} color={AC.s} />
+            <Meter label="DOOMSDAY 151M" v={mix(0.2, 0.83, pk)} color={AC.g} />
             <Grid cols={C(4, 2)}>
               <Card title="MILES MORALES" sub="Ruled out by Kevin Feige" accent={AC.r} badge="RULED OUT" strike stamp="NO" delayP={0} p={p} t={t} />
               <Card title="HAWKEYE" sub="Not in main roster" accent={AC.s} badge="MISSING" delayP={0.2} p={p} t={t} />

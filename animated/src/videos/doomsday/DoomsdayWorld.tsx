@@ -128,25 +128,25 @@ const outfit = (o: Partial<Outfit> & { jacket: string; pants: string; skin: stri
 
 const OF = {
   doom: outfit({ jacket: "#14532d", pants: "#334155", boots: "#475569", skin: "#94a3b8", buttons: "#eab308", hair: "#14532d" }),
-  sam: outfit({ jacket: "#1e3a8a", pants: "#1e293b", boots: "#dc2626", skin: "#7c4a2d", hair: "#18181b", buttons: "#f8fafc" }),
-  steve: outfit({ jacket: "#18181b", pants: "#1e3a5f", boots: "#27272a", skin: "#f0c8a0", hair: "#b88642", buttons: "#18181b" }),
-  peggy: outfit({ jacket: "#991b1b", pants: "#1e293b", boots: "#1c1917", skin: "#f3ccb0", hair: "#4a2c1a", buttons: "#f0c850" }),
-  thor: outfit({ jacket: "#334155", pants: "#1e293b", boots: "#3b2a1a", skin: "#f0c8a0", hair: "#e8c15a", buttons: "#cbd5e1" }),
+  sam: outfit({ jacket: "#1e3a8a", pants: "#1e293b", boots: "#dc2626", skin: "#7c4a2d", hair: "#18181b", hat: "hair", buttons: "#f8fafc" }),
+  steve: outfit({ jacket: "#18181b", pants: "#1e3a5f", boots: "#27272a", skin: "#f0c8a0", hair: "#8b5a2b", hat: "hair", buttons: "#18181b" }),
+  peggy: outfit({ jacket: "#991b1b", pants: "#1e293b", boots: "#1c1917", skin: "#f3ccb0", hair: "#4a2c1a", hat: "hair", buttons: "#f0c850" }),
+  thor: outfit({ jacket: "#334155", pants: "#1e293b", boots: "#3b2a1a", skin: "#f0c8a0", hair: "#e8c15a", hat: "hair", buttons: "#cbd5e1" }),
   ant: outfit({ jacket: "#991b1b", pants: "#1f2937", boots: "#111827", skin: "#e5b78f", hair: "#3a2a1a", buttons: "#cbd5e1" }),
-  shang: outfit({ jacket: "#991b1b", pants: "#111827", boots: "#0b0b0e", skin: "#e0b48a", hair: "#16110d", buttons: "#facc15" }),
+  shang: outfit({ jacket: "#991b1b", pants: "#111827", boots: "#0b0b0e", skin: "#e0b48a", hair: "#16110d", hat: "hair", buttons: "#facc15" }),
   shuri: outfit({ jacket: "#0f0f17", pants: "#0f0f17", boots: "#0b0b0e", skin: "#7a4a2d", hair: "#0b0b12", buttons: "#94a3b8" }),
-  mbaku: outfit({ jacket: "#4a3525", pants: "#1f2937", boots: "#2a1c12", skin: "#6a3f26", hair: "#0b0b12", buttons: "#facc15" }),
-  reed: outfit({ jacket: "#0284c7", pants: "#0369a1", boots: "#0f172a", skin: "#ecc09b", hair: "#3f2e21", buttons: "#bae6fd" }),
-  sue: outfit({ jacket: "#0284c7", pants: "#0369a1", boots: "#0f172a", skin: "#f3ccb0", hair: "#d9b45a", buttons: "#bae6fd" }),
-  johnny: outfit({ jacket: "#0284c7", pants: "#0369a1", boots: "#0f172a", skin: "#f0c8a0", hair: "#7a4a22", buttons: "#bae6fd" }),
+  mbaku: outfit({ jacket: "#4a3525", pants: "#1f2937", boots: "#2a1c12", skin: "#6a3f26", hair: "#18181b", hat: "hair", buttons: "#facc15" }),
+  reed: outfit({ jacket: "#0284c7", pants: "#0369a1", boots: "#0f172a", skin: "#ecc09b", hair: "#3f2e21", hat: "hair", buttons: "#bae6fd" }),
+  sue: outfit({ jacket: "#0284c7", pants: "#0369a1", boots: "#0f172a", skin: "#f3ccb0", hair: "#e8c15a", hat: "hair", buttons: "#bae6fd" }),
+  johnny: outfit({ jacket: "#0284c7", pants: "#0369a1", boots: "#0f172a", skin: "#f0c8a0", hair: "#8a5a24", hat: "hair", buttons: "#bae6fd" }),
   thing: outfit({ jacket: "#c2561b", pants: "#1d4ed8", boots: "#9a3f12", skin: "#c2561b", hair: "#c2561b", buttons: "#f59e0b" }),
   xavier: outfit({ jacket: "#334155", pants: "#1e293b", boots: "#0f172a", skin: "#f3ccb0", hair: "#f3ccb0", buttons: "#cbd5e1" }),
   magneto: outfit({ jacket: "#7f1d1d", pants: "#581c87", boots: "#2e1065", skin: "#eac09a", hair: "#e2e8f0", buttons: "#cbd5e1" }),
-  cyclops: outfit({ jacket: "#1d4ed8", pants: "#1e3a8a", boots: "#eab308", skin: "#f0c8a0", hair: "#5a3820", buttons: "#facc15" }),
-  gambit: outfit({ jacket: "#6b4423", pants: "#1c1917", boots: "#0b0b0e", skin: "#e5b78f", hair: "#3a2415", buttons: "#ec4899" }),
-  night: outfit({ jacket: "#111827", pants: "#111827", boots: "#0b0b0e", skin: "#2a3f8c", hair: "#0f1a45", buttons: "#facc15" }),
-  beast: outfit({ jacket: "#1e3a8a", pants: "#1e3a8a", boots: "#172554", skin: "#2f56b8", hair: "#1e40af", buttons: "#93c5fd" }),
-  loki: outfit({ jacket: "#14532d", pants: "#052e16", boots: "#0f172a", skin: "#f5d0b5", hair: "#111827", buttons: "#facc15" }),
+  cyclops: outfit({ jacket: "#1d4ed8", pants: "#1e3a8a", boots: "#eab308", skin: "#f0c8a0", hair: "#5a3820", hat: "hair", buttons: "#facc15" }),
+  gambit: outfit({ jacket: "#6b4423", pants: "#1c1917", boots: "#0b0b0e", skin: "#e5b78f", hair: "#4a2c1a", hat: "hair", buttons: "#ec4899" }),
+  night: outfit({ jacket: "#111827", pants: "#111827", boots: "#0b0b0e", skin: "#2a3f8c", hair: "#0f1a45", hat: "hair", buttons: "#facc15" }),
+  beast: outfit({ jacket: "#1e3a8a", pants: "#1e3a8a", boots: "#172554", skin: "#2f56b8", hair: "#1e40af", hat: "hair", buttons: "#93c5fd" }),
+  loki: outfit({ jacket: "#14532d", pants: "#052e16", boots: "#0f172a", skin: "#f5d0b5", hair: "#111827", hat: "hair", buttons: "#facc15" }),
 };
 
 type G2 = CanvasRenderingContext2D;
@@ -311,25 +311,11 @@ const drawSteve = (p: Pen) => {
 };
 
 const drawPeggy = (p: Pen) => {
-  // Classic 1940s wavy brown hair + subtle lipstick + white blouse collar
   const g = p.g;
   g.save();
   setInk(g, 5);
-  // Wavy hair framing crown and sides
-  g.fillStyle = "#4a2c1a";
-  g.beginPath();
-  g.moveTo(190, 320);
-  g.quadraticCurveTo(175, 220, 245, 194);
-  g.quadraticCurveTo(300, 176, 355, 194);
-  g.quadraticCurveTo(425, 220, 410, 320);
-  g.quadraticCurveTo(395, 250, 355, 232);
-  g.quadraticCurveTo(300, 220, 245, 232);
-  g.quadraticCurveTo(205, 250, 190, 320);
-  g.closePath();
-  g.fill();
-  g.stroke();
-  // Blouse V-collar
-  poly(g, [[262, 432], [300, 478], [338, 432]], "#f8fafc");
+  ell(g, 192, 330, 20, 48, "#4a2c1a");
+  ell(g, 408, 330, 20, 48, "#4a2c1a");
   g.restore();
 };
 
@@ -475,51 +461,35 @@ const drawSue = (p: Pen) => {
 const drawJohnny = (p: Pen) => {
   const g = p.g;
   g.save();
-  setInk(g, 5);
+  setInk(g, 4);
   fourEmblem(g);
-  poly(g, [[230, 215], [250, 120], [275, 190], [300, 90], [326, 190], [352, 120], [372, 215]], "#f97316");
-  poly(g, [[262, 212], [284, 150], [300, 190], [318, 150], [338, 212]], "#facc15");
-  for (const h of [HANDS.l, HANDS.r]) ell(g, h[0], h[1] - 20, 26, 34, "#f97316");
+  for (const h of [HANDS.l, HANDS.r]) {
+    ell(g, h[0], h[1] - 8, 18, 24, "#f97316");
+    ell(g, h[0], h[1] - 6, 10, 14, "#facc15");
+  }
   g.restore();
 };
 const drawThing = (p: Pen) => {
   const g = p.g;
   g.save();
-  setInk(g, 6);
-  ell(g, 300, 309, 112, 106, "#c2561b");
+  setInk(g, 5);
+  // Heavy rocky brow ridge above eyes + rock plate lines on torso
   g.fillStyle = "#9a3f12";
-  g.fillRect(202, 276, 196, 20);
+  g.beginPath();
+  g.roundRect(214, 246, 172, 22, 8);
+  g.fill();
+  g.stroke();
   g.strokeStyle = "#7c2d0b";
   g.lineWidth = 4;
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 3; i++) {
     g.beginPath();
-    g.moveTo(210 + i * 34, 326);
-    g.lineTo(226 + i * 34, 376);
-    g.stroke();
-  }
-  ell(g, 262, 309, 13, 12, "#e0f2fe");
-  ell(g, 338, 309, 13, 12, "#e0f2fe");
-  g.fillStyle = "#c2561b";
-  g.fillRect(222, 432, 156, 160);
-  g.strokeRect(222, 432, 156, 160);
-  g.strokeStyle = "#7c2d0b";
-  for (let i = 0; i < 4; i++) {
-    g.beginPath();
-    g.moveTo(222, 470 + i * 34);
-    g.lineTo(378, 470 + i * 34);
+    g.moveTo(224, 466 + i * 36);
+    g.lineTo(376, 466 + i * 36);
     g.stroke();
   }
   g.fillStyle = "#1d4ed8";
-  g.fillRect(222, 592, 156, 58);
-  g.restore();
-};
-
-const drawXavier = (p: Pen) => {
-  const g = p.g;
-  g.save();
-  setInk(g, 4);
-  poly(g, [[274, 432], [300, 474], [326, 432]], "#f8fafc");
-  poly(g, [[294, 456], [306, 456], [308, 535], [300, 550], [292, 535]], "#1e40af");
+  g.fillRect(224, 592, 152, 56);
+  g.strokeRect(224, 592, 152, 56);
   g.restore();
 };
 
@@ -710,9 +680,9 @@ const SCN: Record<number, Scn> = {
   0: {
     room: "portal", sky: "qwantani_moonrise", acc: "#22c55e", fx: "#4ade80",
     shots: [
-      S([0, 1.2, 5.6], [0, 1.35, 4.0], [0, 1.5, -1.1], [0, 1.6, -1.1], 46),
-      S([-3.0, 0.45, 3.6], [-1.6, 0.7, 3.0], [0, 1.7, -1.1], [0, 1.8, -1.1], 44),
-      S([3.6, 2.6, 5.4], [1.2, 1.9, 4.2], [0, 2.4, -3.5], [0, 1.5, -1.1], 50),
+      S([0, 1.5, 2.9], [0, 1.65, 2.1], [0, 1.55, -1.1], [0, 1.65, -1.1], 40),
+      S([-2.4, 0.8, 2.4], [-1.2, 1.1, 1.8], [0, 1.5, -1.1], [0, 1.6, -1.1], 42),
+      S([2.2, 2.4, 4.8], [0, 1.6, 4.0], [0, 1.3, -1.1], [0, 1.4, -1.1], 52),
     ],
   },
   2: {
@@ -1096,7 +1066,9 @@ class DWorld {
     this.catcher.visible = !!sc.sky || sc.room === "portal";
     this.catcher.position.set(cam.position.x, 0.003, cam.position.z - 6);
     for (const [k, g] of Object.entries(this.rooms)) g.visible = k === sc.room;
-    this.accent.color.set(sc.acc);
+    this.accent.color.set(beatIdx === 12 && p > 0.58 ? "#38bdf8" : sc.acc);
+    if (beatIdx === 12) this.portal.scale.setScalar(p > 0.58 ? ease((p - 0.58) * 3) * 0.75 : 0.001);
+    else this.portal.scale.setScalar(1);
     this.accent.position.set(look[0] - 2.2, 2.8, 1.5);
     this.hemi.intensity = sc.sky ? 0.7 : 0.95;
     this.sun.position.set(look[0] + 4, 7, look[2] + 6);
@@ -1108,20 +1080,24 @@ class DWorld {
     this.portal.rotation.z = t * 0.5;
     this.gem.rotation.y = t * 1.6;
     this.gem.scale.setScalar(1 + 0.2 * Math.sin(t * 4));
-    const pk = ease(p);
+    const pk = ease(cl(p / 0.72));
     const pp: V3[] = [
-      [lerp(-3.6, -1.6, pk), 3.1 + Math.sin(t) * 0.12, -3.2],
-      [lerp(3.6, 1.6, pk), 3.1 + Math.cos(t * 1.1) * 0.12, -3.2],
-      [0, lerp(4.8, 3.4, pk), -4.2],
+      [lerp(-4.0, -0.85, pk), 3.1 + Math.sin(t) * 0.1, -3.2],
+      [lerp(4.0, 0.85, pk), 3.1 + Math.cos(t * 1.1) * 0.1, -3.2],
+      [0, lerp(5.0, 3.15, pk), -3.8],
     ];
     this.planets.forEach((m, i) => {
       m.position.set(...pp[i]);
-      m.rotation.y = t * 0.4 + i;
-      m.scale.setScalar(1 + 0.22 * pk);
+      m.rotation.y = t * 0.45 + i;
+      m.scale.setScalar(1 + 0.28 * pk);
     });
     this.branches.forEach((b, i) => {
       b.rotation.z = -(i - 4) * 0.2 + Math.sin(t * 1.3 + i) * 0.05;
-      (b.material as THREE.MeshStandardMaterial).emissiveIntensity = 1.2 + 0.7 * Math.sin(t * 3 + i);
+      const mat = b.material as THREE.MeshStandardMaterial;
+      const healed = cl((p - i * 0.07) * 2.2);
+      mat.color.setHex(healed > 0.5 ? 0x22c55e : 0xf97316);
+      mat.emissive.setHex(healed > 0.5 ? 0x22c55e : 0xea580c);
+      mat.emissiveIntensity = 1.1 + 0.8 * Math.sin(t * 3 + i) + healed * 0.6;
     });
     const bolt = (t * 0.65) % 1;
     this.orb.position.set(lerp(1.55, -0.6, bolt), 1.55 + Math.sin(bolt * Math.PI) * 0.35, -1.55);
@@ -1134,11 +1110,11 @@ class DWorld {
 
     switch (beatIdx) {
       case 0:
-        add({ key: "doom", o: OF.doom, x: 0, z: -1.1, e: ex("stern", true), over: drawDoom, sc: 1.12, talk: true, seed: 1 });
+        add({ key: "doom", o: OF.doom, x: 0, z: -1.1, e: ex("stern", true), over: drawDoom, sc: 1.14, talk: true, seed: 1, pose: { l: [0.35, 0.25, true], r: [0.85, -0.25 + 0.1 * Math.sin(t * 3), true] } });
         break;
       case 2:
-        add({ key: "sam", o: OF.sam, x: -1.1, z: -1.1, e: "shock", look: 1, over: drawSam, seed: 2 });
-        add({ key: "doom", o: OF.doom, x: 1.0, z: -1.1, e: ex("stern", true), look: -1, over: drawDoom, sc: 1.1, talk: true, seed: 1 });
+        add({ key: "sam", o: OF.sam, x: -1.15, z: -1.1, e: "shock", look: 1, over: drawSam, seed: 2, pose: { l: [0.6, 0.1, true], r: [0.5, 0.2, true] } });
+        add({ key: "doom", o: OF.doom, x: 1.05, z: -1.1, e: ex("stern", true), look: -1, over: drawDoom, sc: 1.12, talk: true, seed: 1, pose: { l: [0.85, -0.3, true], r: [0.85, -0.3, true] } });
         break;
       case 4:
         add({ key: "doom_t", o: OF.doom, x: 0, z: -2.6, e: ex("stern", true), over: drawDoom, mode: "sit", y: 0.5, sc: 1.1, talk: true, seed: 1 });
@@ -1147,29 +1123,30 @@ class DWorld {
         add({ key: "thor", o: OF.thor, x: -2.9, z: -2.5, e: "stern", look: 1, over: drawThor, sc: 1.08, seed: 4, pose: { l: [0.55, 0.35, false], r: [1.1, 0.28, true] } });
         add({ key: "ant", o: OF.ant, x: -1.7, z: -2.5, e: "nervous", look: 1, over: drawAnt, sc: 0.92, seed: 5 });
         add({ key: "mbaku", o: OF.mbaku, x: 1.05, z: -2.35, e: "stern", look: -1, over: drawMbaku, sc: 1.15, seed: 8 });
-        add({ key: "shang", o: OF.shang, x: 1.9, z: -2.5, e: "neutral", look: -1, over: drawShang, seed: 6 });
+        add({ key: "shang", o: OF.shang, x: 1.9, z: -2.5, e: "neutral", look: -1, over: drawShang, seed: 6, pose: { l: [0.95, 0.35, true], r: [0.95, 0.35, true] } });
         add({ key: "shuri", o: OF.shuri, x: 3.0, z: -2.5, e: "grin", look: -1, over: drawShuri, seed: 7 });
         add({ key: "sam", o: OF.sam, x: -0.5, z: -1.0, e: ex("stern", true), over: drawSam, talk: true, seed: 2, pose: { r: [0.6 + 0.2 * Math.sin(t * 3), 0.2, true] } });
         break;
       case 12: {
         const w = cl(p / 0.22);
+        const alert = p > 0.58;
         add({
-          key: w < 1 ? "steve_walk" : "steve", o: OF.steve, x: lerp(-3.8, -0.95, ease(w)), z: -1.1, e: ex("grin", w >= 1),
-          over: drawSteve, side: w < 1, talk: w >= 1, seed: 3, phase: t * 3.2, look: 1,
+          key: w < 1 ? "steve_walk" : "steve", o: OF.steve, x: lerp(-3.8, -0.95, ease(w)), z: -1.1, e: alert ? "shock" : ex("grin", w >= 1),
+          over: drawSteve, side: w < 1, talk: w >= 1 && !alert, seed: 3, phase: t * 3.2, look: alert ? -1 : 1,
         });
-        add({ key: "peggy", o: OF.peggy, x: 0.95, z: -1.1, e: "grin", look: -1, over: drawPeggy, seed: 9 });
+        add({ key: "peggy", o: OF.peggy, x: 0.95, z: -1.1, e: alert ? "nervous" : "grin", look: -1, over: drawPeggy, seed: 9 });
         break;
       }
       case 14:
         add({ key: "sue", o: OF.sue, x: -2.0, z: -1.3, e: "grin", look: 1, over: drawSue, seed: 11 });
         add({ key: "reed", o: OF.reed, x: -0.5, z: -1.1, e: ex("stern", true), over: drawReed, talk: true, seed: 10, pose: { r: [0.5 + 0.25 * Math.sin(t * 2.6), 0.15, true] } });
-        add({ key: "johnny", o: OF.johnny, x: 0.9, z: -1.3, e: "grin", look: -1, over: drawJohnny, seed: 12 });
+        add({ key: "johnny", o: OF.johnny, x: 0.9, z: -1.3, e: "grin", look: -1, over: drawJohnny, seed: 12, pose: { l: [0.95, 0.35, true], r: [0.95, 0.35, true] } });
         add({ key: "thing", o: OF.thing, x: 2.3, z: -1.3, e: "stern", look: -1, over: drawThing, sc: 1.22, seed: 13 });
         break;
       case 16:
         add({ key: "gambit", o: OF.gambit, x: -3.3, z: -1.9, e: "grin", look: 1, over: drawGambit, seed: 17 });
         add({ key: "cyclops", o: OF.cyclops, x: -2.0, z: -1.6, e: "stern", look: 1, over: drawCyclops, seed: 16 });
-        add({ key: "xavier", o: OF.xavier, x: -0.5, y: 0.52, z: -1.82, e: ex("stern", true), over: drawXavier, mode: "sit", talk: true, seed: 14 });
+        add({ key: "xavier", o: OF.xavier, x: -0.5, y: 0.52, z: -1.82, e: ex("stern", true), mode: "sit", talk: true, seed: 14 });
         add({ key: "magneto", o: OF.magneto, x: 1.2, z: -1.5, e: "stern", look: -1, over: drawMagneto, seed: 15 });
         add({ key: "beast", o: OF.beast, x: 2.5, z: -1.6, e: "grin", look: -1, over: drawBeast, sc: 1.1, seed: 19 });
         add({ key: "night", o: OF.night, x: 3.6, z: -1.9, e: "grin", look: -1, over: drawNight, seed: 18 });
@@ -1183,9 +1160,9 @@ class DWorld {
         add({ key: "lk", o: OF.loki, x: 0.2, z: -2.5, e: "neutral", look: 1, over: drawLoki, seed: 20 });
         add({ key: "sam", o: OF.sam, x: -3.5, z: -1.0, e: "stern", look: 1, over: drawSam, seed: 2 });
         add({ key: "stv", o: OF.steve, x: -2.6, z: -1.3, e: "stern", look: 1, over: drawSteve, seed: 3 });
-        add({ key: "thr", o: OF.thor, x: -1.7, z: -1.2, e: "stern", look: 1, over: drawThor, sc: 1.08, seed: 4, pose: { l: [0.55, 0.35, false], r: [1.1, 0.28, true] } });
+        add({ key: "thr", o: OF.thor, x: -1.7, z: -1.2, e: "stern", look: 1, over: drawThor, sc: 1.1, seed: 4, pose: { l: [0.65, 0.25, false], r: [1.05, -0.65, true] } });
         add({ key: "rd", o: OF.reed, x: -0.8, z: -1.0, e: "stern", look: 1, over: drawReed, seed: 10 });
-        add({ key: "doom", o: OF.doom, x: 2.0, z: -1.6, e: ex("stern", true), look: -1, over: drawDoom, sc: 1.4, talk: true, seed: 1 });
+        add({ key: "doom", o: OF.doom, x: 2.0, z: -1.6, e: ex("stern", true), look: -1, over: drawDoom, sc: 1.4, talk: true, seed: 1, pose: { l: [1.0, -0.15, true], r: [0.4, 0.3, false] } });
         break;
       }
       default:
@@ -1227,7 +1204,6 @@ class DWorld {
     for (let i = ai; i < this.actors.length; i++) this.actors[i].mesh.visible = false;
 
     const fl: FxSpec[] = [];
-    const gk = `g${sc.fx}`;
     const sk = `s${sc.fx}`;
     const cx = look[0];
     for (let i = 0; i < 16; i++) {
@@ -1241,6 +1217,7 @@ class DWorld {
     if (beatIdx === 22) {
       const bolt = (t * 0.65) % 1;
       fl.push({ key: "gdoom", draw: glowDraw("rgba(74,222,128,0.85)"), at: [lerp(1.55, -0.6, bolt), 1.55 + Math.sin(bolt * Math.PI) * 0.35, -1.5], w: 0.95 + 0.35 * Math.sin(bolt * Math.PI), soft: true });
+      fl.push({ key: "sthor", draw: sparkDraw("#38bdf8"), at: [-1.45, 2.05, -1.15], w: 0.45 + 0.15 * Math.sin(t * 11), soft: true, rot: t * 5 });
     }
     if (beatIdx === 18) {
       for (let i = 0; i < 6; i++) {
