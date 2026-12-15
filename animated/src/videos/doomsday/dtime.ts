@@ -6,8 +6,12 @@ export interface CompTiming {
 
 export const DOOMSDAY_TIMINGS: Record<"long" | "short1" | "short2", CompTiming> = {
   long: {
-    totalS: 175.0,
-    scenes: [0, 14, 27, 41, 55, 70, 86, 102, 118, 131, 147, 160],
+    totalS: 600.0,
+    scenes: [
+      0, 25, 50, 75, 100, 125, 150, 175,
+      200, 225, 250, 275, 300, 325, 350, 375,
+      400, 425, 450, 475, 500, 525, 550, 575
+    ],
   },
   short1: {
     totalS: 34.0,
