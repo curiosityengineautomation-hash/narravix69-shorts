@@ -147,6 +147,7 @@ const OF = {
   night: outfit({ jacket: "#111827", pants: "#111827", boots: "#0b0b0e", skin: "#2a3f8c", hair: "#0f1a45", hat: "hair", buttons: "#facc15" }),
   beast: outfit({ jacket: "#1e3a8a", pants: "#1e3a8a", boots: "#172554", skin: "#2f56b8", hair: "#1e40af", hat: "hair", buttons: "#93c5fd" }),
   loki: outfit({ jacket: "#14532d", pants: "#052e16", boots: "#0f172a", skin: "#f5d0b5", hair: "#111827", hat: "hair", buttons: "#facc15" }),
+  wanda: outfit({ jacket: "#7f1d1d", pants: "#1c1917", boots: "#111827", skin: "#f3ccb0", hair: "#8b3a2b", hat: "hair", buttons: "#ef4444" }),
 };
 
 type G2 = CanvasRenderingContext2D;
@@ -310,12 +311,42 @@ const drawSteve = (p: Pen) => {
   g.restore();
 };
 
+const longHair = (g: G2, col: string) => {
+  setInk(g, 5);
+  g.fillStyle = col;
+  // Left flowing lock from temple down past shoulder
+  g.beginPath();
+  g.moveTo(194, 244);
+  g.quadraticCurveTo(160, 320, 174, 438);
+  g.quadraticCurveTo(194, 462, 214, 444);
+  g.quadraticCurveTo(198, 365, 204, 285);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  // Right flowing lock from temple down past shoulder
+  g.beginPath();
+  g.moveTo(406, 244);
+  g.quadraticCurveTo(440, 320, 426, 438);
+  g.quadraticCurveTo(406, 462, 386, 444);
+  g.quadraticCurveTo(402, 365, 396, 285);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  // Subtle eyelashes at eye outer corners (y=306)
+  g.strokeStyle = INK;
+  g.lineWidth = 4;
+  g.beginPath();
+  g.moveTo(246, 304);
+  g.lineTo(234, 296);
+  g.moveTo(354, 304);
+  g.lineTo(366, 296);
+  g.stroke();
+};
+
 const drawPeggy = (p: Pen) => {
   const g = p.g;
   g.save();
-  setInk(g, 5);
-  ell(g, 192, 330, 20, 48, "#4a2c1a");
-  ell(g, 408, 330, 20, 48, "#4a2c1a");
+  longHair(g, "#4a2c1a");
   g.restore();
 };
 
@@ -454,6 +485,7 @@ const drawReed = (p: Pen) => {
 const drawSue = (p: Pen) => {
   const g = p.g;
   g.save();
+  longHair(g, "#e8c15a");
   fourEmblem(g);
   ell(g, 300, 612, 70, 10, "#f8fafc");
   g.restore();
@@ -614,6 +646,22 @@ const drawBeast = (p: Pen) => {
   g.fillRect(311, 354, 11, 16);
   g.fillStyle = "#1e3a8a";
   g.fillRect(232, 438, 136, 120);
+  g.restore();
+};
+
+const drawWanda = (p: Pen) => {
+  const g = p.g;
+  g.save();
+  longHair(g, "#8b3a2b");
+  setInk(g, 5);
+  // Scarlet Witch tiara/crown on forehead (above eyes at y=309)
+  poly(g, [[222, 260], [238, 206], [268, 240], [300, 178], [332, 240], [362, 206], [378, 260], [300, 246]], "#991b1b");
+  poly(g, [[250, 250], [300, 198], [350, 250], [300, 240]], "#ef4444");
+  // Red chaos-magic energy orbs in both hands
+  for (const h of [HANDS.l, HANDS.r]) {
+    ell(g, h[0], h[1] - 6, 20, 20, "#ef4444");
+    ell(g, h[0], h[1] - 6, 10, 10, "#fca5a5");
+  }
   g.restore();
 };
 
@@ -1118,6 +1166,7 @@ class DWorld {
         break;
       case 4:
         add({ key: "doom_t", o: OF.doom, x: 0, z: -2.6, e: ex("stern", true), over: drawDoom, mode: "sit", y: 0.5, sc: 1.1, talk: true, seed: 1 });
+        add({ key: "wanda", o: OF.wanda, x: -1.65, z: -2.15, e: "stern", look: 1, over: drawWanda, seed: 21, pose: { l: [0.85, 0.25, true], r: [0.85, 0.25, true] } });
         break;
       case 9:
         add({ key: "thor", o: OF.thor, x: -2.9, z: -2.5, e: "stern", look: 1, over: drawThor, sc: 1.08, seed: 4, pose: { l: [0.55, 0.35, false], r: [1.1, 0.28, true] } });
@@ -1163,6 +1212,7 @@ class DWorld {
         add({ key: "thr", o: OF.thor, x: -1.7, z: -1.2, e: "stern", look: 1, over: drawThor, sc: 1.1, seed: 4, pose: { l: [0.65, 0.25, false], r: [1.05, -0.65, true] } });
         add({ key: "rd", o: OF.reed, x: -0.8, z: -1.0, e: "stern", look: 1, over: drawReed, seed: 10 });
         add({ key: "doom", o: OF.doom, x: 2.0, z: -1.6, e: ex("stern", true), look: -1, over: drawDoom, sc: 1.4, talk: true, seed: 1, pose: { l: [1.0, -0.15, true], r: [0.4, 0.3, false] } });
+        add({ key: "wnd", o: OF.wanda, x: 3.15, z: -1.8, e: "stern", look: -1, over: drawWanda, seed: 21, pose: { l: [0.85, 0.25, true], r: [0.85, 0.25, true] } });
         break;
       }
       default:

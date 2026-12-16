@@ -596,7 +596,7 @@ export const DoomsdayBoard: React.FC<BoardProps> = ({ beatIdx, p, t, isVert, tit
               <Card title="MILES MORALES" sub="Ruled out by Kevin Feige" accent={AC.r} badge="RULED OUT" strike stamp="NO" delayP={0} p={p} t={t} />
               <Card title="HAWKEYE" sub="Not in main roster" accent={AC.s} badge="MISSING" delayP={0.2} p={p} t={t} />
               <Card title="WAR MACHINE" sub="Not in main roster" accent={AC.s} badge="MISSING" delayP={0.4} p={p} t={t} />
-              <Card title="NICK FURY" sub="Not in main roster" accent={AC.s} badge="MISSING" delayP={0.6} p={p} t={t} />
+              <Card title="SCARLET WITCH" sub="VisionQuest post-credits wild card" accent={AC.r} badge="WILD CARD" delayP={0.6} p={p} t={t} />
             </Grid>
             <Meter label="CONFIRMED" v={mix(0.35, 0.65, pk)} color={AC.g} />
             <Meter label="SAVED" v={mix(0.2, 0.55, pk)} color={AC.y} />
