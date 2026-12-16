@@ -828,6 +828,7 @@ class DWorld {
   private planets: THREE.Mesh[] = [];
   private branches: THREE.Mesh[] = [];
   private portal: THREE.Mesh;
+  private breach: THREE.Group;
   private gem: THREE.Mesh;
   private orb: THREE.Mesh;
   private v = new THREE.Vector3();
@@ -1028,6 +1029,14 @@ class DWorld {
     P(br, "drawer_cabinet", -5.6, 0, -3.2, 1.2, 0.3);
 
     const go = mkRoom("gold", "marble_tiles", "#e8d49c", "white_plaster_02", "#d9b45a", "#c9a24a");
+    this.breach = new THREE.Group();
+    const brRing = new THREE.Mesh(new THREE.TorusGeometry(1.9, 0.12, 12, 48), glowMat("#38bdf8"));
+    const brDisc = new THREE.Mesh(new THREE.CircleGeometry(1.82, 40), glowMat("#0ea5e9", 0.28));
+    brDisc.position.z = -0.04;
+    this.breach.add(brRing, brDisc);
+    this.breach.position.set(0, 2.0, -3.9);
+    this.breach.scale.setScalar(0.001);
+    go.add(this.breach);
     for (const sx of [-5.5, -2.8, 2.8, 5.5]) {
       bx(go, gold, 0.8, 6.0, 0.8, sx, 3.0, -3.8);
       bx(go, gold, 1.1, 0.3, 1.1, sx, 0.15, -3.8);
@@ -1115,8 +1124,11 @@ class DWorld {
     this.catcher.position.set(cam.position.x, 0.003, cam.position.z - 6);
     for (const [k, g] of Object.entries(this.rooms)) g.visible = k === sc.room;
     this.accent.color.set(beatIdx === 12 && p > 0.58 ? "#38bdf8" : sc.acc);
-    if (beatIdx === 12) this.portal.scale.setScalar(p > 0.58 ? ease((p - 0.58) * 3) * 0.75 : 0.001);
-    else this.portal.scale.setScalar(1);
+    this.portal.scale.setScalar(1);
+    if (beatIdx === 12) {
+      this.breach.scale.setScalar(p > 0.58 ? ease((p - 0.58) * 3) : 0.001);
+      this.breach.rotation.z = -t * 0.8;
+    }
     this.accent.position.set(look[0] - 2.2, 2.8, 1.5);
     this.hemi.intensity = sc.sky ? 0.7 : 0.95;
     this.sun.position.set(look[0] + 4, 7, look[2] + 6);
@@ -1157,25 +1169,44 @@ class DWorld {
     const add = (c: Omit<CharSpec, "e"> & { e: Expr }) => cs.push(c);
 
     switch (beatIdx) {
-      case 0:
-        add({ key: "doom", o: OF.doom, x: 0, z: -1.1, e: ex("stern", true), over: drawDoom, sc: 1.14, talk: true, seed: 1, pose: { l: [0.35, 0.25, true], r: [0.85, -0.25 + 0.1 * Math.sin(t * 3), true] } });
+      case 0: {
+        const w = cl(p / 0.35);
+        add({
+          key: "doom", o: OF.doom, x: 0, z: lerp(-3.6, -1.1, ease(w)), e: ex("stern", true), over: drawDoom, sc: 1.14,
+          mode: w < 1 ? "march" : "stand", phase: t * 2.4, talk: true, seed: 1,
+          pose: { l: [0.35, 0.25, true], r: [0.85, -0.25 + 0.1 * Math.sin(t * 3), true] },
+        });
         break;
+      }
       case 2:
         add({ key: "sam", o: OF.sam, x: -1.15, z: -1.1, e: "shock", look: 1, over: drawSam, seed: 2, pose: { l: [0.6, 0.1, true], r: [0.5, 0.2, true] } });
         add({ key: "doom", o: OF.doom, x: 1.05, z: -1.1, e: ex("stern", true), look: -1, over: drawDoom, sc: 1.12, talk: true, seed: 1, pose: { l: [0.85, -0.3, true], r: [0.85, -0.3, true] } });
         break;
-      case 4:
+      case 4: {
+        const w = cl(p / 0.25);
         add({ key: "doom_t", o: OF.doom, x: 0, z: -2.6, e: ex("stern", true), over: drawDoom, mode: "sit", y: 0.5, sc: 1.1, talk: true, seed: 1 });
-        add({ key: "wanda", o: OF.wanda, x: -1.65, z: -2.15, e: "stern", look: 1, over: drawWanda, seed: 21, pose: { l: [0.85, 0.25, true], r: [0.85, 0.25, true] } });
+        add({
+          key: w < 1 ? "wanda_walk" : "wanda", o: OF.wanda, x: lerp(-3.4, -1.65, ease(w)), z: -2.15, e: "stern",
+          look: 1, over: drawWanda, side: w < 1, phase: t * 2.6, seed: 21, pose: { l: [0.85, 0.25, true], r: [0.85, 0.25, true] },
+        });
         break;
-      case 9:
-        add({ key: "thor", o: OF.thor, x: -2.9, z: -2.5, e: "stern", look: 1, over: drawThor, sc: 1.08, seed: 4, pose: { l: [0.55, 0.35, false], r: [1.1, 0.28, true] } });
+      }
+      case 9: {
+        const w = cl(p / 0.28);
+        add({
+          key: w < 1 ? "thor_walk" : "thor", o: OF.thor, x: lerp(-4.8, -2.9, ease(w)), z: -2.5, e: "stern", look: 1,
+          over: drawThor, side: w < 1, phase: t * 2.8, sc: 1.08, seed: 4, pose: { l: [0.55, 0.35, false], r: [1.1, 0.28, true] },
+        });
         add({ key: "ant", o: OF.ant, x: -1.7, z: -2.5, e: "nervous", look: 1, over: drawAnt, sc: 0.92, seed: 5 });
-        add({ key: "mbaku", o: OF.mbaku, x: 1.05, z: -2.35, e: "stern", look: -1, over: drawMbaku, sc: 1.15, seed: 8 });
-        add({ key: "shang", o: OF.shang, x: 1.9, z: -2.5, e: "neutral", look: -1, over: drawShang, seed: 6, pose: { l: [0.95, 0.35, true], r: [0.95, 0.35, true] } });
+        add({ key: "mbaku", o: OF.mbaku, x: 1.25, z: -1.15, e: "stern", look: -1, over: drawMbaku, sc: 1.15, seed: 8 });
+        add({
+          key: "shang", o: OF.shang, x: lerp(4.0, 1.9, ease(w)), z: -2.5, e: "neutral", look: -1, over: drawShang,
+          mode: w < 1 ? "march" : "stand", phase: t * 2.8, seed: 6, pose: { l: [0.95, 0.35, true], r: [0.95, 0.35, true] },
+        });
         add({ key: "shuri", o: OF.shuri, x: 3.0, z: -2.5, e: "grin", look: -1, over: drawShuri, seed: 7 });
         add({ key: "sam", o: OF.sam, x: -0.5, z: -1.0, e: ex("stern", true), over: drawSam, talk: true, seed: 2, pose: { r: [0.6 + 0.2 * Math.sin(t * 3), 0.2, true] } });
         break;
+      }
       case 12: {
         const w = cl(p / 0.22);
         const alert = p > 0.58;
@@ -1186,20 +1217,32 @@ class DWorld {
         add({ key: "peggy", o: OF.peggy, x: 0.95, z: -1.1, e: alert ? "nervous" : "grin", look: -1, over: drawPeggy, seed: 9 });
         break;
       }
-      case 14:
+      case 14: {
+        const w = cl(p / 0.25);
+        const hover = ease(cl((p - 0.2) / 0.3)) * 0.52 + 0.07 * Math.sin(t * 4);
         add({ key: "sue", o: OF.sue, x: -2.0, z: -1.3, e: "grin", look: 1, over: drawSue, seed: 11 });
-        add({ key: "reed", o: OF.reed, x: -0.5, z: -1.1, e: ex("stern", true), over: drawReed, talk: true, seed: 10, pose: { r: [0.5 + 0.25 * Math.sin(t * 2.6), 0.15, true] } });
-        add({ key: "johnny", o: OF.johnny, x: 0.9, z: -1.3, e: "grin", look: -1, over: drawJohnny, seed: 12, pose: { l: [0.95, 0.35, true], r: [0.95, 0.35, true] } });
+        add({
+          key: w < 1 ? "reed_walk" : "reed", o: OF.reed, x: lerp(-2.8, -0.5, ease(w)), z: -1.1, e: ex("stern", w >= 1),
+          over: drawReed, side: w < 1, talk: w >= 1, phase: t * 2.6, seed: 10, pose: { r: [0.5 + 0.25 * Math.sin(t * 2.6), 0.15, true] },
+        });
+        add({ key: "johnny", o: OF.johnny, x: 0.9, y: hover, z: -1.3, e: "grin", look: -1, over: drawJohnny, seed: 12, pose: { l: [0.95, 0.35, true], r: [0.95, 0.35, true] } });
         add({ key: "thing", o: OF.thing, x: 2.3, z: -1.3, e: "stern", look: -1, over: drawThing, sc: 1.22, seed: 13 });
         break;
-      case 16:
-        add({ key: "gambit", o: OF.gambit, x: -3.3, z: -1.9, e: "grin", look: 1, over: drawGambit, seed: 17 });
+      }
+      case 16: {
+        const w = cl(p / 0.25);
+        const lev = ease(cl((p - 0.15) / 0.3)) * 0.48 + 0.06 * Math.sin(t * 3);
+        add({
+          key: w < 1 ? "gambit_walk" : "gambit", o: OF.gambit, x: lerp(-4.5, -3.3, ease(w)), z: -1.9, e: "grin",
+          look: 1, over: drawGambit, side: w < 1, phase: t * 2.6, seed: 17,
+        });
         add({ key: "cyclops", o: OF.cyclops, x: -2.0, z: -1.6, e: "stern", look: 1, over: drawCyclops, seed: 16 });
         add({ key: "xavier", o: OF.xavier, x: -0.5, y: 0.52, z: -1.82, e: ex("stern", true), mode: "sit", talk: true, seed: 14 });
-        add({ key: "magneto", o: OF.magneto, x: 1.2, z: -1.5, e: "stern", look: -1, over: drawMagneto, seed: 15 });
+        add({ key: "magneto", o: OF.magneto, x: 1.2, y: lev, z: -1.5, e: "stern", look: -1, over: drawMagneto, seed: 15 });
         add({ key: "beast", o: OF.beast, x: 2.5, z: -1.6, e: "grin", look: -1, over: drawBeast, sc: 1.1, seed: 19 });
         add({ key: "night", o: OF.night, x: 3.6, z: -1.9, e: "grin", look: -1, over: drawNight, seed: 18 });
         break;
+      }
       case 18:
         add({ key: "loki", o: OF.loki, x: 0, z: -2.2, y: 0.5, e: ex("stern", true), over: drawLoki, talk: true, seed: 20, pose: { l: [0.9, 0.2, true], r: [0.9, -0.2, true] } });
         break;
@@ -1276,6 +1319,11 @@ class DWorld {
     }
     if (beatIdx === 4) {
       fl.push({ key: "gg", draw: glowDraw("rgba(74,222,128,0.8)"), at: [0, 2.7, -3.0], w: 0.9 + 0.15 * Math.sin(t * 4), soft: true });
+      const cb = (t * 0.8) % 1;
+      fl.push({ key: "swnd", draw: sparkDraw("#ef4444"), at: [lerp(-1.4, 0, cb), lerp(1.3, 2.7, cb), -2.4], w: 0.35, soft: true, rot: t * 6 });
+    }
+    if (beatIdx === 14 && p > 0.2) {
+      fl.push({ key: "sfir", draw: sparkDraw("#f97316"), at: [0.9, 0.35 + 0.15 * Math.sin(t * 8), -1.3], w: 0.45, soft: true, rot: t * 5 });
     }
     let fi = 0;
     for (const f of fl) {
