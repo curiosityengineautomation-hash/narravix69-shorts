@@ -37,7 +37,7 @@ const DoomsdayComp: React.FC<{ variant: Variant }> = ({ variant }) => {
   const beats = scriptData[variant].beats as { mode?: string; title?: string; spoken: string }[];
   const beat = beats[idx] ?? beats[0];
   const mappedIdx = variant === "long" ? idx : (SHORT_BEAT_MAP[variant][idx] ?? 0);
-  const is3d = variant === "long" ? beat.mode === "3d" : idx !== 3;
+  const is3d = variant === "long" ? beat.mode === "3d" : variant === "short2" ? (idx === 1 || idx === 2) : idx !== 3;
   const beatTitle = beat.title ?? scriptData[variant].title.toUpperCase();
 
   return (
