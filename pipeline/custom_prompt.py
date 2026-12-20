@@ -187,6 +187,18 @@ FALLBACK_TOPICS = {
     "roblox_3d": [
         "What if the ocean suddenly turned completely clear",
         "Why you would never survive a day on Venus",
+        "What if gravity suddenly turned off for 10 seconds",
+        "You wake up on an abandoned cruise ship drifting in complete silence",
+        "What happens if you fall straight through a hole to the other side of Earth",
+        "Every elevator button takes you to a year in the past instead of a floor",
+        "What if the Sun disappeared for just 24 hours",
+        "You get locked inside a giant underground bunker after a countdown hits zero",
+        "What if oxygen doubled across the entire planet overnight",
+        "A mysterious glass door appears in the middle of the ocean floor",
+        "What happens to Earth if the Moon drifted twice as close",
+        "You step into a subway train that never stops at a real station",
+        "What if every traffic light on Earth stopped working at once",
+        "Trapped inside a glass room where the floor drops every 30 seconds",
     ],
     "flat_2d": [
         "Why your brain deletes 90% of your memories while you sleep",
@@ -251,6 +263,8 @@ def _pick_fresh_topic(style_key, custom_topic, used_topics, series_chain):
         last = series_chain[-1]
         return f"Part {len(series_chain) + 1} continuation of '{last.get('title', '')}' ({last.get('topic', '')})"
 
+    if not config.GEMINI_API_KEY:
+        print("[CustomPrompt] GEMINI_API_KEY is empty; using curated unused fallback.", flush=True)
     if config.GEMINI_API_KEY:
         prompt = (
             f"Pick ONE viral YouTube Shorts topic (under 14 words) tailored to this visual style:\n"
@@ -272,6 +286,9 @@ def _pick_fresh_topic(style_key, custom_topic, used_topics, series_chain):
                     txt = re.sub(r'^["\']|["\']$', "", txt)
                     if txt and txt.lower() not in {u.lower() for u in used_topics}:
                         return txt
+                print("[CustomPrompt] Gemini returned no fresh candidate; using curated unused fallback.", flush=True)
+            else:
+                print(f"[CustomPrompt] Gemini HTTP {r.status_code}: {r.text[:220]}", flush=True)
         except Exception as e:  # noqa: BLE001
             print(f"[CustomPrompt] Gemini topic pick skipped ({e}); using curated unused fallback.", flush=True)
 
