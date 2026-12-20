@@ -4,401 +4,594 @@
 <meta charset="utf-8">
 <script id="job-meta" type="application/json">
 {
-"format": "short",
-"mode": "3d",
-"style": "in_this_town_3d",
-"title": "Luck Is Just A Loan",
-"title_lines": ["IN THIS TOWN,", "LUCK HAS A SCORE"],
-"topic": "In this town, everyone's luck score floats above their head",
-"hashtags": ["shorts", "storytime", "animation"],
-"beats": [
-{ "spoken": "In this town, everyone has a luck score floating above their head.", "fx": ["impact"], "voice": "narrator", "tone": "mystery" },
-{ "spoken": "Ninety-nine means you win every raffle. Zero means your toast always lands butter side down.", "fx": ["pop"], "voice": "narrator", "tone": "neutral" },
-{ "spoken": "Meet Penny. Her luck score is negative seven.", "fx": ["impact"], "voice": "narrator", "tone": "tense" },
-{ "spoken": "Nobody would stand near her, share an umbrella, or even say hello.", "fx": ["whoosh"], "voice": "narrator", "tone": "tense" },
-{ "spoken": "Pigeons dive-bombed her, and a private raincloud followed her everywhere.", "fx": ["impact"], "voice": "narrator", "tone": "tense" },
-{ "spoken": "Then a runaway truck came roaring down Main Street, straight toward the crowd.", "fx": ["whoosh"], "voice": "narrator", "tone": "panicked" },
-{ "spoken": "But everyone had sky-high luck, so nobody even bothered to move.", "fx": ["pop"], "voice": "narrator", "tone": "tense" },
-{ "spoken": "Penny had never trusted luck, so she sprinted in and shoved them all aside.", "fx": ["whoosh"], "voice": "narrator", "tone": "hype" },
-{ "spoken": "CRASH! The truck flattened the fountain, and not one person was hurt.", "fx": ["impact"], "voice": "narrator", "tone": "hype" },
-{ "spoken": "Her score shot up to one hundred, and the whole town cheered her name.", "fx": ["pop"], "voice": "narrator", "tone": "hype" },
-{ "spoken": "Then she noticed the number was ticking down. Luck, it turns out, is just a loan.", "fx": ["impact"], "voice": "deep", "tone": "twist" }
-]
+  "format": "short",
+  "mode": "3d",
+  "style": "roblox_3d",
+  "title": "Every Traffic Light Just Died",
+  "title_lines": ["EVERY LIGHT", "DIED AT ONCE"],
+  "topic": "What if every traffic light on Earth stopped working at once",
+  "hashtags": ["shorts", "storytime", "animation", "roblox"],
+  "beats": [
+    { "spoken": "What if every traffic light on Earth stopped working at once?", "fx": ["impact"], "voice": "narrator", "tone": "mystery" },
+    { "spoken": "At 8:01 AM, every signal goes dark. Nobody knows who goes first.", "fx": ["whoosh"], "voice": "narrator", "tone": "tense" },
+    { "spoken": "Everyone waves each other through politely. For about ten seconds.", "fx": ["pop"], "voice": "narrator", "tone": "neutral" },
+    { "spoken": "Then one driver honks, and the whole intersection loses its mind.", "fx": ["impact"], "voice": "narrator", "tone": "panicked" },
+    { "spoken": "Within a minute, every road is bumper-to-bumper gridlock.", "fx": ["whoosh"], "voice": "narrator", "tone": "tense" },
+    { "spoken": "Pedestrians give up on crossing and just climb over the hoods.", "fx": ["pop"], "voice": "narrator", "tone": "hype" },
+    { "spoken": "On the highway, brakes slam and cars pile up like dominoes.", "fx": ["whoosh", "impact"], "voice": "narrator", "tone": "panicked" },
+    { "spoken": "Railroad gates stay open, and a freight train is coming.", "fx": ["impact"], "voice": "narrator", "tone": "panicked" },
+    { "spoken": "An ambulance is trapped in the jam, sirens screaming, going nowhere.", "fx": ["whoosh"], "voice": "narrator", "tone": "tense" },
+    { "spoken": "Then one kid steps into the intersection and starts directing traffic.", "fx": ["pop"], "voice": "narrator", "tone": "hype" },
+    { "spoken": "Cars obey, the ambulance squeezes through, and the crowd goes wild.", "fx": ["pop"], "voice": "narrator", "tone": "hype" },
+    { "spoken": "Then every light flickers back on, and they all turn green at once.", "fx": ["impact"], "voice": "narrator", "tone": "twist" }
+  ]
 }
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@800&display=swap" rel="stylesheet">
-<style>
-html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
-canvas{position:absolute;left:0;top:0;width:1080px;height:1920px}
-.o{position:absolute;left:40px;width:1000px;text-align:center;color:#fff;font-family:Anton,Impact,sans-serif;text-transform:uppercase;-webkit-text-stroke:14px #000;paint-order:stroke fill;text-shadow:0 10px 0 rgba(0,0,0,.45);z-index:2}
-#title{top:150px;font-size:118px;line-height:1.15}
-#title div+div{color:#ffe13b}
-#caption{bottom:380px;font-size:86px}
-#end{top:290px;font-size:82px;color:#ffe13b;display:none}
-</style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script id="engine3d-scene" type="text/python">
+import math
+import numpy as np
+
+HW, RR = 100.0, 200.0
+CARC = ['#e63946', '#2a9d8f', '#f4a261', '#3a86ff', '#ffd166', '#8338ec', '#f1faee', '#ff70a6']
+SHIRT = ['#e63946', '#2a9d8f', '#f4a261', '#3a86ff', '#ffd166', '#ff70a6', '#80b918', '#6c757d']
+CONF = ['#ff4d6d', '#ffd60a', '#4cc9f0', '#80ed99']
+
+def clamp(v):
+    return max(0.0, min(1.0, v))
+
+def ease(v):
+    v = clamp(v)
+    return v * v * (3 - 2 * v)
+
+def mix(a, b, k):
+    return a + (b - a) * k
+
+def hsh(i):
+    v = math.sin(i * 127.1 + 31.7) * 43758.5453
+    return v - math.floor(v)
+
+def B(sc, pos, size, col, **kw):
+    sc.add(box(pos, size, C(col), **kw))
+
+def FX(sc, pos, size, col, emit=0.9, R=None):
+    sc.add(box(pos, size, C(col), R=R, emit=emit, shade=False, nocast=True))
+
+def face_to(x, z, tx, tz):
+    return math.degrees(math.atan2(tx - x, tz - z))
+
+def arm(a, d):
+    # a: 0 east-bound, 1 west-bound, 2 south-bound(+z), 3 north-bound(-z); d = distance before the center
+    if a == 0:
+        return (-d, 3.0, 0.0)
+    if a == 1:
+        return (d, -3.0, 180.0)
+    if a == 2:
+        return (-3.0, -d, -90.0)
+    return (3.0, d, 90.0)
+
+def build_world():
+    out = []
+    def S(pos, size, col, mat='plastic', rl=1, emit=0.0, R=None):
+        out.append(box(pos, size, C(col), R=R, mat=mat, rl=rl, emit=emit))
+    def tree(x, z, s=1.0):
+        S((x, 1.5 * s, z), (0.8 * s, 3 * s, 0.8 * s), '#7a4a24', 'wood')
+        S((x, 4.4 * s, z), (3.8 * s, 3.2 * s, 3.8 * s), '#2f9e44', 'grass', 3)
+        S((x, 6.3 * s, z), (2.4 * s, 1.8 * s, 2.4 * s), '#3bb054', 'grass', 3)
+    S((100, -1.7, 0), (480, 1, 280), '#4f9d45', 'grass', 0)
+    for k in range(9):
+        S((-40 + k * 40, 14 + 4 * hsh(k), -120), (50, 28 + 8 * hsh(k + 3), 30), '#6f8f7a' if k % 2 else '#5f7f6c', 'concrete', 1)
+    # ---------- downtown intersection ----------
+    S((0, -0.55, 0), (130, 1, 12), '#33363d', 'asphalt', 0)
+    S((0, -0.55, 0), (12, 1, 130), '#33363d', 'asphalt', 0)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            S((sx * 31, -0.45, sz * 31), (50, 1, 50), '#b9bdc6', 'concrete', 0)
+    for x in range(-60, -8, 5):
+        for s in (1, -1):
+            S((x * s, 0.0, 0), (2.6, 0.04, 0.25), '#ffd23f')
+            S((0, 0.0, x * s), (0.25, 0.04, 2.6), '#ffd23f')
+    for k in range(-5, 6, 2):
+        for s in (-1, 1):
+            S((8.5 * s, 0.0, k), (2.6, 0.04, 0.7), '#f1f1f1')
+            S((k, 0.0, 8.5 * s), (0.7, 0.04, 2.6), '#f1f1f1')
+    cols = ['#b5483c', '#d6a24a', '#4f7cac', '#7d5ba6']
+    n = 0
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            h = 16 + 4 * n
+            S((sx * 22, h / 2, sz * 22), (14, h, 14), cols[n], 'brick' if n % 2 else 'facade')
+            S((sx * 22, h + 0.4, sz * 22), (14.6, 0.8, 14.6), '#40342c', 'wood')
+            for wy in range(4, h - 1, 4):
+                for wk in (-4, 0, 4):
+                    S((sx * 14.9, wy, sz * 22 + wk), (0.2, 1.8, 1.8), '#ffe8a3', emit=0.25)
+                    S((sx * 22 + wk, wy, sz * 14.9), (1.8, 1.8, 0.2), '#ffe8a3', emit=0.25)
+            S((sx * 14.2, 3.6, sz * 22), (1.4, 0.4, 12), cols[(n + 1) % 4], 'curtain')
+            S((sx * 40, 9, sz * 22), (14, 18, 14), cols[(n + 2) % 4], 'brick')
+            S((sx * 22, 11, sz * 42), (14, 22, 14), cols[(n + 3) % 4], 'facade')
+            S((sx * 7.5, 3.3, sz * 7.5), (0.35, 6.6, 0.35), '#2b2f3a', rl=2)
+            tree(sx * 12, sz * 12.5, 0.8)
+            n += 1
+    # ---------- highway ----------
+    S((HW, -0.55, 0), (28, 1, 170), '#2f3238', 'asphalt', 0)
+    S((HW, 0.5, 0), (0.8, 1.1, 170), '#9aa0a8', 'concrete')
+    for z in range(-76, 77, 8):
+        for dx in (-7.0, 7.0):
+            S((HW + dx, 0.0, z), (0.3, 0.04, 3.5), '#f1f1f1')
+    for dx in (-12.6, 12.6):
+        S((HW + dx, 0.0, 0), (0.3, 0.04, 170), '#ffd23f')
+        S((HW + dx * 1.07, 0.7, 0), (0.3, 0.6, 170), '#c9ced6')
+    S((HW - 22, -0.55, -34), (24, 1, 8), '#2f3238', 'asphalt', 0, R=rot(-26.6, 0, 0))
+    for z in range(-60, 61, 30):
+        for dx in (-15.5, 15.5):
+            S((HW + dx, 5, z), (0.3, 10, 0.3), '#6b7280')
+            S((HW + dx * 0.93, 10, z), (2.6, 0.3, 0.5), '#6b7280')
+            S((HW + dx * 0.86, 9.7, z), (0.9, 0.3, 0.9), '#fff3b0', emit=0.9)
+    S((HW - 15, 4.5, -14), (0.6, 9, 0.6), '#8d949e')
+    S((HW + 15, 4.5, -14), (0.6, 9, 0.6), '#8d949e')
+    S((HW, 9.2, -14), (30, 1.2, 0.8), '#8d949e')
+    S((HW, 11.4, -14.2), (13, 3.6, 0.3), '#1b7f4a')
+    for k in range(6):
+        S((HW - 5 + k * 2, 11.4, -14.4), (1.2, 0.5, 0.1), '#ffffff', emit=0.6)
+    for z in (-50, -30, 40, 55):
+        tree(HW - 24, z, 1.0)
+        tree(HW + 24, z + 6, 1.1)
+    # ---------- railway crossing ----------
+    S((RR, -0.55, 0), (100, 1, 12), '#33363d', 'asphalt', 0)
+    S((RR, -0.35, 0), (7, 0.6, 170), '#7d756c', 'concrete', 0)
+    for dx in (-1.2, 1.2):
+        S((RR + dx, 0.2, 0), (0.35, 0.3, 170), '#aeb4bd')
+    for z in range(-76, 77, 2):
+        S((RR, 0.0, z), (5, 0.2, 0.7), '#4a3626', 'wood')
+    for x in range(RR - 45, RR + 46, 5):
+        if abs(x - RR) > 5:
+            S((x, 0.0, 0), (2.6, 0.04, 0.25), '#ffd23f')
+    S((RR - 7, 3.0, -8.5), (0.35, 6, 0.35), '#2b2f3a')
+    S((RR + 7, 3.0, 8.5), (0.35, 6, 0.35), '#2b2f3a')
+    S((RR - 6, 0.9, 6.8), (0.9, 1.8, 0.9), '#6b7280', rl=2)
+    S((RR + 6, 0.9, -6.8), (0.9, 1.8, 0.9), '#6b7280', rl=2)
+    S((RR - 7, 5.0, 8.6), (0.3, 3.0, 0.3), '#e9ecef')
+    S((RR - 7, 6.2, 8.6), (2.6, 0.5, 0.15), '#f8f9fa', R=rot(0, 0, 25))
+    S((RR - 7, 6.2, 8.6), (2.6, 0.5, 0.15), '#f8f9fa', R=rot(0, 0, -25))
+    S((RR + 20, 3, 12), (8, 6, 6), '#c8553d', 'brick')
+    S((RR + 20, 6.4, 12), (9, 0.8, 7), '#40342c', 'wood')
+    for z in (-40, -22, 25, 45):
+        tree(RR - 18, z, 1.0)
+        tree(RR + 18, z - 5, 0.9)
+    return out
+
+def car(sc, x, z, yaw, col, nose=0.0, side=0.0, y=0.0, glow=0.0):
+    P = M4((x, y, z), rot(yaw, side, nose))
+    def T(pos, size, c, **kw):
+        sc.add(box(pos, size, C(c), parent=P, rl=2, **kw))
+    T((0, 0.95, 0), (4.2, 1.1, 2.0), col)
+    T((-0.2, 1.85, 0), (2.4, 0.9, 1.8), col)
+    T((-0.2, 1.9, 0), (2.0, 0.5, 1.86), '#a9d6f5')
+    T((-0.2, 2.35, 0), (2.2, 0.12, 1.7), col)
+    for wx in (-1.4, 1.4):
+        for wz in (-1.0, 1.0):
+            T((wx, 0.5, wz), (0.9, 0.9, 0.4), '#16171b')
+    for dz in (-0.65, 0.65):
+        T((2.12, 1.0, dz), (0.12, 0.3, 0.4), '#fff6b0', emit=0.8)
+        T((-2.12, 1.0, dz), (0.12, 0.3, 0.4), '#ff2a2a', emit=0.4 + glow)
+
+def ambulance(sc, x, z, yaw, t, nose=0.0):
+    P = M4((x, 0, z), rot(yaw, 0, nose))
+    def T(pos, size, c, **kw):
+        sc.add(box(pos, size, C(c), parent=P, rl=2, **kw))
+    T((-0.8, 1.9, 0), (5.2, 2.6, 2.4), '#f8f9fa')
+    T((2.6, 1.6, 0), (2.4, 2.0, 2.3), '#f8f9fa')
+    T((3.8, 1.9, 0), (0.2, 0.9, 2.0), '#a9d6f5')
+    for sd in (-1, 1):
+        T((-0.8, 1.4, sd * 1.22), (5.2, 0.4, 0.05), '#e63946')
+        T((-1.2, 2.4, sd * 1.23), (1.2, 0.35, 0.06), '#e63946', emit=0.5)
+        T((-1.2, 2.4, sd * 1.23), (0.35, 1.2, 0.06), '#e63946', emit=0.5)
+    on = int(t * 6) % 2 == 0
+    T((2.0, 2.8, -0.6), (0.5, 0.35, 0.7), '#ff2a2a' if on else '#4a1212', emit=1.0 if on else 0.0)
+    T((2.0, 2.8, 0.6), (0.5, 0.35, 0.7), '#2a5cff' if not on else '#10204a', emit=1.0 if not on else 0.0)
+    for wx in (-2.2, 2.6):
+        for wz in (-1.1, 1.1):
+            T((wx, 0.55, wz), (1.0, 1.0, 0.4), '#16171b')
+
+def signals(sc, mode, t):
+    cl = [('#ff3030', '#3a1414'), ('#ffc21a', '#3a2e0c'), ('#2bea72', '#0f3a20')]
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            P = M4((sx * 7.5, 8.3, sz * 7.5), rot(0, 0, 0))
+            sc.add(box((0, 0, 0), (1.3, 3.4, 1.3), C('#1c1f26'), parent=P, rl=2))
+            for fc in ('z', 'x'):
+                for li in range(3):
+                    if mode == 'off':
+                        lit = False
+                    elif mode == 'green':
+                        lit = li == 2
+                    elif mode == 'ew':
+                        lit = (li == 2) if fc == 'x' else (li == 0)
+                    else:
+                        lit = hsh(int(t * 14) + li * 7 + sx * 3 + sz * 5 + (11 if fc == 'z' else 22)) > 0.55
+                    y = 1.1 - li * 1.1
+                    pos = (0, y, -sz * 0.68) if fc == 'z' else (-sx * 0.68, y, 0)
+                    size = (0.75, 0.75, 0.25) if fc == 'z' else (0.25, 0.75, 0.75)
+                    sc.add(box(pos, size, C(cl[li][0] if lit else '#26282e'), parent=P, rl=2,
+                               emit=0.95 if lit else 0.0, shade=not lit))
+
+def ped(sc, pos, yaw, pose, face, j):
+    character(sc, pos, yaw=yaw, pose=pose, face=face, shirt=SHIRT[j % 8], pants='#2d3142',
+              haircol=['#121212', '#7a3b12', '#d9a441'][j % 3], design=['tee', 'hoodie', 'collar', 'jersey'][j % 4])
+
+def burst(sc, c, k, col, n=18, spread=4.0):
+    if k <= 0 or k >= 1:
+        return
+    for j in range(n):
+        a = j * 2.399
+        d = spread * ease(k) * (0.4 + hsh(j + 3))
+        s = 0.4 * (1 - k)
+        FX(sc, (c[0] + math.cos(a) * d, c[1] + math.sin(k * 3.14) * 2.5 * hsh(j) + (hsh(j + 9) - 0.4) * d * 0.5,
+                c[2] + math.sin(a) * d * 0.6), (s, s, s), col, 0.9)
+
+def honk(sc, x, y, z, hx, hz, t):
+    for k in range(3):
+        q = (t * 1.8 + k / 3.0) % 1.0
+        r = 1.2 + q * 4.0
+        for a in (-0.5, -0.25, 0.0, 0.25, 0.5):
+            ang = math.atan2(hz, hx) + a
+            FX(sc, (x + math.cos(ang) * r, y, z + math.sin(ang) * r), (0.22, 0.9 * (1 - q) + 0.15, 0.22), '#ffe066', 0.9)
+
+def smoke(sc, x, y, z, t, k, n=6, col='#6b6f78'):
+    for j in range(n):
+        q = (t * 0.5 + hsh(j + int(x))) % 1.0
+        d = (0.5 + 1.3 * q) * k
+        if d > 0.1:
+            B(sc, (x + (hsh(j + 2) - 0.5) * 2.2, y + q * 4.0, z + (hsh(j + 5) - 0.5) * 2.0), (d, d, d), col, rl=3, nocast=True)
+
+def gridlock(sc, t, f, skip=(), marks=False):
+    for a in range(4):
+        if a in skip:
+            continue
+        for k in range(6):
+            e = ease(f * 1.6 - k * 0.1)
+            d = 9.0 + 5.3 * k + 46 * (1 - e)
+            x, z, yw = arm(a, d)
+            sh = 0.12 * math.sin(t * 9 + k + a) if e > 0.95 else 0.0
+            x += (hsh(a * 9 + k) - 0.5) * 0.5 + sh
+            car(sc, x, z, yw + (hsh(a * 9 + k + 3) - 0.5) * 8 * e, CARC[(a * 3 + k) % 8])
+            if marks and e > 0.95 and (k + a) % 3 == 0 and int(t * 4 + k) % 2 == 0:
+                FX(sc, (x, 4.0, z), (0.35, 0.9, 0.35), '#ff3355', 1.0)
+                FX(sc, (x, 3.0, z), (0.35, 0.35, 0.35), '#ff3355', 1.0)
+    if f > 0.55:
+        for j, (cx, cz, yw) in enumerate(((-1.8, -1.6, 35), (1.9, 1.8, -50), (-1.5, 2.0, 100), (1.8, -1.9, 160), (0.2, 0.1, 70))):
+            car(sc, cx, cz, yw, CARC[(j * 3 + 1) % 8])
+
+def build_frame(sc, bi, t, bt, p, dur, state):
+    if 'static' not in state:
+        state['static'] = build_world()
+    sc.static = state['static']
+    i = max(0, min(bi, 11))
+
+    top, bot, amb, sun, fogd = '#2f7de1', '#cdeeff', 0.58, 0.85, 0.003
+    if i in (4, 5, 6):
+        top, bot, amb, sun, fogd = '#6f7f92', '#c9c3b8', 0.50, 0.65, 0.006
+    elif i == 7:
+        top, bot, amb, sun, fogd = '#59607a', '#e9a96b', 0.50, 0.70, 0.004
+    elif i == 8:
+        top, bot, amb, sun, fogd = '#4a4f5c', '#b08a72', 0.46, 0.55, 0.008
+    elif i == 11 and p > 0.55:
+        top, bot, amb, sun, fogd = '#24503f', '#c98a5a', 0.48, 0.60, 0.008
+    sc.sky = (C(top), C(bot))
+    sc.ambient = C((amb, amb, amb * 1.08))
+    sc.sun = np.array([-0.4, -1.0, -0.5])
+    sc.suncol = C((sun, sun * 0.94, sun * 0.85))
+    sc.fog = C(bot)
+    sc.fogd = fogd
+
+    def shot(a, b, ta, tb, k, fov=55, ox=0.0):
+        e = ease(k)
+        sc.cam = dict(pos=tuple(mix(a[n], b[n], e) + (ox if n == 0 else 0.0) for n in range(3)),
+                      target=tuple(mix(ta[n], tb[n], e) + (ox if n == 0 else 0.0) for n in range(3)), fov=fov, roll=0)
+
+    def light(pos, col, power=2.0, r=16.0):
+        sc.lights.append(dict(pos=pos, col=col, I=power, r=r))
+
+    def H(pos, yaw, pose, face):
+        hero(sc, pos, yaw=yaw, pose=pose, face=face)
+
+    amp = 0.0
+    mode = 'off'
+    poles = [(sx * 7.5, 9.4, sz * 7.5) for sx in (-1, 1) for sz in (-1, 1)]
+    corners = ((-10, 10), (10, 10), (-10, -10), (10, -10))
+
+    if i == 0:
+        mode = 'ew' if p < 0.58 else ('flicker' if p < 0.72 else 'off')
+        travel = 70 * (min(p, 0.6) + 0.14 * (1 - (1 - clamp((p - 0.6) / 0.25)) ** 2))
+        for a in (0, 1):
+            for k in range(4):
+                u = (k * 24 + a * 9 + travel) % 96
+                x, z, yw = arm(a, 48 - u)
+                car(sc, x, z, yw, CARC[(a * 4 + k) % 8])
+        for a in (2, 3):
+            for k in range(2):
+                x, z, yw = arm(a, 9.0 + k * 6)
+                car(sc, x, z, yw, CARC[(a * 2 + k + 3) % 8])
+        H((-9.5, 0, 9.5), face_to(-9.5, 9.5, 0, 0), {'hp': -18 * ease((p - 0.5) * 4), 'la': 5, 'ra': 5},
+          'happy' if p < 0.6 else 'worried')
+        ped(sc, (9.5, 0, -9.5), face_to(9.5, -9.5, 0, 0), {'hp': -10, 'la': 5, 'ra': 5}, 'happy' if p < 0.6 else 'scared', 1)
+        if p > 0.6:
+            for c in poles:
+                burst(sc, c, (p - 0.6) / 0.25, '#ffd23f', 10, 3.0)
+            amp = 0.5 * math.exp(-(p - 0.62) * 8)
+        shot((16, 10, 24), (8, 7, 16), (0, 3, 0), (0, 6, 0), p, 55)
+
+    elif i == 1:
+        for a in range(4):
+            e = ease((p - 0.12 - 0.03 * a) / 0.5)
+            x, z, yw = arm(a, 9.0 + 34 * (1 - e))
+            nose = 7 * math.sin(clamp((p - 0.35) / 0.2) * 3.14)
+            car(sc, x, z, yw, CARC[a], nose=nose)
+            if 0.3 < p < 0.65:
+                for j in range(4):
+                    q = (t * 1.5 + hsh(j + a * 5)) % 1
+                    d = 0.4 + 0.8 * q
+                    B(sc, (x + (hsh(j + a) - 0.5) * 3, 0.5 + q * 1.5, z + (hsh(j + 9 + a) - 0.5) * 3), (d, d, d), '#e5e5e5',
+                      rl=3, nocast=True)
+        pulse = 1.0 + 0.1 * math.sin(t * 10)
+        FX(sc, (0, 13, -1), (9 * pulse, 0.9, 0.9), '#ff2244', 1.0, R=rot(0, 0, 45))
+        FX(sc, (0, 13, -1), (9 * pulse, 0.9, 0.9), '#ff2244', 1.0, R=rot(0, 0, -45))
+        H((-9.5, 0, 9.5), face_to(-9.5, 9.5, 0, 0), {'la': 20, 'ra': 20, 'hp': -10}, 'worried')
+        ped(sc, (9.5, 0, 9.5), face_to(9.5, 9.5, 0, 0), {'lar': 30, 'rar': 30, 'lean': 4}, 'scared', 2)
+        light((0, 12, -1), '#ff2244', 2.0 + math.sin(t * 10) * 0.6, 22)
+        if p < 0.4:
+            shot((10, 9.5, 13), (8, 9, 9), (7.5, 8.3, -7.5), (7.5, 8.3, -7.5), p / 0.4, 48)
+        else:
+            shot((-16, 11, 24), (-10, 10, 20), (0, 2, 0), (0, 2, 0), (p - 0.4) / 0.6, 58)
+        if p > 0.35:
+            amp = 0.4 * math.exp(-(p - 0.35) * 8)
+
+    elif i == 2:
+        for a in range(4):
+            order = (0, 2, 1, 3)[a]
+            e = ease((p - 0.08 - 0.21 * order) / 0.26)
+            x, z, yw = arm(a, 9.0 - 26 * e)
+            car(sc, x, z, yw, CARC[a + 2])
+            x2, z2, yw2 = arm(a, 15.0)
+            car(sc, x2, z2, yw2, CARC[a + 4])
+        for j, (cx, cz) in enumerate(corners):
+            w = math.sin(t * 11 + j)
+            pose = {'ra': 165 + 20 * w, 'la': 5, 'lar': 10, 'hy': 14 * w}
+            if j == 0:
+                H((cx, 0, cz), face_to(cx, cz, 0, 0), pose, 'happy')
+            else:
+                ped(sc, (cx, 0, cz), face_to(cx, cz, 0, 0), pose, 'happy', j)
+        shot((-15, 8, 21), (15, 8, 21), (0, 2, 2), (0, 2, 2), p, 56)
+
+    elif i == 3:
+        inch = 5.5 * ease((p - 0.25) / 0.4)
+        for a in range(4):
+            for k in range(2):
+                d = 9.0 + 6.0 * k - inch * (1.0 if k == 0 else 0.6)
+                x, z, yw = arm(a, d)
+                if p > 0.65 and k == 0:
+                    x += 0.2 * math.sin(t * 30)
+                car(sc, x, z, yw, CARC[(a * 2 + k + 1) % 8], nose=4 * math.sin(clamp((p - 0.6) * 4) * 3.14))
+                if a == 2 and k == 0 and p > 0.1:
+                    honk(sc, x, 2.8, z, 0, 1, t)
+        for j, (cx, cz) in enumerate(corners):
+            s = math.sin(t * 12 + j)
+            pose = {'lar': 140 + 20 * s, 'rar': 140 - 20 * s, 'lean': 10 * s}
+            if j == 1:
+                H((cx, abs(s) * 0.4, cz), face_to(cx, cz, 0, 0), pose, 'shout')
+            else:
+                ped(sc, (cx, abs(s) * 0.4, cz), face_to(cx, cz, 0, 0), pose, 'shout', j + 3)
+        shot((6, 6, 18), (-6, 5, 14), (0, 2.5, 0), (0, 2.5, -2), p, 56)
+        amp = 0.15 + 0.4 * p
+
+    elif i == 4:
+        gridlock(sc, t, ease(p * 1.3), marks=True)
+        for j, (cx, cz) in enumerate(corners):
+            ped(sc, (cx, 0, cz), face_to(cx, cz, 0, 0), {'lar': 150, 'rar': 150, 'lean': 8 * math.sin(t * 9 + j)}, 'terror', j)
+        shot((0, 34, 14), (0, 50, 6), (0, 0, 0), (0, 0, 0), p, 58)
+        amp = 0.15
+
+    elif i == 5:
+        gridlock(sc, t, 1.0, marks=True)
+        for j in range(5):
+            x = -16 + 32 * ((p * 0.9 + j * 0.13) % 1.0)
+            z = -4.5 + j * 2.3
+            on = clamp((7.5 - abs(x)) / 1.6)
+            s = math.sin(t * 10 + j)
+            pose = {'ll': 35 * s, 'rl': -35 * s, 'la': -30 * s, 'ra': 30 * s, 'lean': 6}
+            pos = (x, 2.4 * on, z)
+            fc = 'worried' if on > 0.5 else 'happy'
+            if j == 2:
+                H(pos, 90, pose, fc)
+            else:
+                ped(sc, pos, 90, pose, fc, j + 1)
+        shot((-16, 5, 18), (-6, 4, 12), (-2, 2, 0), (2, 2, 0), p, 58)
+        amp = 0.05
+
+    elif i == 6:
+        for k in range(12):
+            m = k // 2
+            lane = HW - 4.5 if k % 2 == 0 else HW - 9.5
+            zfin = 14.0 - 5.6 * m
+            arrive = clamp(p * 1.5 - 0.1 * m)
+            z = zfin - 40 * (1 - ease(arrive))
+            hit = clamp((p - 0.1 * m - 0.12) * 4)
+            skew = (hsh(k + 4) - 0.5) * 50 * hit
+            car(sc, lane + (hsh(k) - 0.5) * 1.5 * hit, z, -90 + skew, CARC[k % 8], nose=8 * math.sin(hit * 3.14), glow=hit * 0.5)
+            if hit > 0.2:
+                smoke(sc, lane, 1.5, z, t, 0.8, 3)
+        for k in range(4):
+            z = 50 - ((t * 6 + k * 22) % 110)
+            car(sc, HW + 5.0 + (k % 2) * 5, z, 90, CARC[(k + 3) % 8])
+        if p > 0.55:
+            s = math.sin(t * 12)
+            ped(sc, (HW - 12.4, abs(s) * 0.4, 9), 0, {'lar': 150, 'rar': 150, 'll': 10 * s, 'rl': -10 * s}, 'terror', 4)
+        if p > 0.12:
+            amp = 0.5 * math.exp(-((p - 0.12) * 6) % 1.5)
+        shot((HW + 18, 8, 40), (HW + 12, 9, 28), (HW - 7, 1.5, 8), (HW - 7, 1.5, 4), p, 58)
+
+    elif i == 7:
+        zf = -62 + 92 * p
+        for px, pz in ((RR - 7, -8.5), (RR + 7, 8.5)):
+            sg = 1 if px > RR else -1
+            B(sc, (px, 5.6, pz), (0.5, 1.6, 1.8), '#1c1f26', rl=2)
+            on = p < 0.18 and int(t * 5) % 2 == 0
+            for q, dz in enumerate((-0.45, 0.45)):
+                lit = on if q == 0 else (p < 0.18 and not on)
+                B(sc, (px + sg * 0.3, 5.6, pz + dz), (0.2, 0.6, 0.6), '#ff2a2a' if lit else '#3a1414',
+                  emit=1.0 if lit else 0.0, shade=not lit)
+        for gx, gz in ((RR - 6, 6.8), (RR + 6, -6.8)):
+            for s in range(7):
+                B(sc, (gx, 1.8 + s * 1.0 + 0.5, gz), (0.3, 1.0, 0.3), '#e63946' if s % 2 else '#ffffff', rl=1)
+        cx = RR - 30 + 30 * ease(p / 0.35)
+        cz = 3.0
+        cy, cyaw, side = 0.0, 0.0, 0.0
+        if zf > 2:
+            push = zf - 2
+            cz = 3.0 + push
+            cyaw = 400 * clamp(push / 20)
+            cx = RR + 40 * ease((push - 8) / 12)
+            cy = 3.0 * ease((push - 8) / 12)
+            side = 40 * clamp(push / 10)
+        car(sc, cx, cz, cyaw, '#ffd166', y=cy, side=side)
+        if 0.35 < p < 0.7 and int(t * 4) % 2 == 0:
+            for dx in (-2.1, 2.1):
+                for dz in (-1.0, 1.0):
+                    FX(sc, (cx + dx, 1.1, cz + dz), (0.3, 0.3, 0.3), '#ffa21a', 1.0)
+        for j, (zb, col, ln) in enumerate(((zf - 6, '#2b3a67', 12), (zf - 20, '#a63d2f', 12), (zf - 34, '#3a7d44', 12),
+                                           (zf - 48, '#d6a24a', 12), (zf - 62, '#6c757d', 12))):
+            B(sc, (RR, 3.0, zb), (4.0, 4.4 if j == 0 else 4.6, ln), col, rl=2)
+            B(sc, (RR, 0.7, zb), (3.0, 0.8, ln - 2), '#22252b', rl=1)
+        B(sc, (RR, 3.2, zf + 0.1), (3.4, 0.6, 0.3), '#ffd23f', emit=0.6)
+        FX(sc, (RR, 4.2, zf + 0.15), (1.4, 0.8, 0.2), '#fff6b0', 1.0)
+        light((RR, 4, zf + 6), '#fff6b0', 2.5, 24)
+        if p > 0.4:
+            s = math.sin(t * 12)
+            if p < 0.62:
+                dpos = (RR - 3.5, abs(s) * 0.3, 5.5)
+            else:
+                dpos = (RR - 3.5, abs(s) * 0.3, 5.5 + (p - 0.62) * 50)
+            ped(sc, dpos, 0, {'lar': 150, 'rar': 150, 'll': 25 * s, 'rl': -25 * s}, 'terror', 5)
+        s2 = math.sin(t * 9)
+        H((RR - 11, 0, 8), face_to(RR - 11, 8, RR, 0), {'la': 170, 'ra': 170 + 10 * s2, 'lar': 15, 'rar': 15}, 'shout')
+        if zf > 2:
+            burst(sc, (RR, 2.5, 3), (zf - 2) / 10.0, '#ffb347', 26, 7)
+            amp = 0.9 * math.exp(-(zf - 2) * 0.2)
+        if p < 0.55:
+            shot((-16, 6, 24), (-12, 5, 20), (0, 2, 0), (0, 2, 2), p / 0.55, 58, ox=RR)
+        else:
+            shot((22, 6, 14), (14, 5, 12), (0, 2, 2), (0, 2, 2), (p - 0.55) / 0.45, 58, ox=RR)
+
+    elif i == 8:
+        gridlock(sc, t, 1.0, skip=(3,), marks=True)
+        d = 14.0 + 30 * (1 - ease(p / 0.35))
+        ax, az, ayw = arm(3, d)
+        wob = 0.1 * math.sin(t * 8) if p > 0.35 else 0.0
+        ambulance(sc, ax + wob, az, ayw, t, nose=2 * wob)
+        if p > 0.15:
+            honk(sc, ax, 2.8, az - 4.5, 0, -1, t)
+        light((ax, 4.5, az), '#ff2a2a' if int(t * 6) % 2 == 0 else '#2a5cff', 3.0, 22)
+        for j, (px, pz) in enumerate(((7.5, 16), (-7.5, 12), (8.5, 24))):
+            s = math.sin(t * 10 + j)
+            ped(sc, (px, 0, pz), face_to(px, pz, 3, 8), {'ra': 100 + 15 * s, 'la': 20, 'lean': 6 * s}, 'shout', j + 2)
+        H((-9.5, 0, 9.5), face_to(-9.5, 9.5, 3, 12), {'la': 10, 'ra': 10, 'hp': -6}, 'worried')
+        shot((9, 6.5, 38), (6, 6, 31), (0, 2.5, 4), (3, 2.5, 8), p, 57)
+        amp = 0.18 + 0.2 * math.sin(t * 20) ** 2
+
+    elif i == 9:
+        flow = ease((p - 0.35) / 0.5)
+        for a in range(4):
+            for k in range(6):
+                d = 9.0 + 5.3 * k
+                if a < 2:
+                    d -= 55 * flow
+                x, z, yw = arm(a, d)
+                car(sc, x, z, yw, CARC[(a * 3 + k) % 8])
+        for cx, cz in ((1.8, 1.2), (-1.8, 1.2), (1.8, -1.2), (-1.8, -1.2)):
+            B(sc, (cx, 0.2, cz), (0.9, 0.4, 0.9), '#ff7a1a', rl=2)
+            B(sc, (cx, 0.7, cz), (0.6, 0.6, 0.6), '#ff7a1a', rl=2)
+            B(sc, (cx, 0.75, cz), (0.65, 0.18, 0.65), '#ffffff', rl=2)
+        s = math.sin(p * 9)
+        H((0, 0, 0), 90 * math.sin(p * 5), {'ra': 95 + 10 * s, 'la': 5, 'lar': 12}, 'heroic')
+        light((0, 5, 0), '#ff9a2a', 2.2, 14)
+        for j, (cx, cz) in enumerate(corners):
+            ped(sc, (cx, 0, cz), face_to(cx, cz, 0, 0), {'la': 10, 'ra': 10, 'hp': -8}, 'happy' if p > 0.4 else 'worried', j + 4)
+        shot((-10, 6, 16), (-4, 5, 12), (0, 3.5, 0), (0, 3.5, 0), p, 56)
+        if p < 0.12:
+            amp = 0.2 * math.exp(-p * 20)
+
+    elif i == 10:
+        skip = (3,)
+        for a in (0, 1, 2):
+            for k in range(3):
+                d = 9.0 + 5.3 * k - 70 * ease((p - 0.05 - 0.1 * a - 0.05 * k) / 0.5)
+                x, z, yw = arm(a, d)
+                car(sc, x, z, yw, CARC[(a * 3 + k + 2) % 8])
+        da = 40 - 95 * ease((p - 0.3) / 0.45)
+        ax, az, ayw = arm(3, da)
+        ambulance(sc, ax, az, ayw, t)
+        light((ax, 4.5, az), '#ff2a2a' if int(t * 6) % 2 == 0 else '#2a5cff', 3.0, 22)
+        s = math.sin(t * 9)
+        H((0, abs(s) * 0.6, 0), 0, {'lar': 150 + 15 * s, 'rar': 150 - 15 * s}, 'happy')
+        for j, (cx, cz) in enumerate(corners):
+            ped(sc, (cx, abs(math.sin(t * 8 + j)) * 0.6, cz), face_to(cx, cz, 0, 0),
+                {'lar': 150, 'rar': 150 - 20 * math.sin(t * 10 + j)}, 'happy', j + 1)
+        for j in range(50):
+            q = (t * 0.4 + hsh(j)) % 1
+            FX(sc, (-10 + 20 * hsh(j + 1), 14 * (1 - q), -10 + 20 * hsh(j + 2)), (0.3, 0.12, 0.2), CONF[j % 4], 0.5,
+               R=rot(t * 200 + j * 20, j * 31, t * 90))
+        shot((14, 9, 22), (-12, 12, 26), (0, 2, 0), (0, 3, 0), p, 58)
+
+    else:
+        mode = 'off' if p < 0.3 else ('flicker' if p < 0.55 else 'green')
+        dist = 60 * ease((p - 0.58) / 0.25)
+        for a in range(4):
+            for k in range(3):
+                d = max(9.0 + 5.3 * k - dist, 0.5 + 4.3 * k)
+                x, z, yw = arm(a, d)
+                crash = clamp((p - 0.7) * 6)
+                car(sc, x, z, yw + (hsh(a * 3 + k) - 0.5) * 60 * crash, CARC[(a * 3 + k + 4) % 8], nose=6 * crash * math.sin(t * 20))
+        if p > 0.7:
+            kk = clamp((p - 0.7) / 0.3)
+            burst(sc, (0, 2, 0), (kk * 1.0) % 1.0 if kk < 1 else 0.0, '#ff8a1f', 30, 9)
+            burst(sc, (0, 3, 0), clamp(kk * 1.2 - 0.1), '#ffe066', 18, 6)
+            smoke(sc, 0, 2, 0, t, 2.0 * kk, 8, '#3a3a3a')
+            light((0, 4, 0), '#ff7a1a', 3.5, 30)
+        if mode == 'green':
+            light((0, 10, 0), '#2bea72', 3.0, 40)
+        fl = ease((p - 0.72) / 0.25)
+        for j, (cx, cz) in enumerate(corners):
+            s = math.sin(t * 14 + j)
+            if p < 0.72:
+                pos, pz = (cx, 0, cz), {'la': 10, 'ra': 10}
+                fc = 'happy' if p < 0.3 else 'worried'
+                yw = face_to(cx, cz, 0, 0)
+            else:
+                pos = (cx * (1 + fl * 2.2), abs(s) * 0.4, cz * (1 + fl * 2.2))
+                pz = {'ll': 40 * s, 'rl': -40 * s, 'la': -40 * s, 'ra': 40 * s, 'lean': 10}
+                fc = 'terror'
+                yw = face_to(cx, cz, cx * 3, cz * 3)
+            if j == 0:
+                H(pos, yw, {'lar': 150, 'rar': 150, 'hp': -10} if p > 0.58 and p < 0.72 else pz, 'terror' if p > 0.58 else fc)
+            else:
+                ped(sc, pos, yw, pz, fc, j + 5)
+        if p < 0.55:
+            shot((15, 9, 22), (11, 8, 18), (0, 5, 0), (0, 6, 0), p / 0.55, 56)
+        else:
+            shot((11, 7, 17), (0, 36, 26), (0, 2, 0), (0, 2, 0), (p - 0.55) / 0.45, 58)
+        if p > 0.7:
+            amp = 1.0 * math.exp(-(p - 0.7) * 7)
+
+    if i not in (6, 7):
+        signals(sc, mode, t)
+        if mode == 'ew':
+            light((0, 9, 0), '#ffffff', 1.2, 30)
+
+    if i in (3, 4, 8) and amp < 0.1:
+        amp = 0.1
+    x, y, z = sc.cam['pos']
+    sc.cam['pos'] = (x + math.sin(t * 61) * amp, y + math.cos(t * 47) * amp, z)
+    sc.cam['roll'] = math.sin(t * 40) * amp * 3
+</script>
 </head>
-<body>
-<div id="title" class="o"></div><div id="caption" class="o"></div><div id="end" class="o">FOLLOW FOR PART 2</div>
-<script>
-const META=JSON.parse(document.getElementById('job-meta').textContent);
-const PI=Math.PI;
-const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
-R.setSize(1080,1920,false);document.body.appendChild(R.domElement);
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fd3ff);scene.fog=new THREE.Fog(0x8fd3ff,90,260);
-const camera=new THREE.PerspectiveCamera(56,1080/1920,.1,600);
-const amb=new THREE.AmbientLight(0xffffff,.62),hemi=new THREE.HemisphereLight(0xffffff,0x6a8f5a,.35),sun=new THREE.DirectionalLight(0xfff2d0,.75);
-sun.position.set(30,60,40);scene.add(amb,hemi,sun);
-
-/* ---------- helpers ---------- */
-const clamp=v=>Math.max(0,Math.min(1,v));
-const ease=v=>{v=clamp(v);return v*v*(3-2*v)};
-const elastic=x=>{x=clamp(x);if(x===0||x===1)return x;return Math.pow(2,-9*x)*Math.sin((x*10-.75)*(2*PI/3))+1};
-const mix=(a,b,k)=>a+(b-a)*k;
-const mix3=(a,b,k)=>[mix(a[0],b[0],k),mix(a[1],b[1],k),mix(a[2],b[2],k)];
-const hash=i=>{const s=Math.sin(i*127.1+11.7)*43758.5453;return s-Math.floor(s)};
-const mat=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
-const bas=(c,o)=>new THREE.MeshBasicMaterial(Object.assign({color:c},o||{}));
-function put3(m,x,y,z,p){m.position.set(x||0,y||0,z||0);(p||scene).add(m);return m}
-const box=(w,h,d,c,x,y,z,p)=>put3(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='object'?c:mat(c)),x,y,z,p);
-const cyl=(rt,rb,h,c,x,y,z,p,seg)=>put3(new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||14),typeof c==='object'?c:mat(c)),x,y,z,p);
-const cone=(r,h,c,x,y,z,p,seg)=>put3(new THREE.Mesh(new THREE.ConeGeometry(r,h,seg||7),typeof c==='object'?c:mat(c)),x,y,z,p);
-const sph=(r,c,x,y,z,p)=>put3(new THREE.Mesh(new THREE.SphereGeometry(r,12,10),typeof c==='object'?c:mat(c)),x,y,z,p);
-function group(x,y,z,p){const g=new THREE.Group();g.position.set(x||0,y||0,z||0);(p||scene).add(g);return g}
-function canvasTex(draw,w,h){const c=document.createElement('canvas');c.width=w||256;c.height=h||256;draw(c.getContext('2d'));return new THREE.CanvasTexture(c)}
-const yawTo=(x,z,tx,tz)=>Math.atan2(tx-x,tz-z);
-const kf=(s,A)=>{if(s<=A[0][0])return A[0][1];for(let k=1;k<A.length;k++)if(s<=A[k][0]){const q=(s-A[k-1][0])/(A[k][0]-A[k-1][0]);return mix(A[k-1][1],A[k][1],q)}return A[A.length-1][1]};
-
-/* ---------- faces ---------- */
-function face(T){return canvasTex(g=>{
- g.fillStyle='#f6c795';g.fillRect(0,0,256,256);g.lineCap=g.lineJoin='round';const K='#2b2118';
- const dot=(x,y,r,c)=>{g.fillStyle=c||K;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
- const ln=(w,pts,c)=>{g.strokeStyle=c||K;g.lineWidth=w;g.beginPath();pts.forEach((q,k)=>k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()};
- const arc=(x,y,r,a,b,w,c)=>{g.strokeStyle=c||K;g.lineWidth=w;g.beginPath();g.arc(x,y,r,a,b);g.stroke()};
- const mouth=(cx,cy,rx,ry,c)=>{g.fillStyle=c||'#5a1a1a';g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,7);g.fill()};
- const cheeks=()=>{dot(42,152,16,'rgba(255,110,110,.45)');dot(214,152,16,'rgba(255,110,110,.45)')};
- if(T==='neutral'){dot(78,100,15);dot(178,100,15);ln(10,[[98,175],[158,175]]);cheeks()}
- if(T==='happy'){dot(78,98,15);dot(178,98,15);arc(128,128,60,.3,2.84,12);cheeks()}
- if(T==='laugh'){ln(11,[[54,78],[98,100],[54,122]]);ln(11,[[202,78],[158,100],[202,122]]);g.fillStyle='#5a1a1a';g.beginPath();g.arc(128,146,58,0,PI);g.closePath();g.fill();dot(128,196,24,'#ff7b8a');dot(40,132,10,'#6ad7ff');dot(216,132,10,'#6ad7ff');cheeks()}
- if(T==='mock'){dot(78,106,13);dot(178,106,13);ln(11,[[54,92],[102,92]]);ln(11,[[150,66],[206,52]]);ln(12,[[92,172],[140,178],[184,148]]);dot(190,186,14,'#ff7b8a')}
- if(T==='smug'){g.fillStyle='#111';g.fillRect(36,78,86,50);g.fillRect(134,78,86,50);g.fillRect(118,86,20,10);ln(5,[[48,90],[70,116]],'#888');ln(5,[[146,90],[168,116]],'#888');ln(12,[[88,178],[130,186],[178,158]])}
- if(T==='sad'){dot(78,112,14);dot(178,112,14);ln(9,[[52,92],[102,72]]);ln(9,[[154,72],[204,92]]);arc(128,214,44,PI*1.2,PI*1.8,11)}
- if(T==='tears'){dot(78,112,14);dot(178,112,14);ln(9,[[52,92],[102,72]]);ln(9,[[154,72],[204,92]]);ln(16,[[78,130],[70,216]],'#5cc8ff');ln(16,[[178,130],[186,216]],'#5cc8ff');mouth(128,192,24,18)}
- if(T==='scared'){[78,178].forEach(x=>{dot(x,100,30,'#fff');arc(x,100,30,0,7,6);dot(x,104,8)});ln(9,[[48,52],[104,38]]);ln(9,[[152,38],[208,52]]);ln(10,[[84,182],[106,168],[128,184],[150,168],[172,182]]);dot(226,70,12,'#6ad7ff')}
- if(T==='terror'){[78,178].forEach(x=>{dot(x,98,38,'#fff');arc(x,98,38,0,7,6);dot(x,100,6)});ln(10,[[44,40],[108,24]]);ln(10,[[148,24],[212,40]]);mouth(128,192,36,46);dot(228,76,13,'#6ad7ff')}
- if(T==='shout'){dot(78,112,13);dot(178,112,13);ln(13,[[46,74],[108,98]]);ln(13,[[210,74],[148,98]]);mouth(128,182,44,40);g.fillStyle='#fff';g.fillRect(96,146,64,12)}
- if(T==='heroic'){ln(13,[[50,84],[106,92]]);ln(13,[[150,92],[206,84]]);dot(78,110,15);dot(178,110,15);dot(84,104,5,'#fff');dot(184,104,5,'#fff');ln(12,[[90,168],[128,182],[178,158]]);cheeks()}
- if(T==='creepy'){mouth(78,104,26,32,'#050505');mouth(178,104,26,32,'#050505');dot(78,104,7,'#ff2a4d');dot(178,104,7,'#ff2a4d');g.fillStyle='#050505';g.beginPath();g.arc(128,128,86,.18,PI-.18);g.closePath();g.fill();g.fillStyle='#fff';for(let k=0;k<7;k++)g.fillRect(58+k*23,176+(k%2)*6,12,16)}
-})}
-const FACES={};['neutral','happy','laugh','mock','smug','sad','tears','scared','terror','shout','heroic','creepy'].forEach(k=>FACES[k]=face(k));
-
-/* ---------- badges ---------- */
-const bcache={};
-function scoreCol(s){const n=parseFloat(s);if(isNaN(n))return null;if(n>=100)return '#f5b800';if(n>=70)return '#2ec27e';if(n>=30)return '#ff9f1c';return '#e63946'}
-function badgeTex(text,bg){const k=text+'|'+bg;if(bcache[k])return bcache[k];
- return bcache[k]=canvasTex(g=>{
-  g.fillStyle='#fff';g.beginPath();g.arc(128,128,122,0,7);g.fill();g.fillStyle=bg;g.beginPath();g.arc(128,128,106,0,7);g.fill();
-  const n=text.length;g.textAlign='center';g.textBaseline='middle';g.font='900 '+(n>3?64:n>2?86:n>1?112:140)+'px Arial Black,Arial';
-  g.lineWidth=14;g.strokeStyle='rgba(0,0,0,.35)';g.strokeText(text,128,136);g.fillStyle='#fff';g.fillText(text,128,136)})}
-
-/* ---------- characters ---------- */
-const SKIN=0xf6c795;
-function makeChar(o){
- const g=group(),root=group(0,0,0,g),skin=mat(SKIN),front=new THREE.MeshLambertMaterial({map:FACES.neutral});
- box(2,2.2,1.2,o.shirt,0,3.1,0,root);box(2.04,.3,1.24,0x333344,0,2.25,0,root);
- const head=group(0,4.2,0,root);
- box(1.9,1.9,1.9,[skin,skin,skin,skin,front,skin],0,.95,0,head);
- box(2,.55,2,o.hair,0,1.95,0,head);box(2,1.4,.4,o.hair,0,1.2,-.8,head);box(.2,.9,.6,o.hair,-.96,1.4,-.1,head);box(.2,.9,.6,o.hair,.96,1.4,-.1,head);
- if(o.pig)[-1,1].forEach(s=>box(.5,1.3,.5,o.hair,s*1.15,.5,-.3,head));
- if(o.hat==='top'){box(1.5,1.2,1.5,0x1b1b22,0,2.5,0,head);box(2.4,.2,2.4,0x1b1b22,0,1.95,0,head);box(1.54,.3,1.54,0xe63946,0,2.1,0,head)}
- if(o.hat==='chef'){box(1.7,1.2,1.7,0xffffff,0,2.55,0,head);box(2.1,.4,2.1,0xffffff,0,2.1,0,head)}
- if(o.hat==='cap'){box(2.06,.6,2.06,o.hatc,0,2.0,0,head);box(1.9,.14,1,o.hatc,0,1.78,1.3,head)}
- const crown=group(0,0,0,head);box(1.5,.35,1.5,0xffc300,0,2.2,0,crown);[-.6,0,.6].forEach(x=>{box(.3,.55,.3,0xffd60a,x,2.6,.6,crown);box(.3,.55,.3,0xffd60a,x,2.6,-.6,crown)});crown.visible=false;
- const arm=s=>{const a=group(s*1.42,4.1,0,root);box(.78,2,.78,o.shirt,0,-1,0,a);box(.8,.6,.8,skin,0,-2.15,0,a);return a};
- const leg=s=>{const l=group(s*.5,2.15,0,root);box(.95,1.7,.95,o.pants,0,-.85,0,l);box(1.02,.45,1.3,0x3b3b4f,0,-1.95,.18,l);return l};
- const sh=new THREE.Mesh(new THREE.CircleGeometry(1.5,16),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.25,depthWrite:false}));sh.rotation.x=-PI/2;sh.position.y=.08;g.add(sh);
- const badge=new THREE.Sprite(new THREE.SpriteMaterial({map:badgeTex('99','#2ec27e'),depthWrite:false}));badge.position.y=8.4;badge.scale.set(3.3,3.3,1);g.add(badge);
- const sweat=[0,1,2].map(()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.2,6,6),bas(0x6ad7ff));m.visible=false;head.add(m);return m});
- g.visible=false;g.scale.setScalar(o.s);
- return {g,root,head,crown,front,badge,sweat,aL:arm(-1),aR:arm(1),lL:leg(-1),lR:leg(1),base:o.s,ph:0,st:{vis:false,k:1}};
-}
-function pose(c,m,t,ph,fc){
- const s=Math.sin(t*9+ph),w=Math.sin(t*12+ph),sl=Math.sin(t*3.2+ph),a8=Math.sin(t*8+ph),a14=Math.sin(t*14+ph);
- [c.aL,c.aR,c.lL,c.lR].forEach(o=>o.rotation.set(0,0,0));c.head.rotation.set(0,0,0);c.root.rotation.set(0,0,0);c.root.position.set(0,0,0);
- c.front.map=FACES[fc||'neutral'];
- switch(m){
- case 'walk':c.lL.rotation.x=a8*.8;c.lR.rotation.x=-a8*.8;c.aL.rotation.x=-a8*.7;c.aR.rotation.x=a8*.7;c.root.position.y=Math.abs(a8)*.12;break;
- case 'run':c.lL.rotation.x=a14*1.1;c.lR.rotation.x=-a14*1.1;c.aL.rotation.x=-a14*1.2;c.aR.rotation.x=a14*1.2;c.root.position.y=Math.abs(a14)*.4;c.root.rotation.x=.22;break;
- case 'wave':c.aR.rotation.z=2.5+Math.sin(t*12+ph)*.35;c.aL.rotation.z=-.1;c.head.rotation.z=.1;c.root.position.y=.05*Math.abs(sl);break;
- case 'point':c.aR.rotation.x=-1.55;c.aR.rotation.z=.15;c.aL.rotation.z=-.5;c.root.position.y=Math.abs(Math.sin(t*6+ph))*.08;break;
- case 'laugh':c.root.position.y=Math.abs(Math.sin(t*14+ph))*.35;c.root.rotation.x=.2*Math.sin(t*14+ph)+.15;c.head.rotation.x=-.35;c.aL.rotation.x=-1;c.aR.rotation.x=-1;c.aL.rotation.z=.25;c.aR.rotation.z=-.25;break;
- case 'panic':c.aL.rotation.z=-2.5-.4*w;c.aR.rotation.z=2.5+.4*w;c.lL.rotation.x=a14;c.lR.rotation.x=-a14;c.root.position.y=Math.abs(a14)*.4;c.head.rotation.z=.15*w;break;
- case 'fling':c.aL.rotation.z=-2.7;c.aR.rotation.z=2.7;c.lL.rotation.x=a14*1.2;c.lR.rotation.x=-a14*1.2;c.root.rotation.x=-.5;break;
- case 'cheer':c.root.position.y=Math.abs(s)*.9;c.aL.rotation.z=-2.7-.3*s;c.aR.rotation.z=2.7+.3*s;c.lL.rotation.z=-.15;c.lR.rotation.z=.15;break;
- case 'smug':c.aL.rotation.x=-1.25;c.aR.rotation.x=-1.25;c.aL.rotation.z=.55;c.aR.rotation.z=-.55;c.head.rotation.x=-.18;c.root.position.y=.04*Math.abs(sl);break;
- case 'shrug':c.aL.rotation.z=-.9-.15*s;c.aR.rotation.z=.9+.15*s;c.aL.rotation.x=-.6;c.aR.rotation.x=-.6;c.head.rotation.z=.2*sl;break;
- case 'tremble':c.root.position.x=Math.sin(t*50+ph)*.07;c.aL.rotation.z=-.2;c.aR.rotation.z=.2;c.head.rotation.z=.06*Math.sin(t*40);break;
- case 'slump':c.root.rotation.x=.12;c.head.rotation.x=.5;c.aL.rotation.z=-.08;c.aR.rotation.z=.08;c.root.position.y=-.05*Math.abs(sl);break;
- case 'hero':c.aL.rotation.z=-1.5;c.aR.rotation.z=1.5;c.root.rotation.x=-.05;c.head.rotation.x=-.12;c.root.position.y=.05*Math.abs(sl);break;
- case 'stare':c.aL.rotation.z=-.08;c.aR.rotation.z=.08;c.head.rotation.y=.05*Math.sin(t*2+ph);break;
- default:c.aL.rotation.z=-.1-.04*sl;c.aR.rotation.z=.1+.04*sl;c.root.position.y=.05*Math.abs(sl);c.head.rotation.y=.25*Math.sin(t*1.7+ph);
- }
-}
-function put(c,x,z,yaw,mode,fc,badge,bg,yo){c.st={vis:true,x:x,y:yo||0,z:z,yaw:yaw,mode:mode,face:fc,badge:badge,bg:bg,sweat:0,k:1}}
-function applyChar(c,t){const s=c.st;if(!s.vis||s.k<=.001){c.g.visible=false;return}
- c.g.visible=true;c.g.position.set(s.x,s.y,s.z);c.g.rotation.y=s.yaw;c.g.scale.setScalar(c.base*s.k);
- pose(c,s.mode,t,c.ph,s.face);
- if(s.badge){c.badge.visible=true;c.badge.material.map=badgeTex(s.badge,s.bg||scoreCol(s.badge)||'#2ec27e');const pl=1+.08*Math.sin(t*8+c.ph);c.badge.scale.set(3.3*pl,3.3*pl,1);c.badge.position.y=8.4+.25*Math.sin(t*3+c.ph)}else c.badge.visible=false;
- c.sweat.forEach((m,k)=>{m.visible=!!s.sweat;const q=(t*1.4+k/3)%1;m.position.set((k-1)*.9,1.7-q*1.6,1);m.scale.set(1-q*.4,1.5-q*.5,1-q*.4)});
-}
-const NP=[
- {shirt:0x7b3fe4,pants:0x2f2f45,hair:0xcfcfcf,hat:'top',s:.68},{shirt:0xffffff,pants:0x4a6fa5,hair:0x6b3e1f,hat:'chef',s:.62},
- {shirt:0xffa62b,pants:0x2a9d8f,hair:0x222222,s:.5},{shirt:0xff77a9,pants:0x6d597a,hair:0xe8e8e8,s:.6},
- {shirt:0x2b59c3,pants:0x1d2b53,hair:0x3a2a1a,hat:'cap',hatc:0x1d2b53,s:.64},{shirt:0x4caf50,pants:0x8d6e63,hair:0xd9a441,s:.64},
- {shirt:0x00c2d1,pants:0x222222,hair:0xff4d6d,s:.58},{shirt:0xe9c46a,pants:0x1d3557,hair:0x111111,hat:'cap',hatc:0x264653,s:.62},
- {shirt:0xb5179e,pants:0xf1c40f,hair:0x5a3a22,s:.6}];
-const npc=NP.map((o,j)=>{const c=makeChar(o);c.ph=j*1.7;return c});
-const pen=makeChar({shirt:0xff5d8f,pants:0x3a3a6d,hair:0x5a2d12,pig:1,s:.7});pen.ph=.5;
-const chars=npc.concat([pen]);
-
-/* ---------- world ---------- */
-const growers=[];
-function grow(o,t0,dur,ax){o.userData={t0:t0,dur:dur||.7,ax:ax};growers.push(o);o.visible=false;return o}
-const wins=bas(0xbfe9ff),bulb=bas(0xfff6d0);
-box(114,3,144,0xb08a5a,0,-2,-2);box(110,2,140,0x6dbf4a,0,-1,-2);
-const roadZ=grow(group(0,0,-11),.15,1.2,'z');box(8,.12,50,0x3a3f4a,0,.06,0,roadZ);
-const walkL=grow(group(-5.2,0,-11),.3,1,'z'),walkR=grow(group(5.2,0,-11),.35,1,'z');
-box(2,.2,50,0xd9d2c0,0,.1,0,walkL);box(2,.2,50,0xd9d2c0,0,.1,0,walkR);
-for(let k=-12;k<=12;k++)if(Math.abs(k)>0)box(.3,.14,2.2,0xffe066,0,.1,k*4,roadZ);
-const cross=grow(group(),.9,.8);for(let k=0;k<8;k++)box(.7,.14,2.2,0xffffff,-3.5+k,.1,2.6,cross);
-const plaza=grow(group(0,0,22),.5,1);cyl(11,11,.2,0xd8d2c0,0,.1,0,plaza,40);cyl(11.4,11.4,.1,0xb8b09a,0,.05,0,plaza,40);
-const HC=[0xff6b6b,0xffd166,0x4cc9f0,0xb388ff,0x80ed99,0xff9f1c,0xf78fb3];
-function house(x,z,k){const g=group(x,0,z);g.rotation.y=x<0?PI/2:-PI/2;
- box(7,5,6,HC[k%7],0,2.5,0,g);
- const r=cone(5.5,3.4,[0xc0392b,0x8e44ad,0x2c7da0,0xd35400][k%4],0,6.7,0,g,4);r.rotation.y=PI/4;r.scale.z=.9;
- box(1.6,2.8,.2,0x6b3e1f,0,1.4,3.05,g);[-2.2,2.2].forEach(x2=>{box(1.8,1.8,.12,0xffffff,x2,3.1,3.02,g);box(1.4,1.4,.18,wins,x2,3.1,3.08,g)});
- box(.18,1.4,1.4,wins,3.55,3.1,0,g);box(.18,1.4,1.4,wins,-3.55,3.1,0,g);box(1,2.2,1,0x8a4b3b,2,6.8,-1.2,g);
- return grow(g,.25+Math.abs(z)*.03+hash(k)*.3,.8)}
-[[-13,-30],[-13,-22],[-13,-14],[-13,-6],[-13,2],[13,-30],[13,-22],[13,-14],[13,-6],[13,2],[-23,-26],[-23,-12],[23,-26],[23,-12],[-20,16],[20,16],[-18,30],[18,30]].forEach((p,k)=>house(p[0],p[1],k));
-function tree(x,z,k,s){const g=group(x,0,z);cyl(.4*s,.5*s,2*s,0x8b5a2b,0,s,0,g);cone(2.2*s,3.4*s,0x2fb457,0,3.4*s,0,g,6);cone(1.6*s,2.8*s,0x3cd070,0,5.4*s,0,g,6);return grow(g,.4+Math.abs(z)*.03+hash(k+9)*.3,.7)}
-[[-8,-26],[8,-26],[-8,-16],[8,-16],[-8,-4],[8,-4],[-8,1],[8,1],[-14,24],[14,24],[-6,33],[6,33],[-30,5],[30,5],[-30,-8],[30,-8]].forEach((p,k)=>tree(p[0],p[1],k,1+hash(k)*.4));
-function lamp(x,z,k){const g=group(x,0,z);cyl(.18,.22,5,0x2d3142,0,2.5,0,g);box(1.2,.2,.2,0x2d3142,.5,5,0,g);sph(.5,bulb,1,4.8,0,g);return grow(g,.5+hash(k)*.8,.6)}
-[[-4.8,-24],[4.8,-24],[-4.8,-12],[4.8,-12],[-4.8,0],[4.8,0]].forEach((p,k)=>lamp(p[0],p[1],k));
-/* fountain */
-const FZ=20,fountain=grow(group(0,0,FZ),.8,.9),waterM=mat(0x38b6ff,{transparent:true,opacity:.88});
-const fBase=cyl(3.6,3.8,1,0xb8b8c4,0,.6,0,fountain,24);cyl(3.2,3.2,.9,waterM,0,.7,0,fountain,24);
-const fTop=group(0,0,0,fountain);cyl(.5,.6,2.6,0xc8c8d4,0,2,0,fTop);cyl(1.6,1,.5,0xc8c8d4,0,3.3,0,fTop,16);sph(.5,waterM,0,3.9,0,fTop);
-const chunks=[];for(let k=0;k<9;k++){const c=box(.8+hash(k)*.7,.6+hash(k+2)*.5,.8+hash(k+4)*.6,k%3?0xc8c8d4:0x8fcbff,0,0,FZ);c.visible=false;chunks.push(c)}
-/* truck */
-const CZ=11.8,truck=group(0,0,-40);
-box(4.2,3.6,5.6,0xff7a1a,0,2.6,-1.2,truck);box(4.24,.6,5.64,0xffffff,0,2.2,-1.2,truck);
-box(4.2,2.6,2.2,0xd62828,0,2.1,2.6,truck);box(3.4,1.2,.1,0xbde4ff,0,2.8,3.72,truck);box(4,1.1,1,0xb82222,0,1.4,4.1,truck);box(4.5,.5,.4,0x888899,0,.9,4.6,truck);
-[-1.4,1.4].forEach(x=>box(.6,.4,.1,bas(0xfff2a0),x,1.5,4.62,truck));
-const sirenM=bas(0xff2a2a);sph(.45,sirenM,0,3.6,2.6,truck);
-[[-2.2,-2.6],[2.2,-2.6],[-2.2,2.8],[2.2,2.8]].forEach(p=>{const w=cyl(.85,.85,.55,0x1a1a1a,p[0],.85,p[1],truck,14);w.rotation.z=PI/2});
-truck.visible=false;
-/* pigeons */
-function pigeon(){const g=group();box(.9,.7,1.5,0x8d99ae,0,0,0,g);box(.6,.6,.6,0x8d99ae,0,.55,.85,g);box(.2,.15,.4,0xffb703,0,.5,1.3,g);box(.5,.2,.8,0x6c757d,0,0,-1.1,g);
- const w1=group(-.5,.25,0,g),w2=group(.5,.25,0,g);box(1.1,.1,1,0x6c757d,-.55,0,0,w1);box(1.1,.1,1,0x6c757d,.55,0,0,w2);g.w1=w1;g.w2=w2;g.visible=false;g.scale.setScalar(1.3);return g}
-const birds=[0,1,2,3,4].map(pigeon);
-/* raincloud */
-const cloudP=group(0,11,4);box(7,2.4,4,0x4a5568,0,0,0,cloudP);box(4,2,3.5,0x4a5568,2.5,1.4,0,cloudP);box(4,2,3.5,0x4a5568,-2.5,1,.3,cloudP);box(.5,.3,.1,0x222222,-1,-.2,2.05,cloudP);box(.5,.3,.1,0x222222,1,-.2,2.05,cloudP);cloudP.visible=false;
-/* gift + toast */
-const gift=group(-5.4,0,6.6);box(1.8,1.6,1.8,0xe63946,0,.8,0,gift);box(1.9,.3,.5,0xffd60a,0,1.7,0,gift);box(.5,1.7,1.9,0xffd60a,0,.85,0,gift);sph(.4,0xffd60a,0,2,0,gift);gift.visible=false;
-const toast=group(3.6,0,7.2);box(1.3,.2,1.3,0xe6b86a,0,0,0,toast);box(1.1,.06,1.1,0xffe27a,0,.13,0,toast);toast.visible=false;
-const smear=box(1.7,.03,1.7,0xffe27a,3.6,.04,7.2);smear.visible=false;
-/* ground ring + podium */
-const ring=new THREE.Mesh(new THREE.RingGeometry(1,1.18,48),new THREE.MeshBasicMaterial({color:0xe63946,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-PI/2;ring.position.set(0,.16,4);ring.visible=false;scene.add(ring);
-const podium=box(2.6,.7,2.6,0xffc300,5,.35,6.5);podium.visible=false;
-/* mountains + clouds */
-for(let k=0;k<8;k++){const x=-100+k*28,h=26+hash(k)*16;cone(26+hash(k+2)*10,h,k%2?0x86a79a:0x7a9a8e,x,h/2,-90-hash(k+4)*10,scene,6)}
-const clouds=[];for(let k=0;k<9;k++){const c=group(0,46+hash(k)*14,-70+hash(k+1)*80);box(14,4,6,0xffffff,0,0,0,c);box(8,4,5,0xffffff,3,3,0,c);c.userData.b=hash(k+3)*160;clouds.push(c)}
-
-/* ---------- particles ---------- */
-const PCOL=[0xff4d6d,0xffd60a,0x4cc9f0,0x80ed99,0xb388ff,0xff9f1c];
-function pts(n,size,vc,col){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));
- if(vc){const c=new Float32Array(n*3);for(let k=0;k<n;k++){const q=new THREE.Color(PCOL[k%6]);c[k*3]=q.r;c[k*3+1]=q.g;c[k*3+2]=q.b}g.setAttribute('color',new THREE.BufferAttribute(c,3))}
- const m=new THREE.Points(g,new THREE.PointsMaterial({size:size,vertexColors:!!vc,color:col||0xffffff,transparent:true,opacity:.92,depthWrite:false}));m.frustumCulled=false;scene.add(m);return m}
-const splash=pts(260,.5,false,0xcfeeff),puff=pts(120,.8,false,0xe6e0d0),conf=pts(160,.55,true),spark=pts(90,.5,false,0xffd60a);
-function fill(P,n,fn){const a=P.geometry.attributes.position.array;for(let k=0;k<n;k++){const v=fn(k);if(v){a[k*3]=v[0];a[k*3+1]=v[1];a[k*3+2]=v[2]}else{a[k*3]=0;a[k*3+1]=-300;a[k*3+2]=0}}P.geometry.attributes.position.needsUpdate=true}
-
-/* ---------- layout ---------- */
-const SP=[[-5,8],[-2.5,6.5],[2.5,6.5],[5,8],[-4,10.5],[0,10],[4,10.5],[-7,12],[7,12]];
-const BACK=[[-6,-1],[-3,-3],[3,-3],[6,-1],[-8,-4],[0,-5],[8,-4],[-4,-7],[4,-7]];
-const FAR=[[-9,0],[-7,-6],[7,-6],[9,0],[-11,-7],[0,-10],[11,-7],[-6,6],[6,6]];
-const SCORES=['99','87','64','92','78','95','83','71','88'];
-const dirOf=j=>SP[j][0]>0?1:-1;
-const flungX=j=>dirOf(j)*(8+.7*(j%3));
-const ringAt=(j,k)=>{const a=-1.4+j*(2.8/8),r=(5+(j%3)*.9)*k;return [5+Math.sin(a)*r,6.5-Math.cos(a)*r*.85]};
-const SKY=[0x8fd3ff,0x8fd3ff,0x9adcff,0x9adcff,0x66788a,0x7f95b0,0x7d8aa8,0x8a82a8,0x8aa0c0,0xffd9a0,0x4a0e22];
-const TCRASH=8.55;
-
-/* ---------- timing & camera ---------- */
-function timing(){
- let beats=window.__TIMED_BEATS__,words=window.__WORDS__,dur=window.__DUR__;
- if(!beats||!beats.length){const n=META.beats.map(b=>b.spoken.split(' ').length+1.5),sum=n.reduce((a,b)=>a+b);const d=dur||48;let s=0;
-  beats=META.beats.map((b,i)=>{const o={start:s,end:s+n[i]/sum*d,spoken:b.spoken,fx:b.fx};s=o.end;return o})}
- dur=dur||beats[beats.length-1].end;
- if(!words||!words.length){words=[];beats.forEach(b=>{const w=b.spoken.split(' '),st=(b.end-b.start)*.94/w.length;w.forEach((x,i)=>words.push({word:x,start:b.start+i*st,end:b.start+(i+1)*st}))})}
- return {beats,words,dur};
-}
-const look=new THREE.Vector3();
-function setCam(p,tg,fov){camera.position.set(p[0],p[1],p[2]);look.set(tg[0],tg[1],tg[2]);const f=fov||56;if(camera.fov!==f){camera.fov=f;camera.updateProjectionMatrix()}}
-function cam(a,b,ta,tb,p,fov){const e=ease(p);setCam(mix3(a,b,e),mix3(ta,tb,e),fov)}
-const fc=(x,z)=>yawTo(x,z,camera.position.x,camera.position.z);
-const titleEl=document.getElementById('title'),capEl=document.getElementById('caption'),endEl=document.getElementById('end');
-
-window.__setTime=function(t){
- const T=timing(),beats=T.beats;let i=0;beats.forEach((b,k)=>{if(t>=b.start)i=k});i=Math.min(i,10);
- const B=beats[i],len=Math.max(.1,B.end-B.start),lt=Math.max(0,t-B.start),p=clamp(lt/len),s=i+p;
- let amp=0,flash=0;
- growers.forEach(g=>{const u=g.userData,k=clamp((t-u.t0)/u.dur);g.visible=k>0;
-  if(u.ax==='x')g.scale.set(Math.max(.001,ease(k)),1,1);else if(u.ax==='z')g.scale.set(1,1,Math.max(.001,ease(k)));else g.scale.setScalar(Math.max(.001,elastic(k)))});
-
- /* sky + light */
- const cA=new THREE.Color(SKY[Math.max(0,i-1)]);cA.lerp(new THREE.Color(SKY[i]),ease(lt/.6));
- if(i===8&&p>.55)cA.lerp(new THREE.Color(0xffffff),.8*Math.exp(-(p-.55)*18));
- scene.background.copy(cA);scene.fog.color.copy(cA);
- if(i===10){amb.color.setHex(0xff9a9a);amb.intensity=.5;sun.color.setHex(0xff5a4a);sun.intensity=.7}
- else if(i===9){amb.color.setHex(0xffe6c0);amb.intensity=.65;sun.color.setHex(0xffd090);sun.intensity=.9}
- else{amb.color.setHex(0xffffff);amb.intensity=i>=4&&i<=8?.5:.62;sun.color.setHex(0xfff2d0);sun.intensity=i>=4&&i<=8?.6:.75}
- wins.color.setHex(i===10?0xffb060:i>=4?0xffe9a0:0xbfe9ff);bulb.color.setHex(i>=4?0xffe27a:0xfff6d0);
- clouds.forEach(c=>{c.position.x=((c.userData.b+t*.7)%160)-80;c.visible=i!==4&&i!==10});
-
- /* truck + fountain state */
- const tz=kf(s,[[5,-34],[6,-16],[7,-6],[8,3],[TCRASH,CZ],[20,CZ]]);
- const ck=ease((s-TCRASH)/.3),crashed=s>=TCRASH;
- truck.visible=i>=5;truck.position.set(0,0,tz);
- truck.rotation.set(-.12*ck,0,crashed?.03*Math.sin(t*30)*Math.exp(-(s-TCRASH)*4):.02*Math.sin(t*20));
- sirenM.color.setHex(Math.sin(t*14)>0?0xff2a2a:0x551111);
- fTop.visible=!crashed;fBase.scale.y=crashed?.45:1;
- const tC=beats.length>8?beats[8].start+.55*(beats[8].end-beats[8].start):1e9,ct=Math.max(0,t-tC),ctc=Math.min(ct,1.6);
- chunks.forEach((c,k)=>{c.visible=ct>0&&i<=10;const a=hash(k)*6.28,v=3+4*hash(k+1),vy=6+5*hash(k+2);
-  c.position.set(Math.cos(a)*v*ctc*.6,Math.max(.3,1+vy*ctc-5*ctc*ctc),FZ+Math.sin(a)*v*ctc*.6);c.rotation.set(ctc*4*hash(k+3),ctc*3,ctc*5*hash(k+5))});
-
- /* props */
- gift.visible=i===1;gift.scale.setScalar(Math.max(.001,i===1?elastic((lt-.25)/.5):1));
- const tf=ease((p-.55)/.2);toast.visible=i===1&&p>.5;toast.position.set(3.6,mix(7,.12,tf),7.2);toast.rotation.x=PI*(1+(1-tf)*3);smear.visible=i===1&&p>.75;
- ring.visible=i===3||i===4;ring.scale.setScalar(i===3?1+ease(p)*5:6);ring.material.opacity=.55+.25*Math.sin(t*5);
- cloudP.visible=i===4;cloudP.scale.setScalar(Math.max(.001,elastic(lt/.6)));cloudP.position.set(Math.sin(t*1.2)*.4,11,4);
- podium.visible=i>=9;pen.crown.visible=i>=9;
- birds.forEach((b,j)=>{b.visible=i===4;const q=(t*.7+j*.2)%1,d=q<.5?ease(q/.5):1-ease((q-.5)/.5),a=t*1.3+j*1.26,r=mix(4.5,.9,d);
-  b.position.set(Math.sin(a)*r,mix(7,4.4,d),4+Math.cos(a)*r);b.rotation.y=a+PI/2;b.w1.rotation.z=Math.sin(t*22+j)*.8;b.w2.rotation.z=-Math.sin(t*22+j)*.8});
-
- /* characters */
- chars.forEach(c=>{c.st={vis:false,k:1}});
- if(i===0){
-  const e=ease(p),a=mix(.9,.05,e);setCam([Math.sin(a)*mix(60,22,e),mix(36,9,e),Math.cos(a)*mix(60,22,e)+6],[0,3,8],56);
-  npc.forEach((c,j)=>{put(c,SP[j][0],SP[j][1],fc(SP[j][0],SP[j][1]),j%3===1?'wave':'idle','happy',SCORES[j]);c.st.k=elastic((t-(1.2+j*.12))/.7)});
-  amp=.4*Math.exp(-lt*6);
- }else if(i===1){
-  if(p<.5)cam([-1,4.4,16],[-2.4,4.9,12.5],[-3,3.6,5.5],[-3,4,5.5],p/.5,54);
-  else cam([6.5,3.2,14],[4.4,3.8,11.5],[3,3.2,6],[3,3,6.5],(p-.5)/.5,54);
-  npc.forEach((c,j)=>{if(j===0||j===6)return;put(c,SP[j][0],SP[j][1]+1,fc(SP[j][0],SP[j][1]+1),'idle','happy',SCORES[j])});
-  put(npc[0],-3,5.5,fc(-3,5.5),p<.5?'cheer':'wave',p<.5?'laugh':'happy','99');
-  put(npc[6],3,5.5,fc(3,5.5),p<.55?'idle':'slump',p<.55?'happy':p<.78?'scared':'tears','0');
-  if(p>.55)npc[6].st.sweat=1;
-  if(p>.5)amp+=.25*Math.exp(-(p-.5)*20);if(p>.75)amp+=.3*Math.exp(-(p-.75)*25);
- }else if(i===2){
-  cam([2.5,3.2,11],[.6,3.9,8.2],[0,3.6,4],[0,3.9,4],p,52);
-  npc.forEach((c,j)=>{put(c,BACK[j][0],BACK[j][1],yawTo(BACK[j][0],BACK[j][1],0,4)*0+fc(BACK[j][0],BACK[j][1]),'stare','mock',SCORES[j]);c.st.k=1});
-  put(pen,0,4,fc(0,4),'slump','sad','-7');pen.st.k=elastic(lt/.6);pen.st.sweat=1;
-  amp=.3*Math.exp(-lt*6);
- }else if(i===3){
-  cam([0,15,22],[0,8,15],[0,2,2],[0,3,3],p,56);
-  npc.forEach((c,j)=>{const u=ease(clamp(p*1.5-hash(j)*.25)),x=mix(BACK[j][0],FAR[j][0],u),z=mix(BACK[j][1],FAR[j][1],u);
-   put(c,x,z,u<.97?yawTo(BACK[j][0],BACK[j][1],FAR[j][0],FAR[j][1]):yawTo(x,z,0,4),u<.97?'walk':'point','mock','!','#ff9f1c')});
-  put(pen,0,4,fc(0,4),'slump','tears','-7');pen.st.sweat=1;
-  amp=.06;
- }else if(i===4){
-  cam([4.5,3.4,11],[2.6,4.2,8.8],[0,3.6,4],[0,4.2,4],p,54);
-  npc.forEach((c,j)=>put(c,FAR[j][0],FAR[j][1],yawTo(FAR[j][0],FAR[j][1],0,4),j%2?'point':'laugh','mock','HA!','#ff5d9e'));
-  put(pen,0,4,fc(0,4),'tremble','tears','-7');pen.st.sweat=1;
-  amp=.08+.28*Math.pow(Math.abs(Math.sin(t*4)),8);
- }else if(i===5){
-  cam([15,7.5,22],[10,6,15],[0,3,2],[0,3,6],p,56);
-  npc.forEach((c,j)=>{const u=ease(clamp(p/.35)),x=mix(FAR[j][0],SP[j][0],u),z=mix(FAR[j][1],SP[j][1],u);
-   put(c,x,z,u<.97?yawTo(FAR[j][0],FAR[j][1],SP[j][0],SP[j][1]):fc(x,z),u<.97?'walk':'laugh',u<.97?'happy':'laugh',SCORES[j])});
-  put(pen,8,5.5,PI-.7,'stare','scared','-7');pen.st.sweat=1;
-  amp=.05+.3*p*p;
- }else if(i===6){
-  if(p<.55)cam([0,2.6,17],[0,3,14],[0,3.6,2],[0,3.8,0],p/.55,56);
-  else cam([3,3.8,11.5],[3.5,3.9,10.5],[7,3.6,5.5],[7.5,3.6,5.5],(p-.55)/.45,54);
-  npc.forEach((c,j)=>put(c,SP[j][0],SP[j][1],0,'smug','smug',SCORES[j]));
-  put(pen,8,5.5,p<.55?PI-.7:fc(8,5.5),p<.55?'stare':'panic',p<.55?'scared':'terror','-7');pen.st.sweat=1;
-  amp=.08+.3*p;
- }else if(i===7){
-  if(p<.42)cam([12,4.2,12],[6,4.5,15],[6,3.2,6],[2,3.6,8.5],p/.42,58);
-  else cam([0,10,34],[0,11,36],[0,2.5,9],[0,2.5,9],(p-.42)/.58,62);
-  const pu0=ease(p/.4);
-  npc.forEach((c,j)=>{const pu=clamp((p-.4-.02*j)/.22),e=ease(pu),x=mix(SP[j][0],flungX(j),e),y=Math.sin(pu*PI)*2.5,z=SP[j][1];
-   if(pu<=0)put(c,SP[j][0],z,0,'smug','smug',SCORES[j]);
-   else if(pu<1)put(c,x,z,dirOf(j)*pu*PI*4,'fling','shock','!','#e63946',y);
-   else put(c,x,z,fc(x,z),'stare','shock','!','#e63946')});
-  if(p<.4)put(pen,mix(8,0,pu0),mix(5.5,9.5,pu0),yawTo(8,5.5,0,9.5),'run','shout','-7');
-  else if(p<.72)put(pen,0,9.5,0,'hero','shout','-7');
-  else{const u2=ease((p-.72)/.23);put(pen,mix(0,5.8,u2),9.5,PI/2,'run','heroic','-7','#e63946',Math.sin(u2*PI)*1.8)}
-  if(p>.4&&p<.8)amp=.35*Math.exp(-((p-.4)*14%1)*4);
- }else if(i===8){
-  if(p<.45)cam([-14,4,24],[-9,5,20],[0,3,9],[0,3,12],p/.45,58);
-  else cam([13,5,31],[10,7,28],[0,3,16],[0,4,17],(p-.45)/.55,58);
-  npc.forEach((c,j)=>{const x=flungX(j),z=SP[j][1];put(c,x,z,fc(x,z),p<.55?'stare':'cheer',p<.55?'scared':'happy',p<.55?'!':'OK!',p<.55?'#e63946':'#2ec27e')});
-  put(pen,5.8,9.5,fc(5.8,9.5),p<.6?'hero':'cheer',p<.6?'shout':'heroic','-7');
-  if(p>.55){amp=.9*Math.exp(-(p-.55)*7);flash=.8*Math.exp(-(p-.55)*18)}else amp=.1+.4*p;
- }else if(i===9){
-  cam([14,4,16],[12,9,25],[5,3.6,6.5],[5,5,6.5],p,58);
-  const u=ease(clamp(p*3));
-  npc.forEach((c,j)=>{const r=ringAt(j,1),x=mix(flungX(j),r[0],u),z=mix(SP[j][1],r[1],u);
-   put(c,x,z,u<.95?yawTo(flungX(j),SP[j][1],r[0],r[1]):yawTo(x,z,5,6.5),u<.95?'run':'cheer','laugh','YAY!','#ff5d9e')});
-  const w4=ease(clamp(p*4)),num=Math.round(mix(-7,100,ease(clamp(p/.8))));
-  put(pen,mix(5.8,5,w4),mix(9.5,6.5,w4),fc(5,6.5),'cheer','heroic',String(num),null,.7*ease(clamp(p*4-.5)));
-  amp=.1*Math.exp(-lt*5);
- }else{
-  if(p<.82)cam([12,4.6,16],[9,4.6,13],[5,4.2,6.5],[5,4.3,6.5],p/.82,56);
-  else cam([6.5,6.2,10.5],[6,6.6,10],[5,6.4,6.5],[5,6.4,6.5],(p-.82)/.18,52);
-  const k=mix(1,.62,ease(p));
-  npc.forEach((c,j)=>{const r=ringAt(j,k);put(c,r[0],r[1],yawTo(r[0],r[1],5,6.5),'stare','creepy','DUE','#e63946')});
-  const num=p<.15?100:Math.round(100*(1-clamp((p-.15)/.65)));
-  put(pen,5,6.5,fc(5,6.5),'tremble','terror',p>.82?'DUE':String(num),p>.82?'#e63946':null,.7);pen.st.sweat=1;
-  amp=.08+(p>.8?.9*Math.exp(-(p-.8)*6):0);
- }
- chars.forEach(c=>applyChar(c,t));
-
- /* particles */
- fill(splash,260,k=>{
-  if(i===4&&k<200){const q=(t*1.6+hash(k))%1;return [(hash(k+1)-.5)*3.6,10-q*10,4+(hash(k+2)-.5)*3.6]}
-  if((i===8&&p>=.55)||i===9){const q=(ct*.9+hash(k))%1,a=hash(k+1)*6.28,r=q*4.5*hash(k+2);return [Math.cos(a)*r,1+Math.sin(q*PI)*(3+5*hash(k+3)),FZ+Math.sin(a)*r]}
-  return null});
- fill(puff,120,k=>{
-  if(i>=5&&i<=8&&!crashed&&k<50){const q=(t*1.2+hash(k))%1;return [(hash(k+1)-.5)*3.4,.3+q*1.6,tz-4-q*4]}
-  if(i===7&&p>.4&&p<.9&&k>=50){const q=(t*1.1+hash(k))%1;return [(hash(k+1)-.5)*7*(1+q),.4+q*2,9.5+(hash(k+2)-.5)*5]}
-  if(crashed&&i<=9&&k>=50){const q=((t-tC)*.5+hash(k))%1;return [(hash(k+1)-.5)*9*q,.5+q*4,FZ-4+(hash(k+2)-.5)*5]}
-  return null});
- fill(conf,160,k=>{
-  if(i===1&&p<.5&&k<100){const q=(t*.5+hash(k))%1;return [-3+(hash(k+1)-.5)*6,9-q*9,5.5+(hash(k+2)-.5)*3]}
-  if(i===9){const q=(t*.22+hash(k))%1;return [(hash(k+1)-.5)*24+Math.sin(t*3+k)*.8,28-q*28,7+(hash(k+2)-.5)*16]}
-  return null});
- spark.material.color.setHex(i===10?0xff2a4d:0xffd60a);
- fill(spark,90,k=>{
-  if(i===8&&p>.55){const kk=(p-.55)/.45,a=hash(k)*6.28,r=kk*6*hash(k+1);return [Math.cos(a)*r,1.5+Math.abs(Math.sin(a))*r*.8,16+Math.sin(a)*r*.5]}
-  if(i===10)return [5+(hash(k+1)-.5)*14,1+((t*.8+hash(k))%1)*10,6.5+(hash(k+2)-.5)*8];
-  return null});
-
- /* camera shake + render */
- camera.position.x+=Math.sin(t*61)*amp;camera.position.y+=Math.cos(t*47)*amp;
- camera.lookAt(look);
-
- /* overlays */
- titleEl.style.display=t<2.2?'block':'none';
- const lines=window.__TITLE_LINES__||META.title_lines;titleEl.innerHTML=lines.map(l=>'<div>'+l+'</div>').join('');
- let w=null;for(const x of T.words){if(x.start<=t)w=x;else break}
- capEl.textContent=w&&t<w.end+.3?w.word:'';
- capEl.style.transform='scale('+(w?1+.22*Math.max(0,1-(t-w.start)/.14):1)+')';
- endEl.style.display=t>T.dur-2?'block':'none';endEl.style.transform='scale('+(1+.05*Math.sin(t*8))+')';
- R.render(scene,camera);
-};
-window.__setTime(0);
-if(document.fonts)document.fonts.ready.then(()=>window.__setTime(0));
-</script>
-</body>
+<body></body>
 </html>
