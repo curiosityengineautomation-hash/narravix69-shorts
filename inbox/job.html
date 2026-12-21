@@ -7,23 +7,23 @@
   "format": "short",
   "mode": "3d",
   "style": "roblox_3d",
-  "title": "Every Traffic Light Just Died",
-  "title_lines": ["EVERY LIGHT", "DIED AT ONCE"],
-  "topic": "What if every traffic light on Earth stopped working at once",
+  "title": "Tonight It Takes Your House",
+  "title_lines": ["ONE HOUSE VANISHES", "EVERY NIGHT"],
+  "topic": "In this town, every night, one house disappears until morning. Tonight it's yours, and you're still inside.",
   "hashtags": ["shorts", "storytime", "animation", "roblox"],
   "beats": [
-    { "spoken": "What if every traffic light on Earth stopped working at once?", "fx": ["impact"], "voice": "narrator", "tone": "mystery" },
-    { "spoken": "At 8:01 AM, every signal goes dark. Nobody knows who goes first.", "fx": ["whoosh"], "voice": "narrator", "tone": "tense" },
-    { "spoken": "Everyone waves each other through politely. For about ten seconds.", "fx": ["pop"], "voice": "narrator", "tone": "neutral" },
-    { "spoken": "Then one driver honks, and the whole intersection loses its mind.", "fx": ["impact"], "voice": "narrator", "tone": "panicked" },
-    { "spoken": "Within a minute, every road is bumper-to-bumper gridlock.", "fx": ["whoosh"], "voice": "narrator", "tone": "tense" },
-    { "spoken": "Pedestrians give up on crossing and just climb over the hoods.", "fx": ["pop"], "voice": "narrator", "tone": "hype" },
-    { "spoken": "On the highway, brakes slam and cars pile up like dominoes.", "fx": ["whoosh", "impact"], "voice": "narrator", "tone": "panicked" },
-    { "spoken": "Railroad gates stay open, and a freight train is coming.", "fx": ["impact"], "voice": "narrator", "tone": "panicked" },
-    { "spoken": "An ambulance is trapped in the jam, sirens screaming, going nowhere.", "fx": ["whoosh"], "voice": "narrator", "tone": "tense" },
-    { "spoken": "Then one kid steps into the intersection and starts directing traffic.", "fx": ["pop"], "voice": "narrator", "tone": "hype" },
-    { "spoken": "Cars obey, the ambulance squeezes through, and the crowd goes wild.", "fx": ["pop"], "voice": "narrator", "tone": "hype" },
-    { "spoken": "Then every light flickers back on, and they all turn green at once.", "fx": ["impact"], "voice": "narrator", "tone": "twist" }
+    { "spoken": "In this town, every single night, one house disappears until morning.", "fx": ["impact"], "voice": "narrator", "tone": "mystery" },
+    { "spoken": "Nobody knows how it picks, so every evening the whole street waits and watches.", "fx": ["whoosh"], "voice": "narrator", "tone": "tense" },
+    { "spoken": "Last night it took the bakery. This morning the baker walked out smiling, and he has not stopped smiling since.", "fx": ["pop"], "voice": "narrator", "tone": "mystery" },
+    { "spoken": "Tonight, a glowing red X appears on your front door.", "fx": ["impact"], "voice": "narrator", "tone": "tense" },
+    { "spoken": "You grab your phone to warn everyone, but there is no signal, and the windows will not open.", "fx": ["whoosh"], "voice": "narrator", "tone": "panicked" },
+    { "spoken": "Outside, your neighbors line up across the street holding lanterns. Nobody comes to help.", "fx": ["pop"], "voice": "narrator", "tone": "tense" },
+    { "spoken": "At midnight the floor shakes, and every cup, book, and chair floats up into the air.", "fx": ["impact"], "voice": "narrator", "tone": "panicked" },
+    { "spoken": "Then your whole house lifts off the ground and slips into a glowing hole in the sky.", "fx": ["whoosh", "impact"], "voice": "narrator", "tone": "panicked" },
+    { "spoken": "Up there, every missing house drifts in the dark, all lit, all silent.", "fx": ["pop"], "voice": "narrator", "tone": "mystery" },
+    { "spoken": "You spot the baker pressed against his window, mouthing one thing: do not go back.", "fx": ["impact"], "voice": "narrator", "tone": "tense" },
+    { "spoken": "At sunrise your house drops back onto its lot, and the whole town cheers.", "fx": ["pop"], "voice": "narrator", "tone": "hype" },
+    { "spoken": "Then you glance back, and someone is still inside, waving. They look exactly like you.", "fx": ["impact"], "voice": "narrator", "tone": "twist" }
   ]
 }
 </script>
@@ -31,10 +31,12 @@
 import math
 import numpy as np
 
-HW, RR = 100, 200
-CARC = ['#e63946', '#2a9d8f', '#f4a261', '#3a86ff', '#ffd166', '#8338ec', '#f1faee', '#ff70a6']
+IX, VX = 100.0, 200.0
 SHIRT = ['#e63946', '#2a9d8f', '#f4a261', '#3a86ff', '#ffd166', '#ff70a6', '#80b918', '#6c757d']
+WALLS = ['#e07a5f', '#81b29a', '#f2cc8f', '#6d9dc5', '#c08497', '#a3b18a', '#e9c46a', '#9d8189']
+ROOFS = ['#6b2d2d', '#33415c', '#5e4b3c', '#2d4739']
 CONF = ['#ff4d6d', '#ffd60a', '#4cc9f0', '#80ed99']
+NB = [(-16, 9.5), (-11, 10.0), (-6, 9.2), (6, 9.2), (11, 10.0), (16, 9.5), (-21, 10.2), (21, 10.2)]
 
 def clamp(v):
     return max(0.0, min(1.0, v))
@@ -45,6 +47,9 @@ def ease(v):
 
 def mix(a, b, k):
     return a + (b - a) * k
+
+def mix3(a, b, k):
+    return tuple(mix(a[n], b[n], k) for n in range(3))
 
 def hsh(i):
     v = math.sin(i * 127.1 + 31.7) * 43758.5453
@@ -59,15 +64,41 @@ def FX(sc, pos, size, col, emit=0.9, R=None):
 def face_to(x, z, tx, tz):
     return math.degrees(math.atan2(tx - x, tz - z))
 
-def arm(a, d):
-    # a: 0 east-bound, 1 west-bound, 2 south-bound(+z), 3 north-bound(-z); d = distance before the center
-    if a == 0:
-        return (-d, 3.0, 0.0)
-    if a == 1:
-        return (d, -3.0, 180.0)
-    if a == 2:
-        return (-3.0, -d, -90.0)
-    return (3.0, d, 90.0)
+def house_parts(col, roof, f, bakery=False, figure=False):
+    P = []
+    def a(pos, size, c, mat='plastic', rl=1, emit=0.0, tag=''):
+        P.append((pos, size, c, mat, rl, emit, tag))
+    a((0, 3.5, 0), (9, 7, 8), col, 'wall')
+    a((0, 0.3, 0), (9.5, 0.6, 8.5), '#8d8a84', 'concrete')
+    a((0, 7.5, 0), (10.4, 1, 8.8), roof, 'wood')
+    a((0, 8.5, 0), (8.0, 1, 7.2), roof, 'wood')
+    a((0, 9.5, 0), (5.4, 1, 5.6), roof, 'wood')
+    a((-2.8, 10, -1.5), (1.2, 3, 1.2), '#7b4a3a', 'brick')
+    a((0, 1.7, f * 4.05), (1.9, 3.4, 0.2), '#4b2e1f', 'wood')
+    a((0.6, 1.7, f * 4.2), (0.25, 0.25, 0.15), '#ffd23f')
+    for wx in (-3, 3):
+        a((wx, 4, f * 4.0), (2.5, 2.5, 0.14), '#ffffff')
+        a((wx, 4, f * 4.05), (1.9, 1.9, 0.2), '#ffe8a3', 'plastic', 1, 0.45, 'w')
+        a((wx, 4, f * 4.17), (0.2, 1.9, 0.1), '#ffffff')
+        a((wx, 4, f * 4.17), (1.9, 0.2, 0.1), '#ffffff')
+    a((0, 0.25, f * 5.6), (3.8, 0.5, 2.6), '#a0764b', 'wood')
+    if bakery:
+        for k in range(6):
+            a((-3.75 + k * 1.5, 5.4, f * 5.2), (1.5, 0.3, 2.4), '#e63946' if k % 2 else '#ffffff')
+        a((0, 6.6, f * 4.3), (5.0, 1.2, 0.3), '#7b4a2a', 'wood')
+        a((-1.2, 6.6, f * 4.5), (1.2, 0.7, 0.2), '#e0a458', 'plastic', 3)
+        a((1.2, 6.6, f * 4.5), (1.2, 0.7, 0.2), '#e0a458', 'plastic', 3)
+    if figure:
+        a((3, 3.2, f * 4.3), (0.8, 1.6, 0.2), '#0b0b10')
+        a((3, 4.3, f * 4.3), (0.7, 0.7, 0.2), '#0b0b10')
+    return P
+
+def put_house(sc, x, y, z, f, col, roof, s=1.0, wcol=None, wem=0.45, yaw=0.0, **kw):
+    Pm = M4((x, y, z), rot(yaw, 0, 0))
+    for pos, size, c, mat, rl, emit, tag in house_parts(col, roof, f, **kw):
+        if tag == 'w' and wcol:
+            c, emit = wcol, wem
+        sc.add(box(tuple(v * s for v in pos), tuple(v * s for v in size), C(c), parent=Pm, mat=mat, rl=rl, emit=emit))
 
 def build_world():
     out = []
@@ -75,191 +106,103 @@ def build_world():
         out.append(box(pos, size, C(col), R=R, mat=mat, rl=rl, emit=emit))
     def tree(x, z, s=1.0):
         S((x, 1.5 * s, z), (0.8 * s, 3 * s, 0.8 * s), '#7a4a24', 'wood')
-        S((x, 4.4 * s, z), (3.8 * s, 3.2 * s, 3.8 * s), '#2f9e44', 'grass', 3)
-        S((x, 6.3 * s, z), (2.4 * s, 1.8 * s, 2.4 * s), '#3bb054', 'grass', 3)
-    S((100, -1.7, 0), (480, 1, 280), '#4f9d45', 'grass', 0)
-    for k in range(9):
-        S((-40 + k * 40, 14 + 4 * hsh(k), -120), (50, 28 + 8 * hsh(k + 3), 30), '#6f8f7a' if k % 2 else '#5f7f6c', 'concrete', 1)
-    # ---------- downtown intersection ----------
-    S((0, -0.55, 0), (130, 1, 12), '#33363d', 'asphalt', 0)
-    S((0, -0.55, 0), (12, 1, 130), '#33363d', 'asphalt', 0)
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            S((sx * 31, -0.45, sz * 31), (50, 1, 50), '#b9bdc6', 'concrete', 0)
-    for x in range(-60, -8, 5):
-        for s in (1, -1):
-            S((x * s, 0.0, 0), (2.6, 0.04, 0.25), '#ffd23f')
-            S((0, 0.0, x * s), (0.25, 0.04, 2.6), '#ffd23f')
-    for k in range(-5, 6, 2):
-        for s in (-1, 1):
-            S((8.5 * s, 0.0, k), (2.6, 0.04, 0.7), '#f1f1f1')
-            S((k, 0.0, 8.5 * s), (0.7, 0.04, 2.6), '#f1f1f1')
-    cols = ['#b5483c', '#d6a24a', '#4f7cac', '#7d5ba6']
-    n = 0
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            h = 16 + 4 * n
-            S((sx * 22, h / 2, sz * 22), (14, h, 14), cols[n], 'brick' if n % 2 else 'facade')
-            S((sx * 22, h + 0.4, sz * 22), (14.6, 0.8, 14.6), '#40342c', 'wood')
-            for wy in range(4, h - 1, 4):
-                for wk in (-4, 0, 4):
-                    S((sx * 14.9, wy, sz * 22 + wk), (0.2, 1.8, 1.8), '#ffe8a3', emit=0.25)
-                    S((sx * 22 + wk, wy, sz * 14.9), (1.8, 1.8, 0.2), '#ffe8a3', emit=0.25)
-            S((sx * 14.2, 3.6, sz * 22), (1.4, 0.4, 12), cols[(n + 1) % 4], 'curtain')
-            S((sx * 40, 9, sz * 22), (14, 18, 14), cols[(n + 2) % 4], 'brick')
-            S((sx * 22, 11, sz * 42), (14, 22, 14), cols[(n + 3) % 4], 'facade')
-            S((sx * 7.5, 3.3, sz * 7.5), (0.35, 6.6, 0.35), '#2b2f3a', rl=2)
-            tree(sx * 12, sz * 12.5, 0.8)
-            n += 1
-    # ---------- highway ----------
-    S((HW, -0.55, 0), (28, 1, 170), '#2f3238', 'asphalt', 0)
-    S((HW, 0.5, 0), (0.8, 1.1, 170), '#9aa0a8', 'concrete')
-    for z in range(-76, 77, 8):
-        for dx in (-7.0, 7.0):
-            S((HW + dx, 0.0, z), (0.3, 0.04, 3.5), '#f1f1f1')
-    for dx in (-12.6, 12.6):
-        S((HW + dx, 0.0, 0), (0.3, 0.04, 170), '#ffd23f')
-        S((HW + dx * 1.07, 0.7, 0), (0.3, 0.6, 170), '#c9ced6')
-    S((HW - 22, -0.55, -34), (24, 1, 8), '#2f3238', 'asphalt', 0, R=rot(-26.6, 0, 0))
-    for z in range(-60, 61, 30):
-        for dx in (-15.5, 15.5):
-            S((HW + dx, 5, z), (0.3, 10, 0.3), '#6b7280')
-            S((HW + dx * 0.93, 10, z), (2.6, 0.3, 0.5), '#6b7280')
-            S((HW + dx * 0.86, 9.7, z), (0.9, 0.3, 0.9), '#fff3b0', emit=0.9)
-    S((HW - 15, 4.5, -14), (0.6, 9, 0.6), '#8d949e')
-    S((HW + 15, 4.5, -14), (0.6, 9, 0.6), '#8d949e')
-    S((HW, 9.2, -14), (30, 1.2, 0.8), '#8d949e')
-    S((HW, 11.4, -14.2), (13, 3.6, 0.3), '#1b7f4a')
-    for k in range(6):
-        S((HW - 5 + k * 2, 11.4, -14.4), (1.2, 0.5, 0.1), '#ffffff', emit=0.6)
-    for z in (-50, -30, 40, 55):
-        tree(HW - 24, z, 1.0)
-        tree(HW + 24, z + 6, 1.1)
-    # ---------- railway crossing ----------
-    S((RR, -0.55, 0), (100, 1, 12), '#33363d', 'asphalt', 0)
-    S((RR, -0.35, 0), (7, 0.6, 170), '#7d756c', 'concrete', 0)
-    for dx in (-1.2, 1.2):
-        S((RR + dx, 0.2, 0), (0.35, 0.3, 170), '#aeb4bd')
-    for z in range(-76, 77, 2):
-        S((RR, 0.0, z), (5, 0.2, 0.7), '#4a3626', 'wood')
-    for x in range(RR - 45, RR + 46, 5):
-        if abs(x - RR) > 5:
-            S((x, 0.0, 0), (2.6, 0.04, 0.25), '#ffd23f')
-    S((RR - 7, 3.0, -8.5), (0.35, 6, 0.35), '#2b2f3a')
-    S((RR + 7, 3.0, 8.5), (0.35, 6, 0.35), '#2b2f3a')
-    S((RR - 6, 0.9, 6.8), (0.9, 1.8, 0.9), '#6b7280', rl=2)
-    S((RR + 6, 0.9, -6.8), (0.9, 1.8, 0.9), '#6b7280', rl=2)
-    S((RR - 7, 5.0, 8.6), (0.3, 3.0, 0.3), '#e9ecef')
-    S((RR - 7, 6.2, 8.6), (2.6, 0.5, 0.15), '#f8f9fa', R=rot(0, 0, 25))
-    S((RR - 7, 6.2, 8.6), (2.6, 0.5, 0.15), '#f8f9fa', R=rot(0, 0, -25))
-    S((RR + 20, 3, 12), (8, 6, 6), '#c8553d', 'brick')
-    S((RR + 20, 6.4, 12), (9, 0.8, 7), '#40342c', 'wood')
-    for z in (-40, -22, 25, 45):
-        tree(RR - 18, z, 1.0)
-        tree(RR + 18, z - 5, 0.9)
+        S((x, 4.4 * s, z), (3.8 * s, 3.2 * s, 3.8 * s), '#2f7d3c', 'grass', 3)
+        S((x, 6.3 * s, z), (2.4 * s, 1.8 * s, 2.4 * s), '#3a9a4c', 'grass', 3)
+    def house_static(x, z, f, col, roof):
+        for pos, size, c, mat, rl, emit, tag in house_parts(col, roof, f):
+            out.append(box((x + pos[0], pos[1], z + pos[2]), size, C(c), mat=mat, rl=rl, emit=emit))
+    # ---------- the town ----------
+    S((0, -1.7, 0), (400, 1, 300), '#3f7d3a', 'grass', 0)
+    S((0, -0.55, 0), (150, 1, 14), '#2e3138', 'asphalt', 0)
+    for sz in (-1, 1):
+        S((0, -0.45, sz * 9), (150, 1, 4), '#b9bdc6', 'concrete', 0)
+    for x in range(-70, 71, 8):
+        S((x, 0.0, 0), (3.5, 0.04, 0.3), '#ffd23f')
+    for k, x in enumerate((-48, -36, -12, 12, 24, 36, 48)):
+        house_static(x, -15, 1, WALLS[k % 8], ROOFS[k % 4])
+    for k, x in enumerate((-45, -33, -21, -9, 3, 15, 27, 39, 51)):
+        house_static(x, 15, -1, WALLS[(k + 3) % 8], ROOFS[(k + 1) % 4])
+    for x in range(-54, 55, 12):
+        tree(x + 6, -26, 1.0 + 0.2 * hsh(x))
+        tree(x + 3, 26, 0.9 + 0.2 * hsh(x + 5))
+    for x in (-40, -20, 0, 20, 40):
+        for z in (-8.2, 8.2):
+            S((x + (10 if z > 0 else 0), 3.5, z), (0.3, 7, 0.3), '#2b2f3a', rl=2)
+            S((x + (10 if z > 0 else 0), 7.2, z), (1.1, 0.8, 1.1), '#fff3b0', rl=3, emit=0.9)
+    # ---------- living room ----------
+    S((IX, -0.55, 0), (32, 1, 26), '#b08968', 'wood', 0)
+    S((IX, 0.0, 2), (11, 0.08, 8), '#7b2cbf', 'carpet')
+    S((IX, 0.05, 2), (8.5, 0.08, 5.8), '#c77dff', 'carpet')
+    S((IX, 6, -13), (32, 12, 1), '#e9d8a6', 'wall', 0)
+    S((IX - 16, 6, 0), (1, 12, 26), '#dcc98e', 'wall', 0)
+    S((IX + 16, 6, 0), (1, 12, 26), '#dcc98e', 'wall', 0)
+    S((IX, 0.5, -12.4), (31, 1, 0.3), '#ffffff')
+    S((IX + 5, 3.6, -12.35), (4.6, 7.4, 0.3), '#ffffff')
+    S((IX + 5, 3.5, -12.15), (4, 7, 0.3), '#4b2e1f', 'wood')
+    S((IX + 5, 4.8, -11.95), (2, 2.6, 0.15), '#bfe9ff', emit=0.35)
+    S((IX + 3.6, 3.4, -11.9), (0.3, 0.3, 0.2), '#ffd23f')
+    S((IX - 15.4, 5, -2), (0.3, 5.4, 6.4), '#ffffff')
+    S((IX - 15.2, 5, -2), (0.2, 4.8, 5.8), '#7fb8ff', emit=0.4)
+    S((IX - 15.1, 5, -2), (0.15, 0.25, 5.8), '#ffffff')
+    S((IX - 15.1, 5, -2), (0.15, 4.8, 0.25), '#ffffff')
+    S((IX - 8, 1.2, -9), (9, 2.4, 3.4), '#2a9d8f', rl=3)
+    S((IX - 8, 3.0, -10.5), (9, 2.6, 0.8), '#2a9d8f', rl=3)
+    for dx in (-4.6, 4.6):
+        S((IX - 8 + dx, 1.8, -9), (0.8, 3.0, 3.4), '#23867a', rl=3)
+    S((IX - 8, 1.0, -3.5), (5, 0.4, 2.6), '#7a4a24', 'wood')
+    for dx in (-2.2, 2.2):
+        for dz in (-0.9, 0.9):
+            S((IX - 8 + dx, 0.4, -3.5 + dz), (0.3, 0.8, 0.3), '#5a3a1c', 'wood')
+    S((IX - 8, 1.45, -3.5), (1.0, 0.5, 1.0), '#e63946', rl=3)
+    S((IX + 14.4, 1.0, 3), (2.4, 2.0, 8), '#3a2f2a', 'wood')
+    S((IX + 15.0, 3.4, 3), (0.5, 3.6, 6.4), '#0b0b0f', rl=2)
+    S((IX + 14.7, 3.4, 3), (0.1, 3.2, 5.9), '#2f6df0', emit=0.7)
+    S((IX - 1, 4.0, -11.4), (5, 8, 1.2), '#6b4423', 'wood')
+    for k in range(8):
+        S((IX - 2.8 + k * 0.75, 6.5 - (k % 3) * 2.4, -10.7), (0.6, 1.6, 0.4), ['#e63946', '#3a86ff', '#ffd166', '#80b918'][k % 4])
+    S((IX + 11.5, 2.2, -10.5), (0.3, 4.4, 0.3), '#6b4423', 'wood')
+    S((IX + 11.5, 4.8, -10.5), (2.2, 1.6, 2.2), '#ffe8a3', rl=3, emit=0.6)
+    for x, y in ((-12, 7.5), (-6, 9), (13, 8)):
+        S((IX + x, y, -12.3), (3, 2.2, 0.2), '#c9a227')
+        S((IX + x, y, -12.2), (2.5, 1.7, 0.1), ['#7fb8ff', '#ff9a8b', '#b8e0a0'][int(abs(x)) % 3])
     return out
 
-def car(sc, x, z, yaw, col, nose=0.0, side=0.0, y=0.0, glow=0.0):
-    P = M4((x, y, z), rot(yaw, side, nose))
-    def T(pos, size, c, **kw):
-        sc.add(box(pos, size, C(c), parent=P, rl=2, **kw))
-    T((0, 0.95, 0), (4.2, 1.1, 2.0), col)
-    T((-0.2, 1.85, 0), (2.4, 0.9, 1.8), col)
-    T((-0.2, 1.9, 0), (2.0, 0.5, 1.86), '#a9d6f5')
-    T((-0.2, 2.35, 0), (2.2, 0.12, 1.7), col)
-    for wx in (-1.4, 1.4):
-        for wz in (-1.0, 1.0):
-            T((wx, 0.5, wz), (0.9, 0.9, 0.4), '#16171b')
-    for dz in (-0.65, 0.65):
-        T((2.12, 1.0, dz), (0.12, 0.3, 0.4), '#fff6b0', emit=0.8)
-        T((-2.12, 1.0, dz), (0.12, 0.3, 0.4), '#ff2a2a', emit=0.4 + glow)
-
-def ambulance(sc, x, z, yaw, t, nose=0.0):
-    P = M4((x, 0, z), rot(yaw, 0, nose))
-    def T(pos, size, c, **kw):
-        sc.add(box(pos, size, C(c), parent=P, rl=2, **kw))
-    T((-0.8, 1.9, 0), (5.2, 2.6, 2.4), '#f8f9fa')
-    T((2.6, 1.6, 0), (2.4, 2.0, 2.3), '#f8f9fa')
-    T((3.8, 1.9, 0), (0.2, 0.9, 2.0), '#a9d6f5')
-    for sd in (-1, 1):
-        T((-0.8, 1.4, sd * 1.22), (5.2, 0.4, 0.05), '#e63946')
-        T((-1.2, 2.4, sd * 1.23), (1.2, 0.35, 0.06), '#e63946', emit=0.5)
-        T((-1.2, 2.4, sd * 1.23), (0.35, 1.2, 0.06), '#e63946', emit=0.5)
-    on = int(t * 6) % 2 == 0
-    T((2.0, 2.8, -0.6), (0.5, 0.35, 0.7), '#ff2a2a' if on else '#4a1212', emit=1.0 if on else 0.0)
-    T((2.0, 2.8, 0.6), (0.5, 0.35, 0.7), '#2a5cff' if not on else '#10204a', emit=1.0 if not on else 0.0)
-    for wx in (-2.2, 2.6):
-        for wz in (-1.1, 1.1):
-            T((wx, 0.55, wz), (1.0, 1.0, 0.4), '#16171b')
-
-def signals(sc, mode, t):
-    cl = [('#ff3030', '#3a1414'), ('#ffc21a', '#3a2e0c'), ('#2bea72', '#0f3a20')]
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            P = M4((sx * 7.5, 8.3, sz * 7.5), rot(0, 0, 0))
-            sc.add(box((0, 0, 0), (1.3, 3.4, 1.3), C('#1c1f26'), parent=P, rl=2))
-            for fc in ('z', 'x'):
-                for li in range(3):
-                    if mode == 'off':
-                        lit = False
-                    elif mode == 'green':
-                        lit = li == 2
-                    elif mode == 'ew':
-                        lit = (li == 2) if fc == 'x' else (li == 0)
-                    else:
-                        lit = hsh(int(t * 14) + li * 7 + sx * 3 + sz * 5 + (11 if fc == 'z' else 22)) > 0.55
-                    y = 1.1 - li * 1.1
-                    pos = (0, y, -sz * 0.68) if fc == 'z' else (-sx * 0.68, y, 0)
-                    size = (0.75, 0.75, 0.25) if fc == 'z' else (0.25, 0.75, 0.75)
-                    sc.add(box(pos, size, C(cl[li][0] if lit else '#26282e'), parent=P, rl=2,
-                               emit=0.95 if lit else 0.0, shade=not lit))
-
-def ped(sc, pos, yaw, pose, face, j):
+def ped(sc, pos, yaw, pose, face, j, scale=1.0):
     character(sc, pos, yaw=yaw, pose=pose, face=face, shirt=SHIRT[j % 8], pants='#2d3142',
-              haircol=['#121212', '#7a3b12', '#d9a441'][j % 3], design=['tee', 'hoodie', 'collar', 'jersey'][j % 4])
+              haircol=['#121212', '#7a3b12', '#d9a441'][j % 3],
+              design=['tee', 'hoodie', 'collar', 'jersey'][j % 4], scale=scale)
 
-def burst(sc, c, k, col, n=18, spread=4.0):
+def dirt(sc, x, y, z, w=14.0, h=5.0):
+    B(sc, (x, y - 2.3, z), (w, h, w), '#6b4a2e', mat='concrete')
+    B(sc, (x, y + 0.22, z), (w, 0.1, w), '#4f9d45', mat='grass')
+    for k in range(3):
+        B(sc, (x + (k - 1) * w * 0.25, y - 5.4, z + (hsh(k + int(w)) - 0.5) * 3), (1.6, 3.0, 1.6), '#5a3b22', mat='concrete')
+
+def ring(sc, x, y, z, r, col, s=0.5, n=36):
+    for j in range(n):
+        a = j * 6.283 / n
+        FX(sc, (x + math.cos(a) * r, y, z + math.sin(a) * r), (s, s, s), col, 1.0)
+
+def sparks(sc, cx, cy, cz, t, n, spread, col, height):
+    for j in range(n):
+        q = (t * 0.6 + hsh(j)) % 1.0
+        s = 0.45 * (1 - q) + 0.08
+        FX(sc, (cx + (hsh(j + 1) - 0.5) * spread, cy + q * height, cz + (hsh(j + 2) - 0.5) * spread), (s, s, s), col, 0.9)
+
+def dust(sc, x, z, k):
     if k <= 0 or k >= 1:
         return
-    for j in range(n):
-        a = j * 2.399
-        d = spread * ease(k) * (0.4 + hsh(j + 3))
-        s = 0.4 * (1 - k)
-        FX(sc, (c[0] + math.cos(a) * d, c[1] + math.sin(k * 3.14) * 2.5 * hsh(j) + (hsh(j + 9) - 0.4) * d * 0.5,
-                c[2] + math.sin(a) * d * 0.6), (s, s, s), col, 0.9)
+    for j in range(30):
+        a = j * 0.209
+        d = 3 + k * 16
+        s = 1.6 * (1 - k) + 0.1
+        B(sc, (x + math.cos(a) * d, 0.7 + k * 1.4, z + math.sin(a) * d), (s, s, s), '#b9a98f', rl=3, nocast=True)
 
-def honk(sc, x, y, z, hx, hz, t):
-    for k in range(3):
-        q = (t * 1.8 + k / 3.0) % 1.0
-        r = 1.2 + q * 4.0
-        for a in (-0.5, -0.25, 0.0, 0.25, 0.5):
-            ang = math.atan2(hz, hx) + a
-            FX(sc, (x + math.cos(ang) * r, y, z + math.sin(ang) * r), (0.22, 0.9 * (1 - q) + 0.15, 0.22), '#ffe066', 0.9)
-
-def smoke(sc, x, y, z, t, k, n=6, col='#6b6f78'):
-    for j in range(n):
-        q = (t * 0.5 + hsh(j + int(x))) % 1.0
-        d = (0.5 + 1.3 * q) * k
-        if d > 0.1:
-            B(sc, (x + (hsh(j + 2) - 0.5) * 2.2, y + q * 4.0, z + (hsh(j + 5) - 0.5) * 2.0), (d, d, d), col, rl=3, nocast=True)
-
-def gridlock(sc, t, f, skip=(), marks=False):
-    for a in range(4):
-        if a in skip:
-            continue
-        for k in range(6):
-            e = ease(f * 1.6 - k * 0.1)
-            d = 9.0 + 5.3 * k + 46 * (1 - e)
-            x, z, yw = arm(a, d)
-            sh = 0.12 * math.sin(t * 9 + k + a) if e > 0.95 else 0.0
-            x += (hsh(a * 9 + k) - 0.5) * 0.5 + sh
-            car(sc, x, z, yw + (hsh(a * 9 + k + 3) - 0.5) * 8 * e, CARC[(a * 3 + k) % 8])
-            if marks and e > 0.95 and (k + a) % 3 == 0 and int(t * 4 + k) % 2 == 0:
-                FX(sc, (x, 4.0, z), (0.35, 0.9, 0.35), '#ff3355', 1.0)
-                FX(sc, (x, 3.0, z), (0.35, 0.35, 0.35), '#ff3355', 1.0)
-    if f > 0.55:
-        for j, (cx, cz, yw) in enumerate(((-1.8, -1.6, 35), (1.9, 1.8, -50), (-1.5, 2.0, 100), (1.8, -1.9, 160), (0.2, 0.1, 70))):
-            car(sc, cx, cz, yw, CARC[(j * 3 + 1) % 8])
+def stars(sc, cx, t):
+    for j in range(70):
+        a = hsh(j) * 6.283
+        s = 0.5 + 0.35 * math.sin(t * 3 + j)
+        FX(sc, (cx + math.cos(a) * 120, (hsh(j + 7) - 0.35) * 120, math.sin(a) * 120), (s, s, s), '#ffffff', 1.0)
 
 def build_frame(sc, bi, t, bt, p, dur, state):
     if 'static' not in state:
@@ -267,26 +210,26 @@ def build_frame(sc, bi, t, bt, p, dur, state):
     sc.static = state['static']
     i = max(0, min(bi, 11))
 
-    top, bot, amb, sun, fogd = '#2f7de1', '#cdeeff', 0.58, 0.85, 0.003
-    if i in (4, 5, 6):
-        top, bot, amb, sun, fogd = '#6f7f92', '#c9c3b8', 0.50, 0.65, 0.006
-    elif i == 7:
-        top, bot, amb, sun, fogd = '#59607a', '#e9a96b', 0.50, 0.70, 0.004
-    elif i == 8:
-        top, bot, amb, sun, fogd = '#4a4f5c', '#b08a72', 0.46, 0.55, 0.008
-    elif i == 11 and p > 0.55:
-        top, bot, amb, sun, fogd = '#24503f', '#c98a5a', 0.48, 0.60, 0.008
+    SK = {0: ('#2c3e7a', '#ff9a62', 0.50, 0.55, 0.004), 1: ('#1d2a5c', '#c0645a', 0.45, 0.40, 0.005),
+          2: ('#5a7bd0', '#ffc38a', 0.60, 0.80, 0.003), 3: ('#2a2438', '#4a3a50', 0.55, 0.35, 0.0),
+          4: ('#2a2438', '#4a3a50', 0.55, 0.35, 0.0), 5: ('#05081a', '#1a2250', 0.38, 0.28, 0.004),
+          6: ('#2a2438', '#4a3a50', 0.50, 0.30, 0.0), 7: ('#05081a', '#1a2250', 0.38, 0.28, 0.003),
+          8: ('#08031a', '#3a1470', 0.42, 0.30, 0.002), 9: ('#08031a', '#3a1470', 0.42, 0.30, 0.002),
+          10: ('#4a7fd8', '#ffd1a0', 0.62, 0.85, 0.003), 11: ('#2a0a18', '#d9482b', 0.46, 0.50, 0.006)}
+    top, bot, amb, sun, fogd = SK[i]
     sc.sky = (C(top), C(bot))
-    sc.ambient = C((amb, amb, amb * 1.08))
+    sc.ambient = C((amb, amb, amb * 1.1))
     sc.sun = np.array([-0.4, -1.0, -0.5])
-    sc.suncol = C((sun, sun * 0.94, sun * 0.85))
+    if i in (5, 7, 8, 9):
+        sc.suncol = C((sun * 0.7, sun * 0.8, sun * 1.25))
+    else:
+        sc.suncol = C((sun, sun * 0.94, sun * 0.85))
     sc.fog = C(bot)
     sc.fogd = fogd
 
-    def shot(a, b, ta, tb, k, fov=55, ox=0.0):
+    def shot(a, b, ta, tb, k, fov=55):
         e = ease(k)
-        sc.cam = dict(pos=tuple(mix(a[n], b[n], e) + (ox if n == 0 else 0.0) for n in range(3)),
-                      target=tuple(mix(ta[n], tb[n], e) + (ox if n == 0 else 0.0) for n in range(3)), fov=fov, roll=0)
+        sc.cam = dict(pos=mix3(a, b, e), target=mix3(ta, tb, e), fov=fov, roll=0)
 
     def light(pos, col, power=2.0, r=16.0):
         sc.lights.append(dict(pos=pos, col=col, I=power, r=r))
@@ -295,299 +238,301 @@ def build_frame(sc, bi, t, bt, p, dur, state):
         hero(sc, pos, yaw=yaw, pose=pose, face=face)
 
     amp = 0.0
-    mode = 'off'
-    poles = [(sx * 7.5, 9.4, sz * 7.5) for sx in (-1, 1) for sz in (-1, 1)]
-    corners = ((-10, 10), (10, 10), (-10, -10), (10, -10))
-
-    if i == 0:
-        mode = 'ew' if p < 0.58 else ('flicker' if p < 0.72 else 'off')
-        travel = 70 * (min(p, 0.6) + 0.14 * (1 - (1 - clamp((p - 0.6) / 0.25)) ** 2))
-        for a in (0, 1):
-            for k in range(4):
-                u = (k * 24 + a * 9 + travel) % 96
-                x, z, yw = arm(a, 48 - u)
-                car(sc, x, z, yw, CARC[(a * 4 + k) % 8])
-        for a in (2, 3):
-            for k in range(2):
-                x, z, yw = arm(a, 9.0 + k * 6)
-                car(sc, x, z, yw, CARC[(a * 2 + k + 3) % 8])
-        H((-9.5, 0, 9.5), face_to(-9.5, 9.5, 0, 0), {'hp': -18 * ease((p - 0.5) * 4), 'la': 5, 'ra': 5},
-          'happy' if p < 0.6 else 'worried')
-        ped(sc, (9.5, 0, -9.5), face_to(9.5, -9.5, 0, 0), {'hp': -10, 'la': 5, 'ra': 5}, 'happy' if p < 0.6 else 'scared', 1)
-        if p > 0.6:
-            for c in poles:
-                burst(sc, c, (p - 0.6) / 0.25, '#ffd23f', 10, 3.0)
-            amp = 0.5 * math.exp(-(p - 0.62) * 8)
-        shot((16, 10, 24), (8, 7, 16), (0, 3, 0), (0, 6, 0), p, 55)
-
-    elif i == 1:
-        for a in range(4):
-            e = ease((p - 0.12 - 0.03 * a) / 0.5)
-            x, z, yw = arm(a, 9.0 + 34 * (1 - e))
-            nose = 7 * math.sin(clamp((p - 0.35) / 0.2) * 3.14)
-            car(sc, x, z, yw, CARC[a], nose=nose)
-            if 0.3 < p < 0.65:
-                for j in range(4):
-                    q = (t * 1.5 + hsh(j + a * 5)) % 1
-                    d = 0.4 + 0.8 * q
-                    B(sc, (x + (hsh(j + a) - 0.5) * 3, 0.5 + q * 1.5, z + (hsh(j + 9 + a) - 0.5) * 3), (d, d, d), '#e5e5e5',
-                      rl=3, nocast=True)
-        pulse = 1.0 + 0.1 * math.sin(t * 10)
-        FX(sc, (0, 13, -1), (9 * pulse, 0.9, 0.9), '#ff2244', 1.0, R=rot(0, 0, 45))
-        FX(sc, (0, 13, -1), (9 * pulse, 0.9, 0.9), '#ff2244', 1.0, R=rot(0, 0, -45))
-        H((-9.5, 0, 9.5), face_to(-9.5, 9.5, 0, 0), {'la': 20, 'ra': 20, 'hp': -10}, 'worried')
-        ped(sc, (9.5, 0, 9.5), face_to(9.5, 9.5, 0, 0), {'lar': 30, 'rar': 30, 'lean': 4}, 'scared', 2)
-        light((0, 12, -1), '#ff2244', 2.0 + math.sin(t * 10) * 0.6, 22)
-        if p < 0.4:
-            shot((10, 9.5, 13), (8, 9, 9), (7.5, 8.3, -7.5), (7.5, 8.3, -7.5), p / 0.4, 48)
-        else:
-            shot((-16, 11, 24), (-10, 10, 20), (0, 2, 0), (0, 2, 0), (p - 0.4) / 0.6, 58)
-        if p > 0.35:
-            amp = 0.4 * math.exp(-(p - 0.35) * 8)
-
-    elif i == 2:
-        for a in range(4):
-            order = (0, 2, 1, 3)[a]
-            e = ease((p - 0.08 - 0.21 * order) / 0.26)
-            x, z, yw = arm(a, 9.0 - 26 * e)
-            car(sc, x, z, yw, CARC[a + 2])
-            x2, z2, yw2 = arm(a, 15.0)
-            car(sc, x2, z2, yw2, CARC[a + 4])
-        for j, (cx, cz) in enumerate(corners):
-            w = math.sin(t * 11 + j)
-            pose = {'ra': 165 + 20 * w, 'la': 5, 'lar': 10, 'hy': 14 * w}
-            if j == 0:
-                H((cx, 0, cz), face_to(cx, cz, 0, 0), pose, 'happy')
-            else:
-                ped(sc, (cx, 0, cz), face_to(cx, cz, 0, 0), pose, 'happy', j)
-        shot((-15, 8, 21), (15, 8, 21), (0, 2, 2), (0, 2, 2), p, 56)
-
-    elif i == 3:
-        inch = 5.5 * ease((p - 0.25) / 0.4)
-        for a in range(4):
-            for k in range(2):
-                d = 9.0 + 6.0 * k - inch * (1.0 if k == 0 else 0.6)
-                x, z, yw = arm(a, d)
-                if p > 0.65 and k == 0:
-                    x += 0.2 * math.sin(t * 30)
-                car(sc, x, z, yw, CARC[(a * 2 + k + 1) % 8], nose=4 * math.sin(clamp((p - 0.6) * 4) * 3.14))
-                if a == 2 and k == 0 and p > 0.1:
-                    honk(sc, x, 2.8, z, 0, 1, t)
-        for j, (cx, cz) in enumerate(corners):
-            s = math.sin(t * 12 + j)
-            pose = {'lar': 140 + 20 * s, 'rar': 140 - 20 * s, 'lean': 10 * s}
-            if j == 1:
-                H((cx, abs(s) * 0.4, cz), face_to(cx, cz, 0, 0), pose, 'shout')
-            else:
-                ped(sc, (cx, abs(s) * 0.4, cz), face_to(cx, cz, 0, 0), pose, 'shout', j + 3)
-        shot((6, 6, 18), (-6, 5, 14), (0, 2.5, 0), (0, 2.5, -2), p, 56)
-        amp = 0.15 + 0.4 * p
-
-    elif i == 4:
-        gridlock(sc, t, ease(p * 1.3), marks=True)
-        for j, (cx, cz) in enumerate(corners):
-            ped(sc, (cx, 0, cz), face_to(cx, cz, 0, 0), {'lar': 150, 'rar': 150, 'lean': 8 * math.sin(t * 9 + j)}, 'terror', j)
-        shot((0, 34, 14), (0, 50, 6), (0, 0, 0), (0, 0, 0), p, 58)
-        amp = 0.15
-
+    wc, we = None, 0.45
+    if i == 11:
+        wc, we = '#ff3b3b', 0.9
     elif i == 5:
-        gridlock(sc, t, 1.0, marks=True)
-        for j in range(5):
-            x = -16 + 32 * ((p * 0.9 + j * 0.13) % 1.0)
-            z = -4.5 + j * 2.3
-            on = clamp((7.5 - abs(x)) / 1.6)
-            s = math.sin(t * 10 + j)
-            pose = {'ll': 35 * s, 'rl': -35 * s, 'la': -30 * s, 'ra': 30 * s, 'lean': 6}
-            pos = (x, 2.4 * on, z)
-            fc = 'worried' if on > 0.5 else 'happy'
-            if j == 2:
-                H(pos, 90, pose, fc)
+        wc, we = '#ffe08a', 0.6
+    if i in (0, 1, 2, 5, 11):
+        put_house(sc, 0, 0, -15, 1, '#6d9dc5', '#33415c', wcol=wc, wem=we)
+    if i in (1, 5, 11):
+        put_house(sc, -24, 0, -15, 1, '#f2cc8f', '#8b3a2b', bakery=True)
+
+    # ============ 0: a house vanishes at dusk ============
+    if i == 0:
+        v = ease((p - 0.4) / 0.35)
+        if 1 - v > 0.02:
+            put_house(sc, -24, 0, -15, 1, '#f2cc8f', '#8b3a2b', s=1 - v, bakery=True)
+        if v > 0:
+            B(sc, (-24, 0.03, -15), (11, 0.08, 10), '#1a1d33')
+            ring(sc, -24, 0.3, -15, 3 + 9 * v, '#bfe9ff', 0.5 * (1 - v) + 0.15)
+            sparks(sc, -24, 1, -15, t * 1.5, 40, 9, '#bfe9ff', 16)
+        light((-24, 8, -8), '#bfe9ff', 0.4 + 2.6 * v, 26)
+        for j, (x, z) in enumerate(NB):
+            sw = math.sin(t * 6 + j)
+            pose = {'la': 10, 'ra': 10, 'lar': 8 + 120 * ease((p - 0.45) * 4), 'rar': 8 + 120 * ease((p - 0.45) * 4)}
+            ped(sc, (x, 0, z), face_to(x, z, -24, -15), pose, 'happy' if p < 0.4 else 'scared', j)
+        H((4, 0, 9.5), face_to(4, 9.5, -24, -15), {'ra': 90 * ease((p - 0.45) * 4), 'la': 5, 'hp': -8},
+          'happy' if p < 0.4 else 'worried')
+        shot((14, 11, 27), (-4, 8, 22), (-22, 5, -12), (-24, 4, -12), p, 58)
+        if p > 0.4:
+            amp = 0.6 * math.exp(-(p - 0.4) * 8)
+
+    # ============ 1: the street waits ============
+    elif i == 1:
+        xb = mix(-46, 0, ease(p * 1.08))
+        FX(sc, (xb, 16, -15), (1.4, 32, 1.4), '#fff3b0', 1.0)
+        FX(sc, (xb, 0.07, -10.5), (8, 0.05, 5), '#fff3b0', 0.9)
+        light((xb, 7, -8), '#fff3b0', 2.6, 24)
+        for j, (x, z) in enumerate(NB):
+            s = math.sin(t * 5 + j)
+            if j % 3 == 0:
+                pose = {'ra': 100 + 8 * s, 'la': 50, 'le': 100}
             else:
-                ped(sc, pos, 90, pose, fc, j + 1)
-        shot((-16, 5, 18), (-6, 4, 12), (-2, 2, 0), (2, 2, 0), p, 58)
+                pose = {'la': 55, 'ra': 55, 'le': 105, 're': 105, 'lean': 3 * s}
+            ped(sc, (x, 0, z), face_to(x, z, xb, -15), pose, 'worried', j)
+        H((4, 0, 9), face_to(4, 9, xb, -15), {'la': 50, 'ra': 50, 'le': 110, 're': 110}, 'worried')
+        shot((-30, 9, 24), (24, 9, 24), (-14, 5, -6), (14, 5, -6), p, 56)
+        amp = 0.1
+
+    # ============ 2: the baker returns ============
+    elif i == 2:
+        k = ease(p / 0.3)
+        sz = max(0.02, k * (1 + 0.08 * math.sin(k * 3.14)))
+        put_house(sc, -24, 0, -15, 1, '#f2cc8f', '#8b3a2b', s=sz, bakery=True)
+        if p < 0.45:
+            sparks(sc, -24, 1, -15, t * 1.5, 30, 9, '#ffe9a8', 14)
+        u = ease((p - 0.35) / 0.55)
+        if p > 0.3:
+            bx, bz = -24 + 3 * u, -9.5 + 16 * u
+            s = math.sin(t * 5)
+            character(sc, (bx, 0, bz), yaw=0, pose={'ll': 22 * s, 'rl': -22 * s, 'la': -6, 'ra': 6}, face='happy',
+                      shirt='#ffffff', pants='#3a3a4a', haircol='#7a3b12', design='collar')
+            B(sc, (bx, 5.7, bz), (1.9, 0.4, 1.9), '#ffffff', rl=2)
+            B(sc, (bx, 6.5, bz), (1.7, 1.3, 1.7), '#ffffff', rl=3)
+        for j, (x, z) in enumerate(NB):
+            back = 2.5 * ease((p - 0.5) * 2)
+            ped(sc, (x + (back if x > 0 else -back), 0, z + 1.5 * back), face_to(x, z, -22, 0),
+                {'la': 20, 'ra': 20, 'lar': 30 * ease((p - 0.5) * 3)}, 'worried', j)
+        H((0, 0, 9), face_to(0, 9, -22, 0), {'la': 25, 'ra': 25, 'hp': -6}, 'worried')
+        shot((-6, 6, 22), (-16, 5.5, 15), (-24, 5, -10), (-24, 3.2, -2), p, 56)
+        if p < 0.35:
+            amp = 0.2
+
+    # ============ 3: the red X ============
+    elif i == 3:
+        g = ease((p - 0.3) / 0.25)
+        pulse = 1.0 + 0.12 * math.sin(t * 9)
+        if g > 0:
+            FX(sc, (IX + 5, 4.8, -11.8), (3.4 * g * pulse, 0.45, 0.2), '#ff2244', 1.0, R=rot(0, 0, 45))
+            FX(sc, (IX + 5, 4.8, -11.8), (3.4 * g * pulse, 0.45, 0.2), '#ff2244', 1.0, R=rot(0, 0, -45))
+            light((IX + 5, 5, -9), '#ff2244', 3.2 * g, 20)
+        light((IX, 11, 0), '#ffd9a0', 2.2, 40)
+        back = ease((p - 0.35) * 2)
+        H((IX - 1, 0, 3 + 2 * back), face_to(IX - 1, 3, IX + 5, -11), {'la': 20 + 100 * back, 'ra': 20 + 100 * back, 'hp': -10},
+          'happy' if p < 0.3 else ('worried' if p < 0.55 else 'terror'))
+        shot((IX + 11, 7, 13), (IX + 8, 5.5, 8), (IX + 4, 4, -11), (IX + 5, 4.5, -11), p, 54)
+        if p > 0.3:
+            amp = 0.55 * math.exp(-(p - 0.3) * 7)
+
+    # ============ 4: no signal, windows sealed ============
+    elif i == 4:
+        u = ease(p / 0.45)
+        hx = mix(IX + 2, IX - 13.0, u)
+        s = math.sin(t * 14)
+        if p < 0.45:
+            pose = {'ll': 40 * s, 'rl': -40 * s, 'la': 80, 'ra': 80, 'lar': 15, 'rar': 15, 'lean': 8}
+            face = 'worried'
+        else:
+            pose = {'la': 90 + 25 * s, 'ra': 90 - 25 * s, 'lean': 6, 'hp': -6}
+            face = 'shout'
+        H((hx, 0, -2), face_to(hx, -2, IX - 15, -2), pose, face)
+        fl = 0.5 + 0.5 * math.sin(t * 14)
+        for k in range(5):
+            FX(sc, (IX - 14.9, 3 + k * 1.0, -2), (0.25, 0.3, 6.0), '#ff3355', 0.4 + 0.6 * fl if p > 0.45 else 0.2)
+        # no-signal icon above the hero
+        for k in range(4):
+            FX(sc, (hx + 0.9 - 1.5 + k * 0.6, 7.2 + 0.25 * k, -2), (0.4, 0.5 + 0.45 * k, 0.2), '#ffffff', 0.7)
+        if int(t * 4) % 2 == 0:
+            FX(sc, (hx + 1.8, 7.9, -2), (1.8, 0.28, 0.2), '#ff2244', 1.0, R=rot(0, 0, 45))
+            FX(sc, (hx + 1.8, 7.9, -2), (1.8, 0.28, 0.2), '#ff2244', 1.0, R=rot(0, 0, -45))
+        light((IX, 11, 0), '#ffd9a0', 2.0, 40)
+        light((IX - 14, 5, -2), '#ff3355', 1.0 + 2.0 * fl * (1 if p > 0.45 else 0), 16)
+        shot((IX + 4, 8, 14), (IX - 2, 7, 10), (IX - 8, 3.5, -2), (IX - 11, 3.5, -2), p, 56)
+        if p > 0.45:
+            amp = 0.15 + 0.3 * max(0, s)
+
+    # ============ 5: neighbors with lanterns ============
+    elif i == 5:
+        pu = 0.6 + 0.4 * math.sin(t * 6)
+        for x in range(-6, 7, 3):
+            FX(sc, (x, 2.5, -6.5), (0.25, 5.0, 0.25), '#ff3355', 0.4 + 0.5 * pu)
+        for z in (-9.5, -12.5, -15.5, -18.5):
+            for x in (-6, 6):
+                FX(sc, (x, 2.5, z), (0.25, 5.0, 0.25), '#ff3355', 0.3 + 0.4 * pu)
+        FX(sc, (0, 5.0, -6.5), (12.5, 0.2, 0.2), '#ff3355', 1.0)
+        s = math.sin(t * 13)
+        H((0, 0, -8.3), 0, {'la': 90 + 22 * s, 'ra': 90 - 22 * s, 'lean': 8}, 'shout')
+        if s > 0.7:
+            for j in range(10):
+                a = j * 0.628
+                FX(sc, (math.cos(a) * 1.6, 3.5 + math.sin(a) * 1.6, -6.5), (0.3, 0.3, 0.3), '#ffb3c0', 1.0)
+        for j, x in enumerate(range(-21, 22, 6)):
+            z = 9.0
+            ped(sc, (x, 0, z), face_to(x, z, 0, -8), {'la': 4, 'ra': 62, 'hp': 18 * ease((p - 0.6) * 3) * (j % 2)}, 'neutral', j)
+            FX(sc, (x + 1.1, 2.3, z - 0.4), (0.45, 0.65, 0.45), '#ffb347', 1.0)
+            if j % 3 == 0:
+                light((x, 3, z), '#ffb347', 1.4, 12)
+        light((0, 6, -4), '#ff3355', 1.6 + pu, 18)
+        shot((-12, 8, 27), (10, 7, 23), (0, 4, -6), (0, 4.5, -6), p, 56)
         amp = 0.05
 
+    # ============ 6: the room shakes, everything floats ============
     elif i == 6:
-        for k in range(12):
-            m = k // 2
-            lane = HW - 4.5 if k % 2 == 0 else HW - 9.5
-            zfin = 14.0 - 5.6 * m
-            arrive = clamp(p * 1.5 - 0.1 * m)
-            z = zfin - 40 * (1 - ease(arrive))
-            hit = clamp((p - 0.1 * m - 0.12) * 4)
-            skew = (hsh(k + 4) - 0.5) * 50 * hit
-            car(sc, lane + (hsh(k) - 0.5) * 1.5 * hit, z, -90 + skew, CARC[k % 8], nose=8 * math.sin(hit * 3.14), glow=hit * 0.5)
-            if hit > 0.2:
-                smoke(sc, lane, 1.5, z, t, 0.8, 3)
-        for k in range(4):
-            z = 50 - ((t * 6 + k * 22) % 110)
-            car(sc, HW + 5.0 + (k % 2) * 5, z, 90, CARC[(k + 3) % 8])
-        if p > 0.55:
-            s = math.sin(t * 12)
-            ped(sc, (HW - 12.4, abs(s) * 0.4, 9), 0, {'lar': 150, 'rar': 150, 'll': 10 * s, 'rl': -10 * s}, 'terror', 4)
-        if p > 0.12:
-            amp = 0.5 * math.exp(-((p - 0.12) * 6) % 1.5)
-        shot((HW + 18, 8, 40), (HW + 12, 9, 28), (HW - 7, 1.5, 8), (HW - 7, 1.5, 4), p, 58)
+        up = ease(p * 1.3)
+        for j in range(12):
+            a = j * 0.52 + t * 0.4
+            r = 3 + 6 * hsh(j)
+            col = ['#e63946', '#3a86ff', '#ffd166', '#80b918', '#ffffff', '#c77dff'][j % 6]
+            sz = (0.8 + hsh(j + 3), 0.7 + 0.6 * hsh(j + 4), 0.8 + hsh(j + 5))
+            B(sc, (IX + math.cos(a) * r, 1.0 + up * (3 + 7 * hsh(j + 6)), 2 + math.sin(a) * r * 0.6), sz, col,
+              R=rot(t * 60 + j * 40, t * 45 + j * 20, t * 30), rl=2)
+        for k in range(7):
+            FX(sc, (IX - 10 + k * 3.2, 6.5, -12.2), (0.18, 2.5 + 5 * hsh(k), 0.1), '#ffffff', 0.6 + 0.4 * math.sin(t * 8 + k),
+               R=rot(0, 0, (hsh(k + 9) - 0.5) * 80))
+        s = math.sin(t * 20)
+        H((IX + 0.3 * s, 0.2 + 1.8 * up, 3), 0, {'la': 150, 'ra': 150, 'le': 100, 're': 100, 'lean': 14, 'hp': 10}, 'terror')
+        light((IX, 11, 0), '#ffd9a0', 1.2 + 1.4 * (1 if hsh(int(t * 10)) > 0.5 else 0), 40)
+        light((IX, 6, 4), '#bfe9ff', 1.5 * up, 22)
+        shot((IX - 12, 6, 15), (IX + 8, 6, 13), (IX, 3, 0), (IX, 5, 0), p, 58)
+        amp = 0.35 + 0.5 * p
 
+    # ============ 7: the house is lifted into the sky ============
     elif i == 7:
-        zf = -62 + 92 * p
-        for px, pz in ((RR - 7, -8.5), (RR + 7, 8.5)):
-            sg = 1 if px > RR else -1
-            B(sc, (px, 5.6, pz), (0.5, 1.6, 1.8), '#1c1f26', rl=2)
-            on = p < 0.18 and int(t * 5) % 2 == 0
-            for q, dz in enumerate((-0.45, 0.45)):
-                lit = on if q == 0 else (p < 0.18 and not on)
-                B(sc, (px + sg * 0.3, 5.6, pz + dz), (0.2, 0.6, 0.6), '#ff2a2a' if lit else '#3a1414',
-                  emit=1.0 if lit else 0.0, shade=not lit)
-        for gx, gz in ((RR - 6, 6.8), (RR + 6, -6.8)):
-            for s in range(7):
-                B(sc, (gx, 1.8 + s * 1.0 + 0.5, gz), (0.3, 1.0, 0.3), '#e63946' if s % 2 else '#ffffff', rl=1)
-        cx = RR - 30 + 30 * ease(p / 0.35)
-        cz = 3.0
-        cy, cyaw, side = 0.0, 0.0, 0.0
-        if zf > 2:
-            push = zf - 2
-            cz = 3.0 + push
-            cyaw = 400 * clamp(push / 20)
-            cx = RR + 40 * ease((push - 8) / 12)
-            cy = 3.0 * ease((push - 8) / 12)
-            side = 40 * clamp(push / 10)
-        car(sc, cx, cz, cyaw, '#ffd166', y=cy, side=side)
-        if 0.35 < p < 0.7 and int(t * 4) % 2 == 0:
-            for dx in (-2.1, 2.1):
-                for dz in (-1.0, 1.0):
-                    FX(sc, (cx + dx, 1.1, cz + dz), (0.3, 0.3, 0.3), '#ffa21a', 1.0)
-        for j, (zb, col, ln) in enumerate(((zf - 6, '#2b3a67', 12), (zf - 20, '#a63d2f', 12), (zf - 34, '#3a7d44', 12),
-                                           (zf - 48, '#d6a24a', 12), (zf - 62, '#6c757d', 12))):
-            B(sc, (RR, 3.0, zb), (4.0, 4.4 if j == 0 else 4.6, ln), col, rl=2)
-            B(sc, (RR, 0.7, zb), (3.0, 0.8, ln - 2), '#22252b', rl=1)
-        B(sc, (RR, 3.2, zf + 0.1), (3.4, 0.6, 0.3), '#ffd23f', emit=0.6)
-        FX(sc, (RR, 4.2, zf + 0.15), (1.4, 0.8, 0.2), '#fff6b0', 1.0)
-        light((RR, 4, zf + 6), '#fff6b0', 2.5, 24)
-        if p > 0.4:
-            s = math.sin(t * 12)
-            if p < 0.62:
-                dpos = (RR - 3.5, abs(s) * 0.3, 5.5)
-            else:
-                dpos = (RR - 3.5, abs(s) * 0.3, 5.5 + (p - 0.62) * 50)
-            ped(sc, dpos, 0, {'lar': 150, 'rar': 150, 'll': 25 * s, 'rl': -25 * s}, 'terror', 5)
-        s2 = math.sin(t * 9)
-        H((RR - 11, 0, 8), face_to(RR - 11, 8, RR, 0), {'la': 170, 'ra': 170 + 10 * s2, 'lar': 15, 'rar': 15}, 'shout')
-        if zf > 2:
-            burst(sc, (RR, 2.5, 3), (zf - 2) / 10.0, '#ffb347', 26, 7)
-            amp = 0.9 * math.exp(-(zf - 2) * 0.2)
-        if p < 0.55:
-            shot((-16, 6, 24), (-12, 5, 20), (0, 2, 0), (0, 2, 2), p / 0.55, 58, ox=RR)
-        else:
-            shot((22, 6, 14), (14, 5, 12), (0, 2, 2), (0, 2, 2), (p - 0.55) / 0.45, 58, ox=RR)
+        yh = 70 * ease((p - 0.1) / 0.85)
+        put_house(sc, 0, yh, -15, 1, '#6d9dc5', '#33415c', yaw=3 * math.sin(t * 3), wcol='#ffe08a', wem=0.6)
+        dirt(sc, 0, yh, -15, 12.0, 5.0)
+        B(sc, (0, 0.03, -15), (14, 0.08, 14), '#0d0d16')
+        ring(sc, 0, 0.3, -15, 7.5, '#9ec1ff', 0.5, 30)
+        for k in range(8):
+            a = k * 0.785 + t * 0.5
+            FX(sc, (math.cos(a) * 8, 35, -15 + math.sin(a) * 8), (0.35, 70, 0.35), '#9ec1ff', 0.9)
+        for k in range(14):
+            q = (t * 0.5 + hsh(k)) % 1
+            B(sc, (math.cos(k) * 6 * (1 - 0.5 * q), 0.5 + q * yh * 0.9, -15 + math.sin(k * 2.1) * 6 * (1 - 0.5 * q)),
+              (0.6, 0.6, 0.6), '#6b4a2e', R=rot(t * 90 + k * 30, 0, t * 70), nocast=True)
+        ring(sc, 0, 96, -15, 16 + 2 * math.sin(t * 3), '#c8dcff', 1.6, 40)
+        ring(sc, 0, 96, -15, 9, '#ffffff', 1.0, 30)
+        light((0, yh + 6, -8), '#9ec1ff', 3.0, 30)
+        s = math.sin(t * 14)
+        H((0, yh + 0.5, -9.0), 0, {'la': 150 + 12 * s, 'ra': 150 - 12 * s, 'lean': 6}, 'terror')
+        for j in range(8):
+            x = -21 + 6 * j
+            ped(sc, (x, 0, 9), 180, {'la': 150 if j % 3 == 0 else 6, 'le': 130 if j % 3 == 0 else 0, 'ra': 6, 'hp': -30},
+                'scared', j)
+        sc.cam = dict(pos=(22, 6 + yh * 0.5, 26), target=(0, 8 + yh * 0.9, -12), fov=60, roll=0)
+        amp = 0.25 + 0.4 * ease(p * 3) * (1 - p)
 
+    # ============ 8: the void of missing houses ============
     elif i == 8:
-        gridlock(sc, t, 1.0, skip=(3,), marks=True)
-        d = 14.0 + 30 * (1 - ease(p / 0.35))
-        ax, az, ayw = arm(3, d)
-        wob = 0.1 * math.sin(t * 8) if p > 0.35 else 0.0
-        ambulance(sc, ax + wob, az, ayw, t, nose=2 * wob)
-        if p > 0.15:
-            honk(sc, ax, 2.8, az - 4.5, 0, -1, t)
-        light((ax, 4.5, az), '#ff2a2a' if int(t * 6) % 2 == 0 else '#2a5cff', 3.0, 22)
-        for j, (px, pz) in enumerate(((7.5, 16), (-7.5, 12), (8.5, 24))):
-            s = math.sin(t * 10 + j)
-            ped(sc, (px, 0, pz), face_to(px, pz, 3, 8), {'ra': 100 + 15 * s, 'la': 20, 'lean': 6 * s}, 'shout', j + 2)
-        H((-9.5, 0, 9.5), face_to(-9.5, 9.5, 3, 12), {'la': 10, 'ra': 10, 'hp': -6}, 'worried')
-        shot((9, 6.5, 38), (6, 6, 31), (0, 2.5, 4), (3, 2.5, 8), p, 57)
-        amp = 0.18 + 0.2 * math.sin(t * 20) ** 2
-
-    elif i == 9:
-        flow = ease((p - 0.35) / 0.5)
-        for a in range(4):
-            for k in range(6):
-                d = 9.0 + 5.3 * k
-                if a < 2:
-                    d -= 55 * flow
-                x, z, yw = arm(a, d)
-                car(sc, x, z, yw, CARC[(a * 3 + k) % 8])
-        for cx, cz in ((1.8, 1.2), (-1.8, 1.2), (1.8, -1.2), (-1.8, -1.2)):
-            B(sc, (cx, 0.2, cz), (0.9, 0.4, 0.9), '#ff7a1a', rl=2)
-            B(sc, (cx, 0.7, cz), (0.6, 0.6, 0.6), '#ff7a1a', rl=2)
-            B(sc, (cx, 0.75, cz), (0.65, 0.18, 0.65), '#ffffff', rl=2)
-        s = math.sin(p * 9)
-        H((0, 0, 0), 90 * math.sin(p * 5), {'ra': 95 + 10 * s, 'la': 5, 'lar': 12}, 'heroic')
-        light((0, 5, 0), '#ff9a2a', 2.2, 14)
-        for j, (cx, cz) in enumerate(corners):
-            ped(sc, (cx, 0, cz), face_to(cx, cz, 0, 0), {'la': 10, 'ra': 10, 'hp': -8}, 'happy' if p > 0.4 else 'worried', j + 4)
-        shot((-10, 6, 16), (-4, 5, 12), (0, 3.5, 0), (0, 3.5, 0), p, 56)
-        if p < 0.12:
-            amp = 0.2 * math.exp(-p * 20)
-
-    elif i == 10:
-        skip = (3,)
-        for a in (0, 1, 2):
-            for k in range(3):
-                d = 9.0 + 5.3 * k - 70 * ease((p - 0.05 - 0.1 * a - 0.05 * k) / 0.5)
-                x, z, yw = arm(a, d)
-                car(sc, x, z, yw, CARC[(a * 3 + k + 2) % 8])
-        da = 40 - 95 * ease((p - 0.3) / 0.45)
-        ax, az, ayw = arm(3, da)
-        ambulance(sc, ax, az, ayw, t)
-        light((ax, 4.5, az), '#ff2a2a' if int(t * 6) % 2 == 0 else '#2a5cff', 3.0, 22)
-        s = math.sin(t * 9)
-        H((0, abs(s) * 0.6, 0), 0, {'lar': 150 + 15 * s, 'rar': 150 - 15 * s}, 'happy')
-        for j, (cx, cz) in enumerate(corners):
-            ped(sc, (cx, abs(math.sin(t * 8 + j)) * 0.6, cz), face_to(cx, cz, 0, 0),
-                {'lar': 150, 'rar': 150 - 20 * math.sin(t * 10 + j)}, 'happy', j + 1)
-        for j in range(50):
-            q = (t * 0.4 + hsh(j)) % 1
-            FX(sc, (-10 + 20 * hsh(j + 1), 14 * (1 - q), -10 + 20 * hsh(j + 2)), (0.3, 0.12, 0.2), CONF[j % 4], 0.5,
-               R=rot(t * 200 + j * 20, j * 31, t * 90))
-        shot((14, 9, 22), (-12, 12, 26), (0, 2, 0), (0, 3, 0), p, 58)
-
-    else:
-        mode = 'off' if p < 0.3 else ('flicker' if p < 0.55 else 'green')
-        dist = 60 * ease((p - 0.58) / 0.25)
-        for a in range(4):
-            for k in range(3):
-                d = max(9.0 + 5.3 * k - dist, 0.5 + 4.3 * k)
-                x, z, yw = arm(a, d)
-                crash = clamp((p - 0.7) * 6)
-                car(sc, x, z, yw + (hsh(a * 3 + k) - 0.5) * 60 * crash, CARC[(a * 3 + k + 4) % 8], nose=6 * crash * math.sin(t * 20))
-        if p > 0.7:
-            kk = clamp((p - 0.7) / 0.3)
-            burst(sc, (0, 2, 0), (kk * 1.0) % 1.0 if kk < 1 else 0.0, '#ff8a1f', 30, 9)
-            burst(sc, (0, 3, 0), clamp(kk * 1.2 - 0.1), '#ffe066', 18, 6)
-            smoke(sc, 0, 2, 0, t, 2.0 * kk, 8, '#3a3a3a')
-            light((0, 4, 0), '#ff7a1a', 3.5, 30)
-        if mode == 'green':
-            light((0, 10, 0), '#2bea72', 3.0, 40)
-        fl = ease((p - 0.72) / 0.25)
-        for j, (cx, cz) in enumerate(corners):
-            s = math.sin(t * 14 + j)
-            if p < 0.72:
-                pos, pz = (cx, 0, cz), {'la': 10, 'ra': 10}
-                fc = 'happy' if p < 0.3 else 'worried'
-                yw = face_to(cx, cz, 0, 0)
-            else:
-                pos = (cx * (1 + fl * 2.2), abs(s) * 0.4, cz * (1 + fl * 2.2))
-                pz = {'ll': 40 * s, 'rl': -40 * s, 'la': -40 * s, 'ra': 40 * s, 'lean': 10}
-                fc = 'terror'
-                yw = face_to(cx, cz, cx * 3, cz * 3)
-            if j == 0:
-                H(pos, yw, {'lar': 150, 'rar': 150, 'hp': -10} if p > 0.58 and p < 0.72 else pz, 'terror' if p > 0.58 else fc)
-            else:
-                ped(sc, pos, yw, pz, fc, j + 5)
-        if p < 0.55:
-            shot((15, 9, 22), (11, 8, 18), (0, 5, 0), (0, 6, 0), p / 0.55, 56)
-        else:
-            shot((11, 7, 17), (0, 36, 26), (0, 2, 0), (0, 2, 0), (p - 0.55) / 0.45, 58)
-        if p > 0.7:
-            amp = 1.0 * math.exp(-(p - 0.7) * 7)
-
-    if i not in (6, 7):
-        signals(sc, mode, t)
-        if mode == 'ew':
-            light((0, 9, 0), '#ffffff', 1.2, 30)
-
-    if i in (3, 4, 8) and amp < 0.1:
+        bob = math.sin(t * 1.2) * 0.5
+        put_house(sc, VX, bob, 0, 1, '#6d9dc5', '#33415c', wcol='#ffe08a', wem=0.7)
+        dirt(sc, VX, bob, 0, 14.0, 5.0)
+        for j in range(8):
+            a = j * 0.785 + t * 0.07
+            r = 36 + (j % 3) * 8
+            hx, hz = VX + math.cos(a) * r, math.sin(a) * r - 6
+            hy = -5 + (j % 4) * 5 + math.sin(t * 0.8 + j) * 1.5
+            put_house(sc, hx, hy, hz, 1, WALLS[j], ROOFS[j % 4], yaw=face_to(hx, hz, VX, 0), wcol='#ffe08a', wem=0.75,
+                      figure=(j % 2 == 0))
+            dirt(sc, hx, hy, hz, 11.0, 4.5)
+        for j in range(12):
+            a = j * 0.52 + t * 0.15
+            B(sc, (VX + math.cos(a) * 22, 10 * math.sin(j * 1.3) + math.sin(t + j), math.sin(a) * 22 - 4),
+              (1.2 + hsh(j), 1.0, 1.2), '#5a3b22', R=rot(t * 20 + j * 30, 0, t * 15), mat='concrete')
+        stars(sc, VX, t)
+        look = 18 * math.sin(t * 0.9)
+        H((VX, 0.55 + bob, 5.6), look, {'la': 10, 'ra': 10, 'hp': 6}, 'terror' if p < 0.5 else 'worried')
+        light((VX, 6, 10), '#ffd08a', 2.2, 24)
+        light((VX - 22, 8, 12), '#9d4edd', 2.6, 40)
+        a = -0.55 + 0.9 * p
+        shot((VX + 22 * math.sin(a), 9, 22 * math.cos(a)), (VX + 22 * math.sin(a + 0.2), 10, 22 * math.cos(a + 0.2)),
+             (VX, 7, 0), (VX, 8, 0), 0.5, 58)
         amp = 0.1
+
+    # ============ 9: the baker in the window ============
+    elif i == 9:
+        bob = math.sin(t * 1.3) * 0.3
+        put_house(sc, VX, bob, 0, 1, '#f2cc8f', '#8b3a2b', wcol='#fff0b0', wem=0.9, bakery=True)
+        dirt(sc, VX, bob, 0, 18.0, 5.0)
+        s = math.sin(t * 9)
+        character(sc, (VX - 3, 0.25 + bob, 4.6), yaw=0,
+                  pose={'la': 120, 'ra': 120, 'lar': 20 + 35 * s, 'rar': 20 - 35 * s, 'lean': 4},
+                  face='terror', shirt='#ffffff', pants='#3a3a4a', haircol='#7a3b12', design='collar')
+        B(sc, (VX - 3, 5.9 + bob, 4.6), (1.9, 0.4, 1.9), '#ffffff', rl=2)
+        B(sc, (VX - 3, 6.7 + bob, 4.6), (1.7, 1.3, 1.7), '#ffffff', rl=3)
+        if int(t * 5) % 2 == 0:
+            FX(sc, (VX - 3, 10.2, 5), (0.7, 2.2, 0.4), '#ff3355', 1.0)
+            FX(sc, (VX - 3, 8.2, 5), (0.7, 0.7, 0.4), '#ff3355', 1.0)
+        FX(sc, (VX + 4, 8.5, 5.4), (3.4, 0.4, 0.2), '#ff3355', 0.9, R=rot(0, 0, 45))
+        FX(sc, (VX + 4, 8.5, 5.4), (3.4, 0.4, 0.2), '#ff3355', 0.9, R=rot(0, 0, -45))
+        B(sc, (VX + 1.5, -1.5 + bob, 15), (6, 3, 6), '#6b4a2e', mat='concrete')
+        B(sc, (VX + 1.5, 0.05 + bob, 15), (6, 0.1, 6), '#4f9d45', mat='grass')
+        H((VX + 1.5, 0.1 + bob, 15), face_to(VX + 1.5, 15, VX - 3, 4.6), {'la': 8, 'ra': 8, 'hp': -4}, 'worried')
+        for j in range(5):
+            a = j * 1.1
+            hx, hz = VX + math.cos(a) * 40, -20 + math.sin(a) * 14
+            put_house(sc, hx, -3 + 4 * hsh(j), hz, 1, WALLS[j], ROOFS[j % 4], yaw=face_to(hx, hz, VX, 0), wcol='#ffe08a', wem=0.6)
+        stars(sc, VX, t)
+        light((VX - 3, 5, 8), '#fff0b0', 2.8, 18)
+        light((VX + 6, 6, 18), '#9d4edd', 1.8, 30)
+        shot((VX + 5, 6, 19), (VX + 1.5, 5.5, 14), (VX - 2, 4.5, 4), (VX - 3, 4.8, 4), p, 55)
+        amp = 0.3 * math.exp(-bt * 5) + 0.05
+
+    # ============ 10: sunrise, the house returns ============
+    elif i == 10:
+        yh = 70 * (1 - ease(p / 0.4))
+        put_house(sc, 0, yh, -15, 1, '#6d9dc5', '#33415c')
+        if yh > 0.3:
+            dirt(sc, 0, yh, -15, 12.0, 5.0)
+        if p > 0.4:
+            dust(sc, 0, -15, (p - 0.4) / 0.35)
+            B(sc, (0, 0.03, -15), (12, 0.08, 12), '#4f9d45', mat='grass')
+        if p < 0.4:
+            H((0, yh + 0.5, -9.0), 0, {'la': 150, 'ra': 150, 'lean': 4}, 'terror')
+        else:
+            u = ease((p - 0.55) / 0.4)
+            s = math.sin(t * 9)
+            z = mix(-9.0, 3.0, u)
+            moving = 0.55 < p < 0.95
+            H((0, 0.5 * (1 - ease(u * 4)), z), 0,
+              {'ll': 30 * s if moving else 0, 'rl': -30 * s if moving else 0, 'lar': 150, 'rar': 150 - 15 * s}, 'happy')
+        for j, (x, z) in enumerate(NB):
+            if p < 0.4:
+                ped(sc, (x, 0, z), face_to(x, z, 0, -15), {'la': 40, 'ra': 40, 'hp': -30}, 'worried', j)
+            else:
+                jmp = abs(math.sin(t * 7 + j)) * 0.9
+                ped(sc, (x, jmp, z), face_to(x, z, 0, -10),
+                    {'lar': 150 + 15 * math.sin(t * 9 + j), 'rar': 150 - 15 * math.sin(t * 9 + j)}, 'happy', j)
+        if p > 0.45:
+            for j in range(60):
+                q = (t * 0.4 + hsh(j)) % 1
+                FX(sc, (-12 + 24 * hsh(j + 1), 16 * (1 - q), -6 + 20 * hsh(j + 2)), (0.3, 0.12, 0.2), CONF[j % 4], 0.5,
+                   R=rot(t * 200 + j * 20, j * 31, t * 90))
+        light((0, 12, 4), '#ffd9a0', 1.8, 40)
+        sc.cam = dict(pos=(-14, 8, 22), target=(0, 5 + yh * 0.45, -8), fov=56, roll=0)
+        if p > 0.4:
+            amp = 0.9 * math.exp(-(p - 0.4) * 9)
+
+    # ============ 11: someone is still inside ============
+    else:
+        for j, (x, z) in enumerate(NB):
+            ped(sc, (x, 0, z), face_to(x, z, 0, 6), {'la': 3, 'ra': 3}, 'happy', j)
+        pulse = 1.0 + 0.1 * math.sin(t * 8)
+        FX(sc, (0, 2.4, -10.75), (2.6 * pulse, 0.35, 0.15), '#ff2244', 1.0, R=rot(0, 0, 45))
+        FX(sc, (0, 2.4, -10.75), (2.6 * pulse, 0.35, 0.15), '#ff2244', 1.0, R=rot(0, 0, -45))
+        character(sc, (-3, 3.0, -10.4), yaw=0, pose={'ra': 160 + 18 * math.sin(t * 8), 'la': 5}, face='happy',
+                  shirt='#111827', pants='#1f2937', haircol='#121212', design='hoodie', scale=0.6)
+        H((0, 0, 6), face_to(0, 6, -3, -11),
+          {'la': 20 + 30 * ease(p * 3), 'ra': 20 + 30 * ease(p * 3), 'hp': -8}, 'terror')
+        light((-3, 5, -6), '#ff2244', 2.8 + math.sin(t * 6) * 0.6, 20)
+        light((0, 8, 8), '#ff7a50', 1.2, 30)
+        if p < 0.7:
+            shot((7, 5.5, 13), (3, 5, 10), (-3, 4.5, -11), (-3, 4.5, -11), p / 0.7, 54)
+        else:
+            shot((-1, 5, -2), (-2.4, 4.8, -7), (-3, 4.5, -11), (-3, 4.6, -11), (p - 0.7) / 0.3, 50)
+            amp = 0.35 + 0.8 * (p - 0.7)
+
     x, y, z = sc.cam['pos']
     sc.cam['pos'] = (x + math.sin(t * 61) * amp, y + math.cos(t * 47) * amp, z)
     sc.cam['roll'] = math.sin(t * 40) * amp * 3
