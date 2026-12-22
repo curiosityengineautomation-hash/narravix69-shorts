@@ -2,541 +2,433 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@800&display=swap" rel="stylesheet">
 <script id="job-meta" type="application/json">
 {
   "format": "short",
   "mode": "3d",
-  "style": "roblox_3d",
-  "title": "Tonight It Takes Your House",
-  "title_lines": ["ONE HOUSE VANISHES", "EVERY NIGHT"],
-  "topic": "In this town, every night, one house disappears until morning. Tonight it's yours, and you're still inside.",
-  "hashtags": ["shorts", "storytime", "animation", "roblox"],
+  "style": "in_this_town_3d",
+  "title": "FRIDAY 6 PM LOCKOUT",
+  "title_lines": ["FRIDAY 6 PM", "LOCKOUT"],
+  "topic": "In this town, a giant siren goes off every Friday at 6 PM—and the last person still outside gets locked out overnight.",
+  "hashtags": ["shorts", "storytime", "animation"],
   "beats": [
-    { "spoken": "In this town, every single night, one house disappears until morning.", "fx": ["impact"], "voice": "narrator", "tone": "mystery" },
-    { "spoken": "Nobody knows how it picks, so every evening the whole street waits and watches.", "fx": ["whoosh"], "voice": "narrator", "tone": "tense" },
-    { "spoken": "Last night it took the bakery. This morning the baker walked out smiling, and he has not stopped smiling since.", "fx": ["pop"], "voice": "narrator", "tone": "mystery" },
-    { "spoken": "Tonight, a glowing red X appears on your front door.", "fx": ["impact"], "voice": "narrator", "tone": "tense" },
-    { "spoken": "You grab your phone to warn everyone, but there is no signal, and the windows will not open.", "fx": ["whoosh"], "voice": "narrator", "tone": "panicked" },
-    { "spoken": "Outside, your neighbors line up across the street holding lanterns. Nobody comes to help.", "fx": ["pop"], "voice": "narrator", "tone": "tense" },
-    { "spoken": "At midnight the floor shakes, and every cup, book, and chair floats up into the air.", "fx": ["impact"], "voice": "narrator", "tone": "panicked" },
-    { "spoken": "Then your whole house lifts off the ground and slips into a glowing hole in the sky.", "fx": ["whoosh", "impact"], "voice": "narrator", "tone": "panicked" },
-    { "spoken": "Up there, every missing house drifts in the dark, all lit, all silent.", "fx": ["pop"], "voice": "narrator", "tone": "mystery" },
-    { "spoken": "You spot the baker pressed against his window, mouthing one thing: do not go back.", "fx": ["impact"], "voice": "narrator", "tone": "tense" },
-    { "spoken": "At sunrise your house drops back onto its lot, and the whole town cheers.", "fx": ["pop"], "voice": "narrator", "tone": "hype" },
-    { "spoken": "Then you glance back, and someone is still inside, waving. They look exactly like you.", "fx": ["impact"], "voice": "narrator", "tone": "twist" }
+    { "spoken": "Every Friday at six PM, a giant siren wails across town.", "fx": ["impact"], "voice": "narrator", "tone": "mystery" },
+    { "spoken": "Everyone sprints for home, because the last person still outside gets locked out all night.", "fx": ["whoosh"], "voice": "narrator", "tone": "tense" },
+    { "spoken": "Steel gates slam shut, street by street, throwing sparks across the road.", "fx": ["impact"], "voice": "narrator", "tone": "panicked" },
+    { "spoken": "I was almost home when my little brother tripped, two blocks behind me.", "fx": ["impact"], "voice": "narrator", "tone": "tense" },
+    { "spoken": "I spun around and ran straight back, as the barriers started to close.", "fx": ["whoosh"], "voice": "narrator", "tone": "tense" },
+    { "spoken": "Then headlights flooded the street. The sweep truck was coming.", "fx": ["whoosh"], "voice": "narrator", "tone": "panicked" },
+    { "spoken": "I scooped him up, and the truck's engine roared behind us.", "fx": ["pop"], "voice": "narrator", "tone": "panicked" },
+    { "spoken": "The barrier was almost shut, so I squeezed through sideways.", "fx": ["whoosh"], "voice": "narrator", "tone": "tense" },
+    { "spoken": "The truck smashed straight through it, right on our heels.", "fx": ["impact"], "voice": "narrator", "tone": "panicked" },
+    { "spoken": "The final gate was dropping, and the clock hit ten seconds.", "fx": ["whoosh"], "voice": "narrator", "tone": "panicked" },
+    { "spoken": "I threw him through and dove under, with one second left.", "fx": ["impact"], "voice": "narrator", "tone": "hype" },
+    { "spoken": "We made it. Then something started pounding on the inside of the wall.", "fx": ["impact"], "voice": "deep", "tone": "twist" }
   ]
 }
 </script>
-<script id="engine3d-scene" type="text/python">
-import math
-import numpy as np
-
-IX, VX = 100.0, 200.0
-SHIRT = ['#e63946', '#2a9d8f', '#f4a261', '#3a86ff', '#ffd166', '#ff70a6', '#80b918', '#6c757d']
-WALLS = ['#e07a5f', '#81b29a', '#f2cc8f', '#6d9dc5', '#c08497', '#a3b18a', '#e9c46a', '#9d8189']
-ROOFS = ['#6b2d2d', '#33415c', '#5e4b3c', '#2d4739']
-CONF = ['#ff4d6d', '#ffd60a', '#4cc9f0', '#80ed99']
-NB = [(-16, 9.5), (-11, 10.0), (-6, 9.2), (6, 9.2), (11, 10.0), (16, 9.5), (-21, 10.2), (21, 10.2)]
-
-def clamp(v):
-    return max(0.0, min(1.0, v))
-
-def ease(v):
-    v = clamp(v)
-    return v * v * (3 - 2 * v)
-
-def mix(a, b, k):
-    return a + (b - a) * k
-
-def mix3(a, b, k):
-    return tuple(mix(a[n], b[n], k) for n in range(3))
-
-def hsh(i):
-    v = math.sin(i * 127.1 + 31.7) * 43758.5453
-    return v - math.floor(v)
-
-def B(sc, pos, size, col, **kw):
-    sc.add(box(pos, size, C(col), **kw))
-
-def FX(sc, pos, size, col, emit=0.9, R=None):
-    sc.add(box(pos, size, C(col), R=R, emit=emit, shade=False, nocast=True))
-
-def face_to(x, z, tx, tz):
-    return math.degrees(math.atan2(tx - x, tz - z))
-
-def house_parts(col, roof, f, bakery=False, figure=False):
-    P = []
-    def a(pos, size, c, mat='plastic', rl=1, emit=0.0, tag=''):
-        P.append((pos, size, c, mat, rl, emit, tag))
-    a((0, 3.5, 0), (9, 7, 8), col, 'wall')
-    a((0, 0.3, 0), (9.5, 0.6, 8.5), '#8d8a84', 'concrete')
-    a((0, 7.5, 0), (10.4, 1, 8.8), roof, 'wood')
-    a((0, 8.5, 0), (8.0, 1, 7.2), roof, 'wood')
-    a((0, 9.5, 0), (5.4, 1, 5.6), roof, 'wood')
-    a((-2.8, 10, -1.5), (1.2, 3, 1.2), '#7b4a3a', 'brick')
-    a((0, 1.7, f * 4.05), (1.9, 3.4, 0.2), '#4b2e1f', 'wood')
-    a((0.6, 1.7, f * 4.2), (0.25, 0.25, 0.15), '#ffd23f')
-    for wx in (-3, 3):
-        a((wx, 4, f * 4.0), (2.5, 2.5, 0.14), '#ffffff')
-        a((wx, 4, f * 4.05), (1.9, 1.9, 0.2), '#ffe8a3', 'plastic', 1, 0.45, 'w')
-        a((wx, 4, f * 4.17), (0.2, 1.9, 0.1), '#ffffff')
-        a((wx, 4, f * 4.17), (1.9, 0.2, 0.1), '#ffffff')
-    a((0, 0.25, f * 5.6), (3.8, 0.5, 2.6), '#a0764b', 'wood')
-    if bakery:
-        for k in range(6):
-            a((-3.75 + k * 1.5, 5.4, f * 5.2), (1.5, 0.3, 2.4), '#e63946' if k % 2 else '#ffffff')
-        a((0, 6.6, f * 4.3), (5.0, 1.2, 0.3), '#7b4a2a', 'wood')
-        a((-1.2, 6.6, f * 4.5), (1.2, 0.7, 0.2), '#e0a458', 'plastic', 3)
-        a((1.2, 6.6, f * 4.5), (1.2, 0.7, 0.2), '#e0a458', 'plastic', 3)
-    if figure:
-        a((3, 3.2, f * 4.3), (0.8, 1.6, 0.2), '#0b0b10')
-        a((3, 4.3, f * 4.3), (0.7, 0.7, 0.2), '#0b0b10')
-    return P
-
-def put_house(sc, x, y, z, f, col, roof, s=1.0, wcol=None, wem=0.45, yaw=0.0, **kw):
-    Pm = M4((x, y, z), rot(yaw, 0, 0))
-    for pos, size, c, mat, rl, emit, tag in house_parts(col, roof, f, **kw):
-        if tag == 'w' and wcol:
-            c, emit = wcol, wem
-        sc.add(box(tuple(v * s for v in pos), tuple(v * s for v in size), C(c), parent=Pm, mat=mat, rl=rl, emit=emit))
-
-def build_world():
-    out = []
-    def S(pos, size, col, mat='plastic', rl=1, emit=0.0, R=None):
-        out.append(box(pos, size, C(col), R=R, mat=mat, rl=rl, emit=emit))
-    def tree(x, z, s=1.0):
-        S((x, 1.5 * s, z), (0.8 * s, 3 * s, 0.8 * s), '#7a4a24', 'wood')
-        S((x, 4.4 * s, z), (3.8 * s, 3.2 * s, 3.8 * s), '#2f7d3c', 'grass', 3)
-        S((x, 6.3 * s, z), (2.4 * s, 1.8 * s, 2.4 * s), '#3a9a4c', 'grass', 3)
-    def house_static(x, z, f, col, roof):
-        for pos, size, c, mat, rl, emit, tag in house_parts(col, roof, f):
-            out.append(box((x + pos[0], pos[1], z + pos[2]), size, C(c), mat=mat, rl=rl, emit=emit))
-    # ---------- the town ----------
-    S((0, -1.7, 0), (400, 1, 300), '#3f7d3a', 'grass', 0)
-    S((0, -0.55, 0), (150, 1, 14), '#2e3138', 'asphalt', 0)
-    for sz in (-1, 1):
-        S((0, -0.45, sz * 9), (150, 1, 4), '#b9bdc6', 'concrete', 0)
-    for x in range(-70, 71, 8):
-        S((x, 0.0, 0), (3.5, 0.04, 0.3), '#ffd23f')
-    for k, x in enumerate((-48, -36, -12, 12, 24, 36, 48)):
-        house_static(x, -15, 1, WALLS[k % 8], ROOFS[k % 4])
-    for k, x in enumerate((-45, -33, -21, -9, 3, 15, 27, 39, 51)):
-        house_static(x, 15, -1, WALLS[(k + 3) % 8], ROOFS[(k + 1) % 4])
-    for x in range(-54, 55, 12):
-        tree(x + 6, -26, 1.0 + 0.2 * hsh(x))
-        tree(x + 3, 26, 0.9 + 0.2 * hsh(x + 5))
-    for x in (-40, -20, 0, 20, 40):
-        for z in (-8.2, 8.2):
-            S((x + (10 if z > 0 else 0), 3.5, z), (0.3, 7, 0.3), '#2b2f3a', rl=2)
-            S((x + (10 if z > 0 else 0), 7.2, z), (1.1, 0.8, 1.1), '#fff3b0', rl=3, emit=0.9)
-    # ---------- living room ----------
-    S((IX, -0.55, 0), (32, 1, 26), '#b08968', 'wood', 0)
-    S((IX, 0.0, 2), (11, 0.08, 8), '#7b2cbf', 'carpet')
-    S((IX, 0.05, 2), (8.5, 0.08, 5.8), '#c77dff', 'carpet')
-    S((IX, 6, -13), (32, 12, 1), '#e9d8a6', 'wall', 0)
-    S((IX - 16, 6, 0), (1, 12, 26), '#dcc98e', 'wall', 0)
-    S((IX + 16, 6, 0), (1, 12, 26), '#dcc98e', 'wall', 0)
-    S((IX, 0.5, -12.4), (31, 1, 0.3), '#ffffff')
-    S((IX + 5, 3.6, -12.35), (4.6, 7.4, 0.3), '#ffffff')
-    S((IX + 5, 3.5, -12.15), (4, 7, 0.3), '#4b2e1f', 'wood')
-    S((IX + 5, 4.8, -11.95), (2, 2.6, 0.15), '#bfe9ff', emit=0.35)
-    S((IX + 3.6, 3.4, -11.9), (0.3, 0.3, 0.2), '#ffd23f')
-    S((IX - 15.4, 5, -2), (0.3, 5.4, 6.4), '#ffffff')
-    S((IX - 15.2, 5, -2), (0.2, 4.8, 5.8), '#7fb8ff', emit=0.4)
-    S((IX - 15.1, 5, -2), (0.15, 0.25, 5.8), '#ffffff')
-    S((IX - 15.1, 5, -2), (0.15, 4.8, 0.25), '#ffffff')
-    S((IX - 8, 1.2, -9), (9, 2.4, 3.4), '#2a9d8f', rl=3)
-    S((IX - 8, 3.0, -10.5), (9, 2.6, 0.8), '#2a9d8f', rl=3)
-    for dx in (-4.6, 4.6):
-        S((IX - 8 + dx, 1.8, -9), (0.8, 3.0, 3.4), '#23867a', rl=3)
-    S((IX - 8, 1.0, -3.5), (5, 0.4, 2.6), '#7a4a24', 'wood')
-    for dx in (-2.2, 2.2):
-        for dz in (-0.9, 0.9):
-            S((IX - 8 + dx, 0.4, -3.5 + dz), (0.3, 0.8, 0.3), '#5a3a1c', 'wood')
-    S((IX - 8, 1.45, -3.5), (1.0, 0.5, 1.0), '#e63946', rl=3)
-    S((IX + 14.4, 1.0, 3), (2.4, 2.0, 8), '#3a2f2a', 'wood')
-    S((IX + 15.0, 3.4, 3), (0.5, 3.6, 6.4), '#0b0b0f', rl=2)
-    S((IX + 14.7, 3.4, 3), (0.1, 3.2, 5.9), '#2f6df0', emit=0.7)
-    S((IX - 1, 4.0, -11.4), (5, 8, 1.2), '#6b4423', 'wood')
-    for k in range(8):
-        S((IX - 2.8 + k * 0.75, 6.5 - (k % 3) * 2.4, -10.7), (0.6, 1.6, 0.4), ['#e63946', '#3a86ff', '#ffd166', '#80b918'][k % 4])
-    S((IX + 11.5, 2.2, -10.5), (0.3, 4.4, 0.3), '#6b4423', 'wood')
-    S((IX + 11.5, 4.8, -10.5), (2.2, 1.6, 2.2), '#ffe8a3', rl=3, emit=0.6)
-    for x, y in ((-12, 7.5), (-6, 9), (13, 8)):
-        S((IX + x, y, -12.3), (3, 2.2, 0.2), '#c9a227')
-        S((IX + x, y, -12.2), (2.5, 1.7, 0.1), ['#7fb8ff', '#ff9a8b', '#b8e0a0'][int(abs(x)) % 3])
-    return out
-
-def ped(sc, pos, yaw, pose, face, j, scale=1.0):
-    character(sc, pos, yaw=yaw, pose=pose, face=face, shirt=SHIRT[j % 8], pants='#2d3142',
-              haircol=['#121212', '#7a3b12', '#d9a441'][j % 3],
-              design=['tee', 'hoodie', 'collar', 'jersey'][j % 4], scale=scale)
-
-def dirt(sc, x, y, z, w=14.0, h=5.0):
-    B(sc, (x, y - 2.3, z), (w, h, w), '#6b4a2e', mat='concrete')
-    B(sc, (x, y + 0.22, z), (w, 0.1, w), '#4f9d45', mat='grass')
-    for k in range(3):
-        B(sc, (x + (k - 1) * w * 0.25, y - 5.4, z + (hsh(k + int(w)) - 0.5) * 3), (1.6, 3.0, 1.6), '#5a3b22', mat='concrete')
-
-def ring(sc, x, y, z, r, col, s=0.5, n=36):
-    for j in range(n):
-        a = j * 6.283 / n
-        FX(sc, (x + math.cos(a) * r, y, z + math.sin(a) * r), (s, s, s), col, 1.0)
-
-def sparks(sc, cx, cy, cz, t, n, spread, col, height):
-    for j in range(n):
-        q = (t * 0.6 + hsh(j)) % 1.0
-        s = 0.45 * (1 - q) + 0.08
-        FX(sc, (cx + (hsh(j + 1) - 0.5) * spread, cy + q * height, cz + (hsh(j + 2) - 0.5) * spread), (s, s, s), col, 0.9)
-
-def dust(sc, x, z, k):
-    if k <= 0 or k >= 1:
-        return
-    for j in range(30):
-        a = j * 0.209
-        d = 3 + k * 16
-        s = 1.6 * (1 - k) + 0.1
-        B(sc, (x + math.cos(a) * d, 0.7 + k * 1.4, z + math.sin(a) * d), (s, s, s), '#b9a98f', rl=3, nocast=True)
-
-def stars(sc, cx, t):
-    for j in range(70):
-        a = hsh(j) * 6.283
-        s = 0.5 + 0.35 * math.sin(t * 3 + j)
-        FX(sc, (cx + math.cos(a) * 120, (hsh(j + 7) - 0.35) * 120, math.sin(a) * 120), (s, s, s), '#ffffff', 1.0)
-
-def build_frame(sc, bi, t, bt, p, dur, state):
-    if 'static' not in state:
-        state['static'] = build_world()
-    sc.static = state['static']
-    i = max(0, min(bi, 11))
-
-    SK = {0: ('#2c3e7a', '#ff9a62', 0.50, 0.55, 0.004), 1: ('#1d2a5c', '#c0645a', 0.45, 0.40, 0.005),
-          2: ('#5a7bd0', '#ffc38a', 0.60, 0.80, 0.003), 3: ('#2a2438', '#4a3a50', 0.55, 0.35, 0.0),
-          4: ('#2a2438', '#4a3a50', 0.55, 0.35, 0.0), 5: ('#05081a', '#1a2250', 0.38, 0.28, 0.004),
-          6: ('#2a2438', '#4a3a50', 0.50, 0.30, 0.0), 7: ('#05081a', '#1a2250', 0.38, 0.28, 0.003),
-          8: ('#08031a', '#3a1470', 0.42, 0.30, 0.002), 9: ('#08031a', '#3a1470', 0.42, 0.30, 0.002),
-          10: ('#4a7fd8', '#ffd1a0', 0.62, 0.85, 0.003), 11: ('#2a0a18', '#d9482b', 0.46, 0.50, 0.006)}
-    top, bot, amb, sun, fogd = SK[i]
-    sc.sky = (C(top), C(bot))
-    sc.ambient = C((amb, amb, amb * 1.1))
-    sc.sun = np.array([-0.4, -1.0, -0.5])
-    if i in (5, 7, 8, 9):
-        sc.suncol = C((sun * 0.7, sun * 0.8, sun * 1.25))
-    else:
-        sc.suncol = C((sun, sun * 0.94, sun * 0.85))
-    sc.fog = C(bot)
-    sc.fogd = fogd
-
-    def shot(a, b, ta, tb, k, fov=55):
-        e = ease(k)
-        sc.cam = dict(pos=mix3(a, b, e), target=mix3(ta, tb, e), fov=fov, roll=0)
-
-    def light(pos, col, power=2.0, r=16.0):
-        sc.lights.append(dict(pos=pos, col=col, I=power, r=r))
-
-    def H(pos, yaw, pose, face):
-        hero(sc, pos, yaw=yaw, pose=pose, face=face)
-
-    amp = 0.0
-    wc, we = None, 0.45
-    if i == 11:
-        wc, we = '#ff3b3b', 0.9
-    elif i == 5:
-        wc, we = '#ffe08a', 0.6
-    if i in (0, 1, 2, 5, 11):
-        put_house(sc, 0, 0, -15, 1, '#6d9dc5', '#33415c', wcol=wc, wem=we)
-    if i in (1, 5, 11):
-        put_house(sc, -24, 0, -15, 1, '#f2cc8f', '#8b3a2b', bakery=True)
-
-    # ============ 0: a house vanishes at dusk ============
-    if i == 0:
-        v = ease((p - 0.4) / 0.35)
-        if 1 - v > 0.02:
-            put_house(sc, -24, 0, -15, 1, '#f2cc8f', '#8b3a2b', s=1 - v, bakery=True)
-        if v > 0:
-            B(sc, (-24, 0.03, -15), (11, 0.08, 10), '#1a1d33')
-            ring(sc, -24, 0.3, -15, 3 + 9 * v, '#bfe9ff', 0.5 * (1 - v) + 0.15)
-            sparks(sc, -24, 1, -15, t * 1.5, 40, 9, '#bfe9ff', 16)
-        light((-24, 8, -8), '#bfe9ff', 0.4 + 2.6 * v, 26)
-        for j, (x, z) in enumerate(NB):
-            sw = math.sin(t * 6 + j)
-            pose = {'la': 10, 'ra': 10, 'lar': 8 + 120 * ease((p - 0.45) * 4), 'rar': 8 + 120 * ease((p - 0.45) * 4)}
-            ped(sc, (x, 0, z), face_to(x, z, -24, -15), pose, 'happy' if p < 0.4 else 'scared', j)
-        H((4, 0, 9.5), face_to(4, 9.5, -24, -15), {'ra': 90 * ease((p - 0.45) * 4), 'la': 5, 'hp': -8},
-          'happy' if p < 0.4 else 'worried')
-        shot((14, 11, 27), (-4, 8, 22), (-22, 5, -12), (-24, 4, -12), p, 58)
-        if p > 0.4:
-            amp = 0.6 * math.exp(-(p - 0.4) * 8)
-
-    # ============ 1: the street waits ============
-    elif i == 1:
-        xb = mix(-46, 0, ease(p * 1.08))
-        FX(sc, (xb, 16, -15), (1.4, 32, 1.4), '#fff3b0', 1.0)
-        FX(sc, (xb, 0.07, -10.5), (8, 0.05, 5), '#fff3b0', 0.9)
-        light((xb, 7, -8), '#fff3b0', 2.6, 24)
-        for j, (x, z) in enumerate(NB):
-            s = math.sin(t * 5 + j)
-            if j % 3 == 0:
-                pose = {'ra': 100 + 8 * s, 'la': 50, 'le': 100}
-            else:
-                pose = {'la': 55, 'ra': 55, 'le': 105, 're': 105, 'lean': 3 * s}
-            ped(sc, (x, 0, z), face_to(x, z, xb, -15), pose, 'worried', j)
-        H((4, 0, 9), face_to(4, 9, xb, -15), {'la': 50, 'ra': 50, 'le': 110, 're': 110}, 'worried')
-        shot((-30, 9, 24), (24, 9, 24), (-14, 5, -6), (14, 5, -6), p, 56)
-        amp = 0.1
-
-    # ============ 2: the baker returns ============
-    elif i == 2:
-        k = ease(p / 0.3)
-        sz = max(0.02, k * (1 + 0.08 * math.sin(k * 3.14)))
-        put_house(sc, -24, 0, -15, 1, '#f2cc8f', '#8b3a2b', s=sz, bakery=True)
-        if p < 0.45:
-            sparks(sc, -24, 1, -15, t * 1.5, 30, 9, '#ffe9a8', 14)
-        u = ease((p - 0.35) / 0.55)
-        if p > 0.3:
-            bx, bz = -24 + 3 * u, -9.5 + 16 * u
-            s = math.sin(t * 5)
-            character(sc, (bx, 0, bz), yaw=0, pose={'ll': 22 * s, 'rl': -22 * s, 'la': -6, 'ra': 6}, face='happy',
-                      shirt='#ffffff', pants='#3a3a4a', haircol='#7a3b12', design='collar')
-            B(sc, (bx, 5.7, bz), (1.9, 0.4, 1.9), '#ffffff', rl=2)
-            B(sc, (bx, 6.5, bz), (1.7, 1.3, 1.7), '#ffffff', rl=3)
-        for j, (x, z) in enumerate(NB):
-            back = 2.5 * ease((p - 0.5) * 2)
-            ped(sc, (x + (back if x > 0 else -back), 0, z + 1.5 * back), face_to(x, z, -22, 0),
-                {'la': 20, 'ra': 20, 'lar': 30 * ease((p - 0.5) * 3)}, 'worried', j)
-        H((0, 0, 9), face_to(0, 9, -22, 0), {'la': 25, 'ra': 25, 'hp': -6}, 'worried')
-        shot((-6, 6, 22), (-16, 5.5, 15), (-24, 5, -10), (-24, 3.2, -2), p, 56)
-        if p < 0.35:
-            amp = 0.2
-
-    # ============ 3: the red X ============
-    elif i == 3:
-        g = ease((p - 0.3) / 0.25)
-        pulse = 1.0 + 0.12 * math.sin(t * 9)
-        if g > 0:
-            FX(sc, (IX + 5, 4.8, -11.8), (3.4 * g * pulse, 0.45, 0.2), '#ff2244', 1.0, R=rot(0, 0, 45))
-            FX(sc, (IX + 5, 4.8, -11.8), (3.4 * g * pulse, 0.45, 0.2), '#ff2244', 1.0, R=rot(0, 0, -45))
-            light((IX + 5, 5, -9), '#ff2244', 3.2 * g, 20)
-        light((IX, 11, 0), '#ffd9a0', 2.2, 40)
-        back = ease((p - 0.35) * 2)
-        H((IX - 1, 0, 3 + 2 * back), face_to(IX - 1, 3, IX + 5, -11), {'la': 20 + 100 * back, 'ra': 20 + 100 * back, 'hp': -10},
-          'happy' if p < 0.3 else ('worried' if p < 0.55 else 'terror'))
-        shot((IX + 11, 7, 13), (IX + 8, 5.5, 8), (IX + 4, 4, -11), (IX + 5, 4.5, -11), p, 54)
-        if p > 0.3:
-            amp = 0.55 * math.exp(-(p - 0.3) * 7)
-
-    # ============ 4: no signal, windows sealed ============
-    elif i == 4:
-        u = ease(p / 0.45)
-        hx = mix(IX + 2, IX - 13.0, u)
-        s = math.sin(t * 14)
-        if p < 0.45:
-            pose = {'ll': 40 * s, 'rl': -40 * s, 'la': 80, 'ra': 80, 'lar': 15, 'rar': 15, 'lean': 8}
-            face = 'worried'
-        else:
-            pose = {'la': 90 + 25 * s, 'ra': 90 - 25 * s, 'lean': 6, 'hp': -6}
-            face = 'shout'
-        H((hx, 0, -2), face_to(hx, -2, IX - 15, -2), pose, face)
-        fl = 0.5 + 0.5 * math.sin(t * 14)
-        for k in range(5):
-            FX(sc, (IX - 14.9, 3 + k * 1.0, -2), (0.25, 0.3, 6.0), '#ff3355', 0.4 + 0.6 * fl if p > 0.45 else 0.2)
-        # no-signal icon above the hero
-        for k in range(4):
-            FX(sc, (hx + 0.9 - 1.5 + k * 0.6, 7.2 + 0.25 * k, -2), (0.4, 0.5 + 0.45 * k, 0.2), '#ffffff', 0.7)
-        if int(t * 4) % 2 == 0:
-            FX(sc, (hx + 1.8, 7.9, -2), (1.8, 0.28, 0.2), '#ff2244', 1.0, R=rot(0, 0, 45))
-            FX(sc, (hx + 1.8, 7.9, -2), (1.8, 0.28, 0.2), '#ff2244', 1.0, R=rot(0, 0, -45))
-        light((IX, 11, 0), '#ffd9a0', 2.0, 40)
-        light((IX - 14, 5, -2), '#ff3355', 1.0 + 2.0 * fl * (1 if p > 0.45 else 0), 16)
-        shot((IX + 4, 8, 14), (IX - 2, 7, 10), (IX - 8, 3.5, -2), (IX - 11, 3.5, -2), p, 56)
-        if p > 0.45:
-            amp = 0.15 + 0.3 * max(0, s)
-
-    # ============ 5: neighbors with lanterns ============
-    elif i == 5:
-        pu = 0.6 + 0.4 * math.sin(t * 6)
-        for x in range(-6, 7, 3):
-            FX(sc, (x, 2.5, -6.5), (0.25, 5.0, 0.25), '#ff3355', 0.4 + 0.5 * pu)
-        for z in (-9.5, -12.5, -15.5, -18.5):
-            for x in (-6, 6):
-                FX(sc, (x, 2.5, z), (0.25, 5.0, 0.25), '#ff3355', 0.3 + 0.4 * pu)
-        FX(sc, (0, 5.0, -6.5), (12.5, 0.2, 0.2), '#ff3355', 1.0)
-        s = math.sin(t * 13)
-        H((0, 0, -8.3), 0, {'la': 90 + 22 * s, 'ra': 90 - 22 * s, 'lean': 8}, 'shout')
-        if s > 0.7:
-            for j in range(10):
-                a = j * 0.628
-                FX(sc, (math.cos(a) * 1.6, 3.5 + math.sin(a) * 1.6, -6.5), (0.3, 0.3, 0.3), '#ffb3c0', 1.0)
-        for j, x in enumerate(range(-21, 22, 6)):
-            z = 9.0
-            ped(sc, (x, 0, z), face_to(x, z, 0, -8), {'la': 4, 'ra': 62, 'hp': 18 * ease((p - 0.6) * 3) * (j % 2)}, 'neutral', j)
-            FX(sc, (x + 1.1, 2.3, z - 0.4), (0.45, 0.65, 0.45), '#ffb347', 1.0)
-            if j % 3 == 0:
-                light((x, 3, z), '#ffb347', 1.4, 12)
-        light((0, 6, -4), '#ff3355', 1.6 + pu, 18)
-        shot((-12, 8, 27), (10, 7, 23), (0, 4, -6), (0, 4.5, -6), p, 56)
-        amp = 0.05
-
-    # ============ 6: the room shakes, everything floats ============
-    elif i == 6:
-        up = ease(p * 1.3)
-        for j in range(12):
-            a = j * 0.52 + t * 0.4
-            r = 3 + 6 * hsh(j)
-            col = ['#e63946', '#3a86ff', '#ffd166', '#80b918', '#ffffff', '#c77dff'][j % 6]
-            sz = (0.8 + hsh(j + 3), 0.7 + 0.6 * hsh(j + 4), 0.8 + hsh(j + 5))
-            B(sc, (IX + math.cos(a) * r, 1.0 + up * (3 + 7 * hsh(j + 6)), 2 + math.sin(a) * r * 0.6), sz, col,
-              R=rot(t * 60 + j * 40, t * 45 + j * 20, t * 30), rl=2)
-        for k in range(7):
-            FX(sc, (IX - 10 + k * 3.2, 6.5, -12.2), (0.18, 2.5 + 5 * hsh(k), 0.1), '#ffffff', 0.6 + 0.4 * math.sin(t * 8 + k),
-               R=rot(0, 0, (hsh(k + 9) - 0.5) * 80))
-        s = math.sin(t * 20)
-        H((IX + 0.3 * s, 0.2 + 1.8 * up, 3), 0, {'la': 150, 'ra': 150, 'le': 100, 're': 100, 'lean': 14, 'hp': 10}, 'terror')
-        light((IX, 11, 0), '#ffd9a0', 1.2 + 1.4 * (1 if hsh(int(t * 10)) > 0.5 else 0), 40)
-        light((IX, 6, 4), '#bfe9ff', 1.5 * up, 22)
-        shot((IX - 12, 6, 15), (IX + 8, 6, 13), (IX, 3, 0), (IX, 5, 0), p, 58)
-        amp = 0.35 + 0.5 * p
-
-    # ============ 7: the house is lifted into the sky ============
-    elif i == 7:
-        yh = 70 * ease((p - 0.1) / 0.85)
-        put_house(sc, 0, yh, -15, 1, '#6d9dc5', '#33415c', yaw=3 * math.sin(t * 3), wcol='#ffe08a', wem=0.6)
-        dirt(sc, 0, yh, -15, 12.0, 5.0)
-        B(sc, (0, 0.03, -15), (14, 0.08, 14), '#0d0d16')
-        ring(sc, 0, 0.3, -15, 7.5, '#9ec1ff', 0.5, 30)
-        for k in range(8):
-            a = k * 0.785 + t * 0.5
-            FX(sc, (math.cos(a) * 8, 35, -15 + math.sin(a) * 8), (0.35, 70, 0.35), '#9ec1ff', 0.9)
-        for k in range(14):
-            q = (t * 0.5 + hsh(k)) % 1
-            B(sc, (math.cos(k) * 6 * (1 - 0.5 * q), 0.5 + q * yh * 0.9, -15 + math.sin(k * 2.1) * 6 * (1 - 0.5 * q)),
-              (0.6, 0.6, 0.6), '#6b4a2e', R=rot(t * 90 + k * 30, 0, t * 70), nocast=True)
-        ring(sc, 0, 96, -15, 16 + 2 * math.sin(t * 3), '#c8dcff', 1.6, 40)
-        ring(sc, 0, 96, -15, 9, '#ffffff', 1.0, 30)
-        light((0, yh + 6, -8), '#9ec1ff', 3.0, 30)
-        s = math.sin(t * 14)
-        H((0, yh + 0.5, -9.0), 0, {'la': 150 + 12 * s, 'ra': 150 - 12 * s, 'lean': 6}, 'terror')
-        for j in range(8):
-            x = -21 + 6 * j
-            ped(sc, (x, 0, 9), 180, {'la': 150 if j % 3 == 0 else 6, 'le': 130 if j % 3 == 0 else 0, 'ra': 6, 'hp': -30},
-                'scared', j)
-        sc.cam = dict(pos=(22, 6 + yh * 0.5, 26), target=(0, 8 + yh * 0.9, -12), fov=60, roll=0)
-        amp = 0.25 + 0.4 * ease(p * 3) * (1 - p)
-
-    # ============ 8: the void of missing houses ============
-    elif i == 8:
-        bob = math.sin(t * 1.2) * 0.5
-        put_house(sc, VX, bob, 0, 1, '#6d9dc5', '#33415c', wcol='#ffe08a', wem=0.7)
-        dirt(sc, VX, bob, 0, 14.0, 5.0)
-        for j in range(8):
-            a = j * 0.785 + t * 0.07
-            r = 36 + (j % 3) * 8
-            hx, hz = VX + math.cos(a) * r, math.sin(a) * r - 6
-            hy = -5 + (j % 4) * 5 + math.sin(t * 0.8 + j) * 1.5
-            put_house(sc, hx, hy, hz, 1, WALLS[j], ROOFS[j % 4], yaw=face_to(hx, hz, VX, 0), wcol='#ffe08a', wem=0.75,
-                      figure=(j % 2 == 0))
-            dirt(sc, hx, hy, hz, 11.0, 4.5)
-        for j in range(12):
-            a = j * 0.52 + t * 0.15
-            B(sc, (VX + math.cos(a) * 22, 10 * math.sin(j * 1.3) + math.sin(t + j), math.sin(a) * 22 - 4),
-              (1.2 + hsh(j), 1.0, 1.2), '#5a3b22', R=rot(t * 20 + j * 30, 0, t * 15), mat='concrete')
-        stars(sc, VX, t)
-        look = 18 * math.sin(t * 0.9)
-        H((VX, 0.55 + bob, 5.6), look, {'la': 10, 'ra': 10, 'hp': 6}, 'terror' if p < 0.5 else 'worried')
-        light((VX, 6, 10), '#ffd08a', 2.2, 24)
-        light((VX - 22, 8, 12), '#9d4edd', 2.6, 40)
-        a = -0.55 + 0.9 * p
-        shot((VX + 22 * math.sin(a), 9, 22 * math.cos(a)), (VX + 22 * math.sin(a + 0.2), 10, 22 * math.cos(a + 0.2)),
-             (VX, 7, 0), (VX, 8, 0), 0.5, 58)
-        amp = 0.1
-
-    # ============ 9: the baker in the window ============
-    elif i == 9:
-        bob = math.sin(t * 1.3) * 0.3
-        put_house(sc, VX, bob, 0, 1, '#f2cc8f', '#8b3a2b', wcol='#fff0b0', wem=0.9, bakery=True)
-        dirt(sc, VX, bob, 0, 18.0, 5.0)
-        s = math.sin(t * 9)
-        character(sc, (VX - 3, 0.25 + bob, 4.6), yaw=0,
-                  pose={'la': 120, 'ra': 120, 'lar': 20 + 35 * s, 'rar': 20 - 35 * s, 'lean': 4},
-                  face='terror', shirt='#ffffff', pants='#3a3a4a', haircol='#7a3b12', design='collar')
-        B(sc, (VX - 3, 5.9 + bob, 4.6), (1.9, 0.4, 1.9), '#ffffff', rl=2)
-        B(sc, (VX - 3, 6.7 + bob, 4.6), (1.7, 1.3, 1.7), '#ffffff', rl=3)
-        if int(t * 5) % 2 == 0:
-            FX(sc, (VX - 3, 10.2, 5), (0.7, 2.2, 0.4), '#ff3355', 1.0)
-            FX(sc, (VX - 3, 8.2, 5), (0.7, 0.7, 0.4), '#ff3355', 1.0)
-        FX(sc, (VX + 4, 8.5, 5.4), (3.4, 0.4, 0.2), '#ff3355', 0.9, R=rot(0, 0, 45))
-        FX(sc, (VX + 4, 8.5, 5.4), (3.4, 0.4, 0.2), '#ff3355', 0.9, R=rot(0, 0, -45))
-        B(sc, (VX + 1.5, -1.5 + bob, 15), (6, 3, 6), '#6b4a2e', mat='concrete')
-        B(sc, (VX + 1.5, 0.05 + bob, 15), (6, 0.1, 6), '#4f9d45', mat='grass')
-        H((VX + 1.5, 0.1 + bob, 15), face_to(VX + 1.5, 15, VX - 3, 4.6), {'la': 8, 'ra': 8, 'hp': -4}, 'worried')
-        for j in range(5):
-            a = j * 1.1
-            hx, hz = VX + math.cos(a) * 40, -20 + math.sin(a) * 14
-            put_house(sc, hx, -3 + 4 * hsh(j), hz, 1, WALLS[j], ROOFS[j % 4], yaw=face_to(hx, hz, VX, 0), wcol='#ffe08a', wem=0.6)
-        stars(sc, VX, t)
-        light((VX - 3, 5, 8), '#fff0b0', 2.8, 18)
-        light((VX + 6, 6, 18), '#9d4edd', 1.8, 30)
-        shot((VX + 5, 6, 19), (VX + 1.5, 5.5, 14), (VX - 2, 4.5, 4), (VX - 3, 4.8, 4), p, 55)
-        amp = 0.3 * math.exp(-bt * 5) + 0.05
-
-    # ============ 10: sunrise, the house returns ============
-    elif i == 10:
-        yh = 70 * (1 - ease(p / 0.4))
-        put_house(sc, 0, yh, -15, 1, '#6d9dc5', '#33415c')
-        if yh > 0.3:
-            dirt(sc, 0, yh, -15, 12.0, 5.0)
-        if p > 0.4:
-            dust(sc, 0, -15, (p - 0.4) / 0.35)
-            B(sc, (0, 0.03, -15), (12, 0.08, 12), '#4f9d45', mat='grass')
-        if p < 0.4:
-            H((0, yh + 0.5, -9.0), 0, {'la': 150, 'ra': 150, 'lean': 4}, 'terror')
-        else:
-            u = ease((p - 0.55) / 0.4)
-            s = math.sin(t * 9)
-            z = mix(-9.0, 3.0, u)
-            moving = 0.55 < p < 0.95
-            H((0, 0.5 * (1 - ease(u * 4)), z), 0,
-              {'ll': 30 * s if moving else 0, 'rl': -30 * s if moving else 0, 'lar': 150, 'rar': 150 - 15 * s}, 'happy')
-        for j, (x, z) in enumerate(NB):
-            if p < 0.4:
-                ped(sc, (x, 0, z), face_to(x, z, 0, -15), {'la': 40, 'ra': 40, 'hp': -30}, 'worried', j)
-            else:
-                jmp = abs(math.sin(t * 7 + j)) * 0.9
-                ped(sc, (x, jmp, z), face_to(x, z, 0, -10),
-                    {'lar': 150 + 15 * math.sin(t * 9 + j), 'rar': 150 - 15 * math.sin(t * 9 + j)}, 'happy', j)
-        if p > 0.45:
-            for j in range(60):
-                q = (t * 0.4 + hsh(j)) % 1
-                FX(sc, (-12 + 24 * hsh(j + 1), 16 * (1 - q), -6 + 20 * hsh(j + 2)), (0.3, 0.12, 0.2), CONF[j % 4], 0.5,
-                   R=rot(t * 200 + j * 20, j * 31, t * 90))
-        light((0, 12, 4), '#ffd9a0', 1.8, 40)
-        sc.cam = dict(pos=(-14, 8, 22), target=(0, 5 + yh * 0.45, -8), fov=56, roll=0)
-        if p > 0.4:
-            amp = 0.9 * math.exp(-(p - 0.4) * 9)
-
-    # ============ 11: someone is still inside ============
-    else:
-        for j, (x, z) in enumerate(NB):
-            ped(sc, (x, 0, z), face_to(x, z, 0, 6), {'la': 3, 'ra': 3}, 'happy', j)
-        pulse = 1.0 + 0.1 * math.sin(t * 8)
-        FX(sc, (0, 2.4, -10.75), (2.6 * pulse, 0.35, 0.15), '#ff2244', 1.0, R=rot(0, 0, 45))
-        FX(sc, (0, 2.4, -10.75), (2.6 * pulse, 0.35, 0.15), '#ff2244', 1.0, R=rot(0, 0, -45))
-        character(sc, (-3, 3.0, -10.4), yaw=0, pose={'ra': 160 + 18 * math.sin(t * 8), 'la': 5}, face='happy',
-                  shirt='#111827', pants='#1f2937', haircol='#121212', design='hoodie', scale=0.6)
-        H((0, 0, 6), face_to(0, 6, -3, -11),
-          {'la': 20 + 30 * ease(p * 3), 'ra': 20 + 30 * ease(p * 3), 'hp': -8}, 'terror')
-        light((-3, 5, -6), '#ff2244', 2.8 + math.sin(t * 6) * 0.6, 20)
-        light((0, 8, 8), '#ff7a50', 1.2, 30)
-        if p < 0.7:
-            shot((7, 5.5, 13), (3, 5, 10), (-3, 4.5, -11), (-3, 4.5, -11), p / 0.7, 54)
-        else:
-            shot((-1, 5, -2), (-2.4, 4.8, -7), (-3, 4.5, -11), (-3, 4.6, -11), (p - 0.7) / 0.3, 50)
-            amp = 0.35 + 0.8 * (p - 0.7)
-
-    x, y, z = sc.cam['pos']
-    sc.cam['pos'] = (x + math.sin(t * 61) * amp, y + math.cos(t * 47) * amp, z)
-    sc.cam['roll'] = math.sin(t * 40) * amp * 3
-</script>
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+canvas{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.o{position:absolute;left:40px;width:1000px;text-align:center;color:#fff;font-family:Anton,Impact,sans-serif;text-transform:uppercase;-webkit-text-stroke:14px #000;paint-order:stroke fill;text-shadow:0 10px 0 rgba(0,0,0,.45);z-index:2}
+#title{top:150px;font-size:118px;line-height:1.15}
+#title div+div{color:#ffe13b}
+#caption{bottom:380px;font-size:86px}
+#end{top:290px;font-size:82px;color:#ffe13b;display:none}
+</style>
 </head>
-<body></body>
+<body>
+<div id="title" class="o"></div><div id="caption" class="o"></div><div id="end" class="o">FOLLOW FOR PART 2</div>
+<script>
+const META=JSON.parse(document.getElementById('job-meta').textContent);
+const PI=Math.PI;
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+R.setSize(1080,1920,false);document.body.appendChild(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xffc27a);scene.fog=new THREE.Fog(0xffc27a,90,260);
+const camera=new THREE.PerspectiveCamera(60,1080/1920,.1,700);
+const amb=new THREE.AmbientLight(0xffffff,.6),hemi=new THREE.HemisphereLight(0xffffff,0x5a7a4a,.4),sun=new THREE.DirectionalLight(0xffe0b0,.7);
+sun.position.set(-30,60,40);scene.add(amb,hemi,sun);
+const redP=new THREE.PointLight(0xff2a2a,0,80);scene.add(redP);
+const truckL=new THREE.PointLight(0xfff2c0,0,55);scene.add(truckL);
+const look=new THREE.Vector3(0,3,40);
+
+/* ---------- helpers ---------- */
+const clamp=v=>Math.max(0,Math.min(1,v));
+const ease=v=>{v=clamp(v);return v*v*(3-2*v)};
+const elastic=x=>{x=clamp(x);if(x===0||x===1)return x;return Math.pow(2,-9*x)*Math.sin((x*10-.75)*(2*PI/3))+1};
+const mix=(a,b,k)=>a+(b-a)*k;
+const mix3=(a,b,k)=>[mix(a[0],b[0],k),mix(a[1],b[1],k),mix(a[2],b[2],k)];
+const hash=i=>{const s=Math.sin(i*127.1+11.7)*43758.5453;return s-Math.floor(s)};
+const kf=(s,A)=>{if(s<=A[0][0])return A[0][1];for(let k=1;k<A.length;k++)if(s<=A[k][0]){const q=(s-A[k-1][0])/(A[k][0]-A[k-1][0]);return mix(A[k-1][1],A[k][1],q)}return A[A.length-1][1]};
+const mat=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
+const bas=(c,o)=>new THREE.MeshBasicMaterial(Object.assign({color:c},o||{}));
+function put3(m,x,y,z,p){m.position.set(x||0,y||0,z||0);(p||scene).add(m);return m}
+const box=(w,h,d,c,x,y,z,p)=>put3(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='object'?c:mat(c)),x,y,z,p);
+const cyl=(rt,rb,h,c,x,y,z,p,seg)=>put3(new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||14),typeof c==='object'?c:mat(c)),x,y,z,p);
+const cone=(r,h,c,x,y,z,p,seg)=>put3(new THREE.Mesh(new THREE.ConeGeometry(r,h,seg||7),typeof c==='object'?c:mat(c)),x,y,z,p);
+const sph=(r,c,x,y,z,p)=>put3(new THREE.Mesh(new THREE.SphereGeometry(r,12,10),typeof c==='object'?c:mat(c)),x,y,z,p);
+function group(x,y,z,p){const g=new THREE.Group();g.position.set(x||0,y||0,z||0);(p||scene).add(g);return g}
+function canvasTex(draw,w,h){const c=document.createElement('canvas');c.width=w||256;c.height=h||256;draw(c.getContext('2d'));return new THREE.CanvasTexture(c)}
+
+/* ---------- faces ---------- */
+function face(T){return canvasTex(g=>{
+ g.fillStyle='#f6c795';g.fillRect(0,0,256,256);g.lineCap=g.lineJoin='round';const K='#2b2118';
+ const dot=(x,y,r,c)=>{g.fillStyle=c||K;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+ const ln=(w,pts,c)=>{g.strokeStyle=c||K;g.lineWidth=w;g.beginPath();pts.forEach((q,k)=>k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()};
+ const arc=(x,y,r,a,b,w,c)=>{g.strokeStyle=c||K;g.lineWidth=w;g.beginPath();g.arc(x,y,r,a,b);g.stroke()};
+ const mouth=(cx,cy,rx,ry)=>{g.fillStyle='#5a1a1a';g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,7);g.fill()};
+ const eyes=r=>{dot(78,104,r);dot(178,104,r)};
+ const wide=r=>{[78,178].forEach(x=>{dot(x,100,r,'#fff');arc(x,100,r,0,7,6);dot(x,104,r*.28)})};
+ if(T==='calm'){eyes(14);ln(10,[[100,178],[156,178]])}
+ if(T==='happy'){eyes(14);arc(128,128,60,.3,2.84,12)}
+ if(T==='grin'){eyes(14);g.fillStyle='#5a1a1a';g.beginPath();g.arc(128,140,56,0,PI);g.closePath();g.fill();g.fillStyle='#fff';g.fillRect(84,142,88,16)}
+ if(T==='relief'){arc(78,116,22,PI*1.1,PI*1.9,10);arc(178,116,22,PI*1.1,PI*1.9,10);arc(128,150,52,.4,2.74,11)}
+ if(T==='worried'){eyes(14);ln(9,[[50,92],[104,70]]);ln(9,[[152,70],[206,92]]);ln(10,[[96,188],[116,176],[140,188],[160,178]])}
+ if(T==='scared'){wide(30);ln(9,[[48,52],[104,36]]);ln(9,[[152,36],[208,52]]);ln(10,[[84,184],[106,170],[128,186],[150,170],[172,184]]);dot(228,72,12,'#6ad7ff')}
+ if(T==='terror'){wide(38);ln(10,[[44,40],[108,22]]);ln(10,[[148,22],[212,40]]);mouth(128,194,36,46);dot(230,76,13,'#6ad7ff')}
+ if(T==='determined'){eyes(13);ln(13,[[50,70],[106,92]]);ln(13,[[150,92],[206,70]]);ln(12,[[92,184],[164,184]])}
+ if(T==='shout'){dot(78,112,13);dot(178,112,13);ln(13,[[46,74],[108,98]]);ln(13,[[210,74],[148,98]]);mouth(128,184,44,40);g.fillStyle='#fff';g.fillRect(96,148,64,12)}
+ if(T==='tears'){dot(78,112,14);dot(178,112,14);ln(9,[[52,92],[102,72]]);ln(9,[[154,72],[204,92]]);ln(16,[[78,130],[70,216]],'#5cc8ff');ln(16,[[178,130],[186,216]],'#5cc8ff');mouth(128,192,24,18)}
+})}
+const FACES={};['calm','happy','grin','relief','worried','scared','terror','determined','shout','tears'].forEach(k=>FACES[k]=face(k));
+
+/* ---------- badges ---------- */
+const bcache={};
+function badgeTex(text,bg){const k=text+'|'+bg;if(bcache[k])return bcache[k];
+ return bcache[k]=canvasTex(g=>{g.fillStyle='#fff';g.beginPath();g.arc(128,128,122,0,7);g.fill();g.fillStyle=bg;g.beginPath();g.arc(128,128,106,0,7);g.fill();
+  g.textAlign='center';g.textBaseline='middle';g.font='900 140px Arial Black,Arial';g.lineWidth=14;g.strokeStyle='rgba(0,0,0,.35)';g.strokeText(text,128,140);g.fillStyle='#fff';g.fillText(text,128,140)})}
+const cdCanvas=document.createElement('canvas');cdCanvas.width=cdCanvas.height=256;const cdTex=new THREE.CanvasTexture(cdCanvas);let cdLast='';
+function setCD(n){const k=String(n);if(k===cdLast)return;cdLast=k;const g=cdCanvas.getContext('2d');g.clearRect(0,0,256,256);g.fillStyle='#fff';g.beginPath();g.arc(128,128,122,0,7);g.fill();
+ g.fillStyle=n<=3?'#e63946':'#1d3557';g.beginPath();g.arc(128,128,106,0,7);g.fill();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='900 '+(k.length>1?110:140)+'px Arial Black,Arial';g.fillText(k,128,140);cdTex.needsUpdate=true}
+const clkCanvas=document.createElement('canvas');clkCanvas.width=512;clkCanvas.height=160;const clkTex=new THREE.CanvasTexture(clkCanvas);let clkLast='';
+function setClock(str,col){const k=str+col;if(k===clkLast)return;clkLast=k;const g=clkCanvas.getContext('2d');g.fillStyle='#10131a';g.fillRect(0,0,512,160);g.strokeStyle='#ff2a2a';g.lineWidth=10;g.strokeRect(5,5,502,150);
+ g.fillStyle=col;g.font='900 100px Arial Black,Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(str,256,88);clkTex.needsUpdate=true}
+const dotTex=canvasTex(g=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)},64,64);
+
+/* ---------- characters ---------- */
+function makeChar(o){
+ const g=group(),root=group(0,0,0,g),skin=mat(0xf6c795),front=new THREE.MeshLambertMaterial({map:FACES.calm});
+ box(2,2.2,1.2,o.shirt,0,3.1,0,root);box(2.04,.3,1.24,0x333344,0,2.25,0,root);
+ const head=group(0,4.2,0,root);
+ box(1.9,1.9,1.9,[skin,skin,skin,skin,front,skin],0,.95,0,head);
+ box(2,.55,2,o.hair,0,1.95,0,head);box(2,1.4,.4,o.hair,0,1.2,-.8,head);box(.2,.9,.6,o.hair,-.96,1.4,-.1,head);box(.2,.9,.6,o.hair,.96,1.4,-.1,head);
+ if(o.band){box(2.04,.32,2.04,o.band,0,1.45,0,head);box(.6,.5,.2,o.band,-1.0,1.2,-.9,head)}
+ if(o.cap){box(2.06,.6,2.06,o.cap,0,2.0,0,head);box(1.9,.14,1,o.cap,0,1.78,1.3,head)}
+ if(o.pack)box(1.5,1.7,.7,o.pack,0,3.2,-.95,root);
+ const arm=s=>{const a=group(s*1.42,4.1,0,root);box(.78,2,.78,o.shirt,0,-1,0,a);box(.8,.6,.8,skin,0,-2.15,0,a);return a};
+ const leg=s=>{const l=group(s*.5,2.15,0,root);box(.95,1.7,.95,o.pants,0,-.85,0,l);box(1.02,.45,1.3,0x3b3b4f,0,-1.95,.18,l);return l};
+ const sh=new THREE.Mesh(new THREE.CircleGeometry(1.5,16),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.28,depthWrite:false}));sh.rotation.x=-PI/2;sh.position.y=.08;g.add(sh);
+ const badge=new THREE.Sprite(new THREE.SpriteMaterial({map:badgeTex('!','#e63946'),depthWrite:false}));badge.position.y=8.2;badge.scale.set(3.2,3.2,1);g.add(badge);
+ const sweat=[0,1,2].map(()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.2,6,6),bas(0x6ad7ff));m.visible=false;head.add(m);return m});
+ g.visible=false;g.scale.setScalar(o.s);
+ return {g,root,head,front,badge,sweat,aL:arm(-1),aR:arm(1),lL:leg(-1),lR:leg(1),base:o.s,ph:0,st:{vis:false}};
+}
+function pose(c,m,t,wp,fc,u,hy){
+ const sn=Math.sin(wp),sl=Math.sin(t*3.2+c.ph),s9=Math.sin(t*9+c.ph);
+ [c.aL,c.aR,c.lL,c.lR].forEach(o=>o.rotation.set(0,0,0));c.head.rotation.set(0,0,0);c.root.rotation.set(0,0,0);c.root.position.set(0,0,0);
+ c.front.map=FACES[fc||'calm'];
+ switch(m){
+ case 'run':c.lL.rotation.x=sn*1.1;c.lR.rotation.x=-sn*1.1;c.aL.rotation.x=-sn*1.2;c.aR.rotation.x=sn*1.2;c.root.position.y=Math.abs(sn)*.35;c.root.rotation.x=.22;break;
+ case 'carry':c.lL.rotation.x=sn*.9;c.lR.rotation.x=-sn*.9;c.aL.rotation.x=-1.15;c.aR.rotation.x=-1.15;c.aL.rotation.z=.4;c.aR.rotation.z=-.4;c.root.position.y=Math.abs(sn)*.22;c.root.rotation.x=-.1;break;
+ case 'squeeze':c.lL.rotation.x=sn*.7;c.lR.rotation.x=-sn*.7;c.aL.rotation.x=-1.2;c.aR.rotation.x=-1.2;c.aL.rotation.z=.4;c.aR.rotation.z=-.4;c.root.rotation.z=.3;c.root.rotation.x=.1;break;
+ case 'stun':c.head.rotation.x=-.4;c.aL.rotation.z=-.3;c.aR.rotation.z=.3;c.root.position.y=.05*Math.abs(sl);c.lL.rotation.x=.1;c.lR.rotation.x=-.1;break;
+ case 'chat':c.aR.rotation.z=2.5+Math.sin(t*12+c.ph)*.35;c.aL.rotation.z=-.1;c.head.rotation.z=.1;c.root.position.y=.05*Math.abs(sl);break;
+ case 'trip':c.root.rotation.x=.9*u;c.aL.rotation.x=-2.6*u;c.aR.rotation.x=-2.6*u;c.aL.rotation.z=-.5*u;c.aR.rotation.z=.5*u;c.lL.rotation.x=u;c.lR.rotation.x=-.4*u;c.root.position.y=Math.sin(u*PI)*.9;break;
+ case 'sit':c.root.position.y=-2.05;c.lL.rotation.x=-1.5;c.lR.rotation.x=-1.5;c.aL.rotation.x=.55;c.aR.rotation.x=.55;c.aL.rotation.z=-.3;c.aR.rotation.z=.3;c.head.rotation.x=-.12;break;
+ case 'kneel':c.root.position.y=-.9;c.root.rotation.x=.3;c.lL.rotation.x=-1.0;c.lR.rotation.x=.6;c.aL.rotation.x=-1.0;c.aR.rotation.x=-1.0;c.head.rotation.x=.15;break;
+ case 'scoop':c.root.position.y=-.9*(1-u);c.root.rotation.x=.3*(1-u)-.1*u;c.lL.rotation.x=-1.0*(1-u);c.lR.rotation.x=.6*(1-u);c.aL.rotation.x=-1.1;c.aR.rotation.x=-1.1;c.aL.rotation.z=.4*u;c.aR.rotation.z=-.4*u;break;
+ case 'carried':c.aL.rotation.z=-1.9;c.aR.rotation.z=1.9;c.aL.rotation.x=-.5;c.aR.rotation.x=-.5;c.lL.rotation.x=.5*s9;c.lR.rotation.x=-.5*s9;c.head.rotation.x=-.1;break;
+ case 'throw':c.root.rotation.x=-.25;c.aL.rotation.x=-2.8;c.aR.rotation.x=-2.8;c.lL.rotation.x=.9*sn;c.lR.rotation.x=-.9*sn;break;
+ case 'thrown':c.aL.rotation.z=-2.4;c.aR.rotation.z=2.4;c.lL.rotation.z=-.5;c.lR.rotation.z=.5;c.root.rotation.x=-.4;break;
+ case 'dive':{const e=ease(u/.45);c.root.rotation.x=mix(.2,-1.38,e);c.lL.rotation.x=mix(sn,-.2,e);c.lR.rotation.x=mix(-sn,-.1,e);c.aL.rotation.x=mix(-sn*1.2,-.4,e);c.aR.rotation.x=mix(sn*1.2,-.4,e);c.aL.rotation.z=-.3*e;c.aR.rotation.z=.3*e;break}
+ case 'cower':c.root.rotation.x=.35;c.head.rotation.x=.55;c.aL.rotation.x=-2.5;c.aR.rotation.x=-2.5;c.aL.rotation.z=.4;c.aR.rotation.z=-.4;c.root.position.y=-.35;c.root.position.x=Math.sin(t*50)*.05;break;
+ default:c.aL.rotation.z=-.1-.04*sl;c.aR.rotation.z=.1+.04*sl;c.root.position.y=.05*Math.abs(sl);c.head.rotation.y=.2*Math.sin(t*1.7+c.ph);
+ }
+ c.head.rotation.y+=hy||0;
+}
+function put(c,x,y,z,yaw,mode,fc,badge,bg,ex){c.st=Object.assign({vis:true,x:x,y:y,z:z,yaw:yaw,mode:mode,face:fc,badge:badge,bg:bg,u:0,hy:0,sk:1,sweat:0},ex||{})}
+function applyChar(c,t){const s=c.st;if(!s.vis){c.g.visible=false;return}
+ c.g.visible=true;c.g.position.set(s.x,s.y,s.z);c.g.rotation.y=s.yaw;c.g.scale.setScalar(c.base*s.sk);
+ pose(c,s.mode,t,s.wp!==undefined?s.wp:t*14+c.ph,s.face,s.u,s.hy);
+ if(s.badge){c.badge.visible=true;c.badge.material.map=s.badge==='CD'?cdTex:badgeTex(s.badge,s.bg||'#e63946');const pl=1+.08*Math.sin(t*8+c.ph);c.badge.scale.set(3.2*pl,3.2*pl,1);c.badge.position.y=8.2+.25*Math.sin(t*3+c.ph)}else c.badge.visible=false;
+ c.sweat.forEach((m,k)=>{m.visible=!!s.sweat;const q=(t*1.4+k/3)%1;m.position.set((k-1)*.9,1.7-q*1.6,1);m.scale.set(1-q*.4,1.5-q*.5,1-q*.4)});
+}
+const SH=[0xe63946,0x2a9d8f,0xf4a261,0x3a86ff,0xffd166,0xff70a6,0x80b918,0x8d99ae];
+const CIT=[[-2.8,66,56,-1],[2.6,62,48,1],[-4.5,60,32,-1],[4.4,64,16,1],[-2.3,58,10,-1],[2.4,66,2,1],[-3.6,56,-6,-1],[3.5,60,-14,1],[-5,63,2,-1],[5,68,-6,1]];
+const cits=CIT.map((c,j)=>{const ch=makeChar({shirt:SH[j%8],pants:0x2d3142,hair:[0x121212,0x7a3b12,0xd9a441][j%3],s:.6+.06*(j%3)});ch.ph=j*1.7;return ch});
+const hero=makeChar({shirt:0x1e66f5,pants:0x1f2937,hair:0x121212,band:0xffd60a,s:.78});hero.ph=.3;
+const bro=makeChar({shirt:0xffd60a,pants:0x2a6f97,hair:0x7a3b12,pack:0xe63946,s:.52});bro.ph=1.1;
+const chars=cits.concat([hero,bro]);
+
+/* ---------- world ---------- */
+const growers=[];
+function grow(o,t0,dur,ax){o.userData={t0:t0,dur:dur||.7,ax:ax};growers.push(o);o.visible=false;return o}
+const wins=bas(0xbfe9ff),bulb=bas(0xfff6d0);
+box(420,3,560,0xb08a5a,0,-2,-30);box(400,2,540,0x6dbf4a,0,-1,-30);
+const roadM=grow(group(0,0,42),.1,1.2,'z');box(12,.12,200,0x3a3f4a,0,.06,0,roadM);
+const roadIn=grow(group(0,0,-85),.2,1,'z');box(12,.12,60,0x3a3f4a,0,.06,0,roadIn);
+[-1,1].forEach((sd,k)=>{const sw=grow(group(sd*7.5,0,42),.3,1.1,'z');box(3,.2,200,0xd9d2c0,0,.1,0,sw);const si=grow(group(sd*7.5,0,-85),.3,1,'z');box(3,.2,60,0xd9d2c0,0,.1,0,si)});
+[40,24].forEach((c,k)=>[-1,1].forEach(sd=>{const cr=grow(group(sd*19,0,c),.4+k*.1,1,'x');box(26,.12,9.4,0x3a3f4a,0,.07,0,cr)}));
+const dashes=grow(group(0,0,0),.5,1);for(let z=-52;z<=130;z+=8)box(.3,.14,3.6,0xffe066,0,.12,z,dashes);
+const cross=grow(group(0,0,0),.9,.8);[46,31,2].forEach(zc=>{for(let x=-5.5;x<=5.5;x+=1.6)box(1,.14,3.2,0xffffff,x,.13,zc,cross)});
+const HC=[0xff6b6b,0xffd166,0x4cc9f0,0xb388ff,0x80ed99,0xff9f1c,0xf78fb3],RC=[0xc0392b,0x8e44ad,0x2c7da0,0xd35400];
+function house(x,z,k){const g=group(x,0,z);g.rotation.y=x<0?PI/2:-PI/2;
+ box(6.2,5,6,HC[k%7],0,2.5,0,g);const r=cone(5,3.2,RC[k%4],0,6.6,0,g,4);r.rotation.y=PI/4;
+ box(1.5,2.8,.2,0x6b3e1f,0,1.4,3.05,g);[-1.9,1.9].forEach(x2=>{box(1.5,1.6,.12,0xffffff,x2,3.2,3.02,g);box(1.2,1.2,.18,wins,x2,3.2,3.08,g)});
+ box(.18,1.2,1.2,wins,3.1,3.2,0,g);box(.18,1.2,1.2,wins,-3.1,3.2,0,g);box(.9,2,.9,0x8a4b3b,1.8,6.9,-1,g);
+ return grow(g,.25+hash(k+Math.abs(z))*1.6,.8)}
+const ZH=[64,56,48,32,16,10,2,-6,-14,-22,-30,-38,-46,-68,-76,-84,-92];
+ZH.forEach((z,k)=>{house(-14,z,k);house(14,z,k+3)});
+function tree(x,z,k,s){const g=group(x,0,z);cyl(.4*s,.5*s,2*s,0x8b5a2b,0,s,0,g);cone(2.2*s,3.4*s,0x2fb457,0,3.4*s,0,g,6);cone(1.6*s,2.8*s,0x3cd070,0,5.4*s,0,g,6);return grow(g,.4+hash(k+9)*1.5,.7)}
+for(let z=-110,k=0;z<=90;z+=12,k++){if(Math.abs(z+55)<5)continue;tree(-22-hash(k)*4,z+hash(k+3)*4,k,1+hash(k)*.4);tree(22+hash(k+7)*4,z+hash(k+5)*4,k+40,1+hash(k+2)*.4)}
+function lamp(x,z,k){const g=group(x,0,z);cyl(.18,.22,5,0x2d3142,0,2.5,0,g);box(1.2,.2,.2,0x2d3142,x<0?.5:-.5,5,0,g);sph(.5,bulb,x<0?1:-1,4.8,0,g);return grow(g,.5+hash(k)*1.2,.6)}
+[[58,0],[36,1],[12,2],[-14,3],[-72,4],[-90,5]].forEach(a=>{lamp(-8.6,a[0],a[1]);lamp(8.6,a[0]+6,a[1]+9)});
+for(let k=0;k<9;k++){const x=-160+k*40,h=30+hash(k)*20;cone(30+hash(k+2)*10,h,k%2?0x7a6a7a:0x8a6f86,x,h/2,-230,scene,6);cone(30+hash(k+4)*10,h,k%2?0x7a6a7a:0x8a6f86,x+20,h/2,230,scene,6)}
+
+/* siren tower */
+const bm=bas(0xff2222);
+const tower=grow(group(-16,0,40),.6,.9);
+box(5,1.5,5,0x59616d,0,.75,0,tower);
+for(let k=0;k<5;k++)cyl(1.5-k*.15,1.65-k*.15,3.7,k%2?0xe63946:0xf4f4f4,0,1.5+k*3.7+1.85,0,tower,14);
+cyl(3.2,3.2,.5,0x3a3f4a,0,20.3,0,tower,16);
+for(let k=0;k<4;k++){const hg=group(0,21.4,0,tower);hg.rotation.y=k*PI/2;const h=cyl(1.6,.55,3.4,0xdcdcdc,2.4,0,0,hg);h.rotation.z=-PI/2}
+sph(1.1,bm,0,23.4,0,tower);
+const spin=group(0,23.4,0,tower);box(4.6,.5,.8,bas(0xff6a2a),0,0,0,spin);
+const rings=[0,1,2].map(()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,22,14),new THREE.MeshBasicMaterial({color:0xff4a4a,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));m.visible=false;scene.add(m);return m});
+
+/* gates */
+function makeGate(w,h,x,z,rotY,s0){
+ const g=group(x,0,z);g.rotation.y=rotY;const beacon=bas(0xff2222);
+ [-1,1].forEach(sx=>{box(1.2,h+2.2,1.2,0x59616d,sx*(w/2+.6),(h+2.2)/2,0,g);box(1.5,.4,1.5,0xffc300,sx*(w/2+.6),.2,0,g)});
+ box(w+2.4,1.6,1.6,0x59616d,0,h+1.4,0,g);box(w+2.5,.35,1.65,0xffc300,0,h+.7,0,g);
+ const bars=group(0,h,0,g),n=Math.round(w/1.1);
+ for(let k=0;k<=n;k++)box(.3,h,.3,0x9aa3ae,-w/2+k*w/n,-h/2,0,bars);
+ [.25,.62].forEach(f=>box(w,.4,.36,0x7d8590,0,-h*f,0,bars));box(w,.9,.4,0xffc300,0,-h+.6,0,bars);
+ sph(.5,beacon,0,h+2.6,0,g);
+ return {g:g,bars:bars,beacon:beacon,s0:s0,h:h}}
+const sideGates=[[40,2.12],[24,2.52]].map((a,k)=>[-1,1].map(sd=>{const G=makeGate(9.4,7.5,sd*7.4,a[0],PI/2,a[1]);grow(G.g,.9+k*.1,.7);return G})).reduce((u,v)=>u.concat(v),[]);
+const finalG=makeGate(11,9,0,-54.1,0,10.93);grow(finalG.g,1.2,.8);
+
+/* wall + hatch */
+const wallL=box(34.5,11,2,0x8d939c,-22.75,5.5,-55);const wallR=group(0,0,0);
+box(34.5,11,2,0x8d939c,22.75,5.5,-55,wallR);box(11,2,2,0x8d939c,0,10,-55);
+for(let k=-9;k<=9;k++){if(Math.abs(k*4)<7)continue;box(2.2,1,2.2,0x7b818b,k*4,11.5,-55)}
+box(80,.6,.14,0xffc300,0,1,-53.93);box(80,.6,.14,0x111111,0,1.6,-53.93);
+const wbm=bas(0xff2222);[-14,14].forEach(x=>sph(.8,wbm,x,12.3,-55));
+const clockF=new THREE.Mesh(new THREE.PlaneGeometry(7,2.2),new THREE.MeshBasicMaterial({map:clkTex}));clockF.position.set(0,10,-53.92);scene.add(clockF);
+const clockI=new THREE.Mesh(new THREE.PlaneGeometry(7,2.2),new THREE.MeshBasicMaterial({map:clkTex}));clockI.position.set(0,10,-56.08);clockI.rotation.y=PI;scene.add(clockI);
+box(5,8,.4,0x2d323b,9,5,-56.2,wallR);box(5.4,8.4,.3,0x4a515c,9,5,-56.05,wallR);
+const slit=box(3.6,.35,.1,bas(0xff2200),9,7.4,-56.45,wallR);
+for(let a=-1;a<=1;a+=2)for(let b=0;b<3;b++)box(.3,.3,.15,0x808894,9+a*2.2,1.8+b*2.8,-56.45,wallR);
+const FST=[[-1.4,2.6],[1.2,1.6],[-.6,-.2],[1.5,-1.5],[-1.5,-2.3],[.2,3.4]];
+const dents=FST.map(f=>box(1.5,1.5,1,0x3a3f4a,9+f[0],5+f[1],-55.9,wallR));
+
+/* B2 barrier */
+const b2=grow(group(0,0,8),.9,.8);
+[-1,1].forEach(sx=>{box(1.2,10,1.2,0x59616d,sx*6.6,5,0,b2);box(1.5,.4,1.5,0xffc300,sx*6.6,.2,0,b2);sph(.5,bas(0xff2222),sx*6.6,10.5,0,b2)});
+box(14.4,1.2,1.4,0x59616d,0,10,0,b2);box(14.5,.3,1.5,0xffc300,0,9.3,0,b2);
+const leaves=[-1,1].map(()=>{const l=new THREE.Mesh(new THREE.BoxGeometry(1,7,.6),mat(0x8b95a1));const st=new THREE.Mesh(new THREE.BoxGeometry(1,1,.7),mat(0xffc300));const rl=new THREE.Mesh(new THREE.BoxGeometry(1,.4,.72),bas(0xff3322));scene.add(l,st,rl);return {l:l,st:st,rl:rl}});
+
+/* sweep truck */
+const truck=group(0,0,95),tin=group(0,0,0,truck);tin.rotation.y=PI;
+const tk=(w,h,d,c,x,y,z)=>box(w,h,d,c,x,y,z,tin);
+tk(6,1.4,12.5,0x23262d,0,1.5,0);tk(5.9,5,4.6,0x2c3038,0,4.2,4.2);tk(5.8,4.2,8,0x5b6470,0,4.1,-2.6);tk(5.9,.7,8.1,0xffc300,0,2.5,-2.6);
+for(let k=0;k<4;k++)tk(5.95,.72,.9,0x111111,0,2.5,-5.6+k*2.2);
+tk(6.8,2.4,1.2,0xffc300,0,1.6,6.9);for(let k=0;k<4;k++)tk(.8,2.42,1.22,0x111111,-2.6+k*1.7,1.6,6.9);
+tk(4.6,1.5,.15,0x1a2a3a,0,5.2,6.52);
+[-1.9,1.9].forEach(x=>{tk(1.3,.9,.25,bas(0xfff6c0),x,3.3,6.55);const br=tk(1.7,.35,.3,0x111111,x,4.0,6.55);br.rotation.z=x<0?-.45:.45;
+ const cn=new THREE.Mesh(new THREE.ConeGeometry(4.2,24,16,1,true),new THREE.MeshBasicMaterial({color:0xfff2b0,transparent:true,opacity:.13,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+ cn.rotation.x=-PI/2;cn.position.set(x,3.3,18.6);tin.add(cn)});
+[-4,-.5,4.6].forEach(z=>[-3,3].forEach(x=>{const w=cyl(.95,.95,.8,0x151515,x,.95,z,tin,14);w.rotation.z=PI/2}));
+const bcA=sph(.5,bas(0xff9a00),-1.7,7.2,3.2,tin),bcB=sph(.5,bas(0xff9a00),1.7,7.2,3.2,tin);
+const brooms=[-2.4,2.4].map(x=>{const g=group(x,.9,6.2,tin);const c=cyl(.9,.9,2.2,0x3a3a3a,0,0,0,g,12);c.rotation.z=PI/2;
+ for(let k=0;k<8;k++){const a=k*PI/4,b=box(2.1,.2,.8,0x8a7a3a,0,Math.cos(a)*1.15,Math.sin(a)*1.15,g);b.rotation.x=a}return g});
+truck.visible=false;
+
+/* ---------- particles ---------- */
+function pts(n,size,col,op){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));
+ const m=new THREE.Points(g,new THREE.PointsMaterial({size:size,color:col,map:dotTex,transparent:true,opacity:op,depthWrite:false}));m.frustumCulled=false;scene.add(m);return m}
+const sparkP=pts(900,.9,0xffd23a,.95),dustP=pts(700,3.2,0xcfc6b4,.5);
+function fillP(P,list,cap){const a=P.geometry.attributes.position.array;for(let k=0;k<cap;k++){const v=list[k];if(v){a[k*3]=v[0];a[k*3+1]=v[1];a[k*3+2]=v[2]}else{a[k*3]=0;a[k*3+1]=-300;a[k*3+2]=0}}P.geometry.attributes.position.needsUpdate=true}
+const EV=[{id:1,s:2.12,pos:[[-7.4,.4,40],[7.4,.4,40]],ns:36,nd:12},{id:2,s:2.52,pos:[[-7.4,.4,24],[7.4,.4,24]],ns:36,nd:12},
+ {id:3,s:8.4,pos:[[-2.5,3,8],[2.5,3,8],[0,1.5,8]],ns:44,nd:14},{id:4,s:10.93,pos:[[-4,.4,-54],[-1.5,.4,-54],[1.5,.4,-54],[4,.4,-54],[0,2,-53.5]],ns:30,nd:12},
+ {id:5,s:3.5,pos:[[1.2,.2,18]],ns:0,nd:16}];
+const SHK=[[.34,.4,14],[2.12,.35,12],[2.52,.35,12],[3.5,.3,14],[8.4,.8,9],[10.93,1.0,8],[11.0,.3,10]];
+
+/* ---------- tables ---------- */
+const SKYS=[[0,0xffc27a],[.34,0xffc27a],[.7,0xf4915e],[3,0xd45a50],[6,0xa63b53],[9,0x7a2b4b],[10.9,0x5b2046],[11.05,0x160b28]];
+function skyAt(s){let a=SKYS[0],b=SKYS[SKYS.length-1];for(let k=1;k<SKYS.length;k++)if(s<=SKYS[k][0]){a=SKYS[k-1];b=SKYS[k];break}
+ if(s>=SKYS[SKYS.length-1][0])a=b;const q=a[0]===b[0]?0:clamp((s-a[0])/(b[0]-a[0]));return new THREE.Color(a[1]).lerp(new THREE.Color(b[1]),q)}
+const HZ=[[0,52],[1,52],[2,20],[3,-3],[3.5,-5],[4.0,-5],[4.95,16.6],[5.45,17.4],[5.95,17.4],[6.5,14.5],[7.0,10],[7.3,6.5],[7.7,2],[8,-2],[8.45,-8],[9,-17],[9.5,-27],[10,-38],[10.35,-46.5],[10.55,-50.5],[10.78,-54.6],[10.9,-58.6],[11,-62],[12,-62.6]];
+const BZ=[[0,53.5],[1,53.5],[2,32],[3,22],[3.5,18],[12,18]];
+const TZ=[[4.8,88],[5.5,75],[6,62],[7,34],[7.9,16],[8.4,8],[9,-8],[9.5,-20],[10,-33],[10.35,-44.5],[10.55,-48.5],[10.78,-52.5],[10.95,-53.1],[12,-53.1]];
+const LEAF=[[0,12],[2.6,12],[3,11],[4,9],[5,6.8],[6,4.6],[7,3.0],[7.4,2.6],[8.4,2.4]];
+const GDROP=[[8.5,0],[9.5,.12],[10.3,.25],[10.55,.33],[10.7,.55],[10.82,.84],[10.88,.9],[10.93,1]];
+function citState(j,s){const c=CIT[j],s0=1.0+.06*j,run=Math.abs(c[1]-c[2])/34,lat=.1,u=s-s0;
+ if(u<0)return {x:c[0],z:c[1],yaw:.25*Math.sin(j*2),mode:'idle'};
+ if(u>=run+lat)return null;
+ if(u<run)return {x:c[0],z:mix(c[1],c[2],u/run),yaw:PI,mode:'run',wp:mix(c[1],c[2],u/run)*1.6};
+ const q=(u-run)/lat,x=mix(c[0],c[3]*10.4,q);return {x:x,z:c[2],yaw:c[3]>0?PI/2:-PI/2,mode:'run',wp:x*1.6}}
+
+/* ---------- timing & camera ---------- */
+function timing(){
+ let beats=window.__TIMED_BEATS__,words=window.__WORDS__,dur=window.__DUR__;
+ if(!beats||!beats.length){const n=META.beats.map(b=>b.spoken.split(' ').length+1.5),sum=n.reduce((a,b)=>a+b);const d=dur||48;let s=0;
+  beats=META.beats.map((b,i)=>{const o={start:s,end:s+n[i]/sum*d,spoken:b.spoken,fx:b.fx};s=o.end;return o})}
+ dur=dur||beats[beats.length-1].end;
+ if(!words||!words.length){words=[];beats.forEach(b=>{const w=b.spoken.split(' '),st=(b.end-b.start)*.94/w.length;w.forEach((x,i)=>words.push({word:x,start:b.start+i*st,end:b.start+(i+1)*st}))})}
+ return {beats,words,dur};
+}
+function setCam(p,tg,fov){camera.position.set(p[0],p[1],p[2]);look.set(tg[0],tg[1],tg[2]);const f=fov||60;if(camera.fov!==f){camera.fov=f;camera.updateProjectionMatrix()}}
+function cam(a,b,ta,tb,p,fov){const e=ease(p);setCam(mix3(a,b,e),mix3(ta,tb,e),fov)}
+const titleEl=document.getElementById('title'),capEl=document.getElementById('caption'),endEl=document.getElementById('end');
+
+window.__setTime=function(t){
+ const T=timing(),beats=T.beats;let i=0;beats.forEach((b,k)=>{if(t>=b.start)i=k});i=Math.min(i,11);
+ const B=beats[i],len=Math.max(.1,B.end-B.start),p=clamp((t-B.start)/len),s=i+p;
+
+ growers.forEach(g=>{const u=g.userData,k=clamp((t-u.t0)/u.dur);g.visible=k>0;
+  if(u.ax==='x')g.scale.set(Math.max(.001,ease(k)),1,1);else if(u.ax==='z')g.scale.set(1,1,Math.max(.001,ease(k)));else g.scale.setScalar(Math.max(.001,elastic(k)))});
+
+ /* sky, light, siren */
+ const siren=s>=.34&&s<10.93,pz=siren?.5+.5*Math.sin(t*8):0,sk=skyAt(s);
+ scene.background.copy(sk);scene.fog.color.copy(sk);scene.fog.near=s>=11?40:90;scene.fog.far=s>=11?180:260;
+ hemi.color.setRGB(1,1-.6*pz,1-.6*pz);hemi.intensity=.4+.25*pz;
+ amb.color.setHex(s>=11?0x8a86c8:0xffffff);amb.intensity=s>=11?.42:(s<3?.62:.5);sun.intensity=s>=11?.3:(s<3?.75:.55);
+ redP.position.set(0,12,look.z);redP.intensity=siren?.4+1.8*pz:0;
+ wins.color.copy(new THREE.Color(0xbfe9ff).lerp(new THREE.Color(0xffd56e),clamp(s/2.5)));bulb.color.setHex(s>.5?0xffe27a:0xfff6d0);
+ bm.color.setHex(siren&&pz>.4?0xff2222:0x661111);wbm.color.setHex(siren&&Math.sin(t*10)>0?0xff2222:0x551111);spin.rotation.y=t*6;
+ rings.forEach((m,k)=>{m.visible=siren;if(siren){const q=(t*.55+k/3)%1;m.position.set(-16,21.4,40);m.scale.setScalar(3+q*60);m.material.opacity=.16*(1-q)}});
+
+ /* gates */
+ sideGates.forEach(G=>{const a=clamp((s-(G.s0-.1))/.1),d=s<G.s0-.1?0:Math.min(1,a*a);G.bars.scale.y=Math.max(.001,d);G.bars.visible=d>.003;
+  G.beacon.color.setHex(s>G.s0-.75&&s<G.s0+.3&&Math.sin(t*16)>0?0xff2222:0x551111)});
+ const gd=s>=10.93?1:kf(s,GDROP);finalG.bars.scale.y=Math.max(.001,gd);finalG.bars.visible=gd>.003;
+ finalG.beacon.color.setHex(s>8.3&&Math.sin(t*14)>0?0xff2222:0x551111);
+ /* B2 */
+ const smash=s>=8.4,gap=kf(s,LEAF),cov=(12-gap)/2,ft=Math.max(0,(s-8.4)*4.2);
+ leaves.forEach((o,k)=>{const sd=k?1:-1;let cx=sd*(6-cov/2),cy=3.5,cz=8,rz=0,ry=0,w=cov;
+  if(smash){w=2.4;cx=sd*(6-2.4/2)+sd*9*ft;cy=Math.max(.4,3.5+7*ft-9*ft*ft);cz=8+(k?-1:1)*2.5*ft;rz=sd*Math.min(ft,1.2)*2.2;ry=sd*ft*.8}
+  const on=w>.05;[o.l,o.st,o.rl].forEach((m,q)=>{m.visible=on;m.scale.x=Math.max(.001,w);m.position.set(cx,cy+(q===1?-2.9:q===2?2.7:0),cz);m.rotation.set(0,ry,rz)})});
+
+ /* truck */
+ const zt=kf(s,TZ)+6.5;truck.visible=s>=4.85;truck.position.set(0,.12*Math.sin(t*30)*(s<10.95?1:0),zt);
+ brooms.forEach(b=>b.rotation.x=t*(s>5.9?20:8));bcA.material.color.setHex(Math.sin(t*12)>0?0xff9a00:0x442200);bcB.material.color.setHex(Math.sin(t*12)>0?0x442200:0xff9a00);
+ truckL.position.set(0,5,zt-9);truckL.intensity=truck.visible?2.4:0;
+
+ /* citizens */
+ cits.forEach((c,j)=>{const st=citState(j,s);if(!st){c.st={vis:false};return}
+  const face=s<.34?'happy':(st.mode==='run'?(j%2?'scared':'determined'):'scared');
+  const mode=s<.34?(j%3===0?'chat':'idle'):(st.mode==='idle'?'stun':'run');
+  put(c,st.x,0,st.z,s<.34?st.yaw:(st.mode==='idle'?.2*Math.sin(j):st.yaw),mode,face,(s>=.34&&s<2.4&&j%3===0)?'!':null,'#ff9f1c',{wp:st.wp!==undefined?st.wp:undefined})});
+
+ /* hero state */
+ const hz=kf(s,HZ),hx=kf(s,[[0,-1.2],[1,-1.2],[2,.4],[3.9,.4],[4.3,0],[11,0],[11.4,.8],[12,.8]]);
+ let hyaw=kf(s,[[0,.15],[.95,.15],[1.1,PI],[3.5,PI],[3.72,0],[5.95,0],[6.12,PI],[12,PI]]);
+ let hm='idle',hf='happy',hb=null,hbg='#e63946',hu=0,hhy=0,hy=0;
+ if(s<.34){hm='idle';hf='happy'}
+ else if(s<1.0){hm='stun';hf='scared';hb='!';hbg='#ff9f1c'}
+ else if(s<3.5){hm='run';hf='determined'}
+ else if(s<3.95){hm='stun';hf='scared';hb='!'}
+ else if(s<4.95){hm='run';hf='shout'}
+ else if(s<5.45){hm='kneel';hf='worried'}
+ else if(s<5.7){hm='scoop';hu=ease((s-5.45)/.25);hf='determined'}
+ else if(s<7.0){hm='carry';hf='determined'}
+ else if(s<7.35){hm='squeeze';hf='scared';hyaw+=.7*Math.sin(PI*(s-7)/.35)}
+ else if(s<8.4){hm='carry';hf='scared'}
+ else if(s<10.3){hm='carry';hf='terror'}
+ else if(s<10.55){hm='throw';hf='shout'}
+ else if(s<11.12){hm='dive';hu=(s-10.55)/.35;hf='terror'}
+ else{hm='sit';hf=(s<11.3)?'relief':'terror';hy=s>=11.3?.5:0}
+ if(s>=7.3&&s<10.93&&hm!=='dive'&&hm!=='sit'){hb='CD'}
+ if(s>=10.55&&s<11.12)hb=null;
+ const hwp=hz*1.6;
+ put(hero,hx,0,hz,hyaw,hm,hf,hb,hbg,{u:hu,wp:hwp,hy:hy,sweat:(s>=4.95&&s<10.9)?1:0});
+ if(s>10.3&&s<11.0&&hm==='throw')hero.st.hy=0;
+ /* brother state */
+ let bx=1.4,by=0,bzp=kf(s,BZ),byaw=PI,bm2='idle',bf='happy',bb=null,bu=0,bsk=1;
+ if(s<.34){bm2='idle';bf='happy';byaw=.2}
+ else if(s<1.0){bm2='stun';bf='scared';byaw=.2;bb='!'}
+ else if(s<3.5){bm2='run';bf='scared'}
+ else if(s<3.72){bm2='trip';bu=(s-3.5)/.22;bf='terror';bx=1.3;bzp=18;bb='!'}
+ else if(s<5.45){bx=1.3;bzp=18.4;bm2=s<3.95?'trip':'sit';bu=1;bf='tears';byaw=s<3.8?PI:mix(PI,0,clamp((s-3.8)/.2));bb=s>4.2?'!':null}
+ else if(s<10.3){bm2='carried';bf=s<8.4?'tears':'scared';bb=null}
+ else if(s<10.62){bm2='thrown';bu=(s-10.3)/.32;bf='terror'}
+ else{bm2='cower';bf='tears'}
+ let bxx=bx,byy=by,bzz=bzp,byw=byaw;
+ if(s>=5.45&&s<10.3){const cl=(xl,yl,zl)=>[hx+xl*Math.cos(hyaw)+zl*Math.sin(hyaw),hz+(-xl*Math.sin(hyaw)+zl*Math.cos(hyaw))];
+  const cp=cl(.6,0,1.9),k=ease((s-5.45)/.35);
+  bxx=mix(1.3,cp[0],k);bzz=mix(18.4,cp[1],k);byy=mix(0,1.5,k);byw=hyaw;bm2=k<.99?'cower':'carried'}
+ else if(s>=10.3&&s<10.62){const u=bu,z0=hz-1.9;bxx=mix(0,.9,u);bzz=mix(z0,-62.5,u);byy=.8+1.3*Math.sin(PI*u);byw=PI}
+ else if(s>=10.62){bxx=1.6;bzz=-63.4;byy=0;byw=PI;bm2='cower'}
+ put(bro,bxx,byy,bzz,byw,bm2,bf,bb,'#e63946',{u:bu,wp:bzz*1.6,sk:bsk});
+
+ /* countdown */
+ const cdv=s>=10.93?0:Math.max(1,Math.ceil(kf(s,[[2,60],[8,24],[9,10],[10,3],[10.8,1],[10.93,1]])));
+ if(hb==='CD')setCD(cdv);
+ let cs='06:00',cc='#ff3b3b';
+ if(s<.34)cs='05:59';else if(s>=2&&s<10.93){const m=Math.floor(cdv/60),ss=cdv%60;cs='0'+m+':'+(ss<10?'0':'')+ss}
+ else if(s>=10.93&&s<11)cs='00:00';
+ else if(s>=11){cs=Math.floor(t*8)%2?'00:00':'??:??';cc=Math.floor(t*8)%2?'#ff3b3b':'#ffd23a'}
+ setClock(cs,cc);
+
+ /* hero dust trail */
+ const duL=[],spL=[];
+ if(hm==='run'||hm==='carry'||hm==='squeeze'){const dirz=hyaw>PI/2?1:-1;for(let k=0;k<12;k++){const q=(t*2.2+k/12)%1;duL.push([hx+(hash(k)-.5)*1.4,.3+q*1.4,hz+dirz*(q*4+.8)])}}
+ if(truck.visible&&s<10.95){for(let k=0;k<10;k++){const q=(t*1.8+k/10)%1;duL.push([(k%2?2.8:-2.8)+(hash(k+3)-.5),.3+q*1.8,zt+6+q*5])}}
+ /* events */
+ EV.forEach(ev=>{const tau=(s-ev.s)*4.2;if(tau<0||tau>2.2)return;
+  ev.pos.forEach((q,pi)=>{
+   for(let k=0;k<ev.ns&&tau<1.1;k++){const h=ev.id*97+pi*31+k,a=hash(h)*6.283,v=3+9*hash(h+1),vy=3+8*hash(h+2);
+    spL.push([q[0]+Math.cos(a)*v*tau*.55,Math.max(.15,q[1]+vy*tau-12*tau*tau),q[2]+Math.sin(a)*v*tau*.55])}
+   for(let k=0;k<ev.nd;k++){const h=ev.id*57+pi*13+k+500,a=hash(h)*6.283,v=1+3*hash(h+1);
+    duL.push([q[0]+Math.cos(a)*v*tau*.6,q[1]*.3+.4+tau*(.6+1.2*hash(h+2)),q[2]+Math.sin(a)*v*tau*.6])}})});
+ /* wall pounding */
+ let poundSum=0;
+ dents.forEach((d,k)=>{let pl=0;if(s>=11.25){const q=((s-11.25)*3.1+hash(k))%1;pl=Math.max(0,1-Math.abs(q-.1)*9);poundSum+=pl;
+   const age=(q-.1+1)%1;if(age<.9)for(let m=0;m<7;m++){const h=k*40+m,tau=age*.9;
+    spL.push([9+FST[k][0]+(hash(h)-.5)*2.5*tau,Math.max(.2,5+FST[k][1]+tau*(2+4*hash(h+1))-9*tau*tau),-56.5-tau*(2+3*hash(h+2))])}
+   if(pl>.5)duL.push([9+FST[k][0]+(hash(k)-.5),5+FST[k][1]+1.5,-56.6])}
+  d.visible=pl>.02;d.position.z=-55.9-.8*pl});
+ if(s>=11.25){for(let k=0;k<10;k++){const q=(t*.9+hash(k+70))%1;duL.push([5+8*hash(k+71),10.5-q*9,-56.5-q*.6])}}
+ wallR.position.x=poundSum*.07*Math.sin(t*90);wallR.position.y=poundSum*.04*Math.sin(t*77);
+ slit.material.color.setHex(s>=11?(Math.sin(t*20)>0?0xff2200:0x660800):0x330000);
+ fillP(sparkP,spL,900);fillP(dustP,duL,700);
+ chars.forEach(c=>applyChar(c,t));
+
+ /* camera */
+ if(i===0)cam([12,24,84],[6.5,6.5,68],[-15,14,42],[.5,3.6,52],p,60);
+ else if(i===1){if(p<.5)cam([.2,3.4,30],[0,3.2,26],[0,3,58],[0,3,48],p/.5,62);else cam([-4.6,3.6,12],[-4,3.4,10],[0,3,28],[0,3,22],(p-.5)/.5,62)}
+ else if(i===2){if(p<.38)cam([5.5,4.2,52],[5,4.4,49],[-7.4,4,40],[-7.4,4,40],p/.38,58);else if(p<.72)cam([-5.2,4.4,32],[-5,4.4,30],[7.4,4,24],[7.4,4,24],(p-.38)/.34,58);else cam([-3.8,3.4,-14],[-3.4,3.4,-12],[0,3,10],[0,3,4],(p-.72)/.28,62)}
+ else if(i===3){if(p<.42)cam([3.5,3.4,-16],[3,3.4,-13.6],[0,2.8,6],[0,2.8,8],p/.42,62);else setCam([3.6,3.3,6.4],mix3([1,1.9,18],[0,3.2,-5],ease((p-.68)/.2)),60)}
+ else if(i===4){if(p<.45)cam([-4.5,3.7,26],[-3.8,3.4,22],[0,2.4,0],[0,2.6,8],p/.45,62);else cam([6,3.3,22],[5.5,3.3,24],[0,2.6,6],[0,2.8,14],(p-.45)/.55,62)}
+ else if(i===5){if(p<.4)cam([3.5,3.2,52],[2,3.8,50],[0,4.5,92],[0,4.5,86],p/.4,62);else cam([4.5,3.4,30],[3.5,3.2,28],[0,2.6,17.4],[0,2.8,17.6],(p-.4)/.6,60)}
+ else if(i===6)cam([-1.8,3.6,2.5],[-1.6,3.6,3.5],[0,3.2,14],[0,3.2,11],p,62);
+ else if(i===7)cam([2.8,3.6,-8],[2.4,3.6,-8],[0,3,6],[0,3,0],p,62);
+ else if(i===8){if(p<.55)cam([-6.5,3.6,-9],[-6,3.6,-9],[0,3.6,5],[0,3.6,2],p/.55,62);else cam([4.5,3.8,-26],[3.8,3.8,-25],[0,4,-12],[0,4,-16],(p-.55)/.45,62)}
+ else if(i===9)cam([3.8,3.6,-47],[3.4,3.6,-46],[0,3.4,-30],[0,3.4,-34],p,62);
+ else if(i===10){if(p<.5)cam([9.5,3.3,-30],[8.5,3.2,-38],[0,2.4,-47],[0,2.2,-50],p/.5,62);else cam([8.5,2.2,-44],[8,2,-46],[0,1.6,-54],[0,1.4,-55],(p-.5)/.5,62)}
+ else cam([-2.5,3.8,-80],[-2,4,-78.5],[4,4.4,-57],[4.5,4.6,-56.5],p,60);
+
+ /* shake only on impacts */
+ let amp=0;SHK.forEach(e=>{if(s>=e[0])amp+=e[1]*Math.exp(-(s-e[0])*e[2])});
+ if(s>=11.25)amp+=.28*Math.min(1,poundSum);
+ camera.position.x+=Math.sin(t*61)*amp;camera.position.y+=Math.cos(t*47)*amp;
+ camera.lookAt(look);
+
+ /* overlays */
+ titleEl.style.display=t<2.2?'block':'none';
+ const lines=window.__TITLE_LINES__||META.title_lines;titleEl.innerHTML=lines.map(l=>'<div>'+l+'</div>').join('');
+ let w=null;for(const x of T.words){if(x.start<=t)w=x;else break}
+ capEl.textContent=w&&t<w.end+.3?w.word:'';
+ capEl.style.transform='scale('+(w?1+.22*Math.max(0,1-(t-w.start)/.14):1)+')';
+ endEl.style.display=t>T.dur-2?'block':'none';endEl.style.transform='scale('+(1+.05*Math.sin(t*8))+')';
+ R.render(scene,camera);
+};
+window.__setTime(0);
+if(document.fonts)document.fonts.ready.then(()=>window.__setTime(0));
+</script>
+</body>
 </html>
