@@ -1,280 +1,349 @@
 <!DOCTYPE html>
-<html lang="en"><head>
+<html lang="en">
+<head>
 <meta charset="utf-8">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@700;900&display=swap" rel="stylesheet">
 <script id="job-meta" type="application/json">
-{"format":"short","mode":"3d","style":"in_this_town_3d","title":"THE CRACKED MIRROR SHIELD","title_lines":["MY SHIELD WAS","A CRACKED MIRROR"],
-"topic":"In this town, at age 14, every kid tests their shield against a giant mechanical cannon—mine was a cracked mirror.",
-"hashtags":["shorts","storytime","animation","roblox"],
+{
+"format":"short","mode":"3d","style":"roblox_3d",
+"title":"THE 2 AM FREEZER RULE",
+"title_lines":["NEVER OPEN IT","AFTER 2 AM"],
+"topic":"I took a late-night job at the gas station across the street—there's only one rule: never open the freezer after 2 AM.",
+"hashtags":["shorts","storytime","horror","roblox"],
 "beats":[
-{"spoken":"In this domed town, every fourteen-year-old must survive one blast from that cannon.","fx":["impact"],"voice":"narrator","tone":"mystery"},
-{"spoken":"Block it, and you stay. Fail, and nobody says your name again.","fx":["whoosh"],"voice":"narrator","tone":"tense"},
-{"spoken":"Everyone lines up for a glowing hex shield, blue and gold, humming with power.","fx":["pop"],"tone":"hype"},
-{"spoken":"By my turn, the rack was empty. I got a cracked mirror from the bottom bin.","fx":["pop"],"tone":"tense"},
-{"spoken":"The rivals howled. Somebody yelled that I was already eliminated.","fx":["impact"],"tone":"tense"},
-{"spoken":"I could have forfeited. Instead, I went to the junkyard behind town every single evening.","fx":["whoosh"],"tone":"calm"},
-{"spoken":"I rebuilt a dead emitter and let it shoot me.","fx":["pop"],"tone":"tense"},
-{"spoken":"Week one, the sparks just scorched the glass and filled my face with smoke.","fx":["impact"],"tone":"neutral"},
-{"spoken":"Week two, another crack split the rim. I almost quit right there.","fx":["impact"],"tone":"tense"},
-{"spoken":"Week four, I learned to tilt it, and the beams started bouncing where I wanted.","fx":["whoosh"],"tone":"hype"},
-{"spoken":"Then a huge stray blast hit dead center. The cracks blazed gold. It didn't block. It stored, and doubled.","fx":["impact"],"tone":"twist"},
-{"spoken":"Exam day. The whole stadium showed up to watch me get wiped out.","fx":["whoosh"],"tone":"tense"},
-{"spoken":"The cannon rolled out on its rails and locked straight onto my chest.","fx":["impact"],"tone":"tense"},
-{"spoken":"Fifty percent. Eighty percent. One hundred, max power. They had never charged it that high.","fx":["pop"],"tone":"panicked"},
-{"spoken":"It fired. I planted my feet and caught the whole beam inside the cracks.","fx":["impact"],"tone":"hype"},
-{"spoken":"My arm was shaking, the glass was screaming white, so I snapped it straight up.","fx":["whoosh"],"tone":"hype"},
-{"spoken":"The doubled beam hit the sky, and the sky broke like glass.","fx":["impact"],"tone":"twist"},
-{"spoken":"Above us was a giant city, and thousands of people had been watching the whole time.","fx":["whoosh"],"voice":"narrator","tone":"mystery"}
-]}
+{"spoken":"I took the night shift at the gas station across my street because the pay was too good.","fx":["impact"],"voice":"narrator","tone":"mystery"},
+{"spoken":"On my first night, my manager slid the keys over and gave me only one rule.","fx":["pop"],"voice":"narrator","tone":"neutral"},
+{"spoken":"No matter what you hear, never open that freezer door after 2 AM.","fx":["impact"],"voice":"man","tone":"tense"},
+{"spoken":"The highway outside went completely dead, and the streetlamps kept flickering against the dark glass.","fx":["whoosh"],"voice":"narrator","tone":"calm"},
+{"spoken":"So I stayed behind the counter, restocking soda boxes alone and watching the clock tick.","fx":["pop"],"voice":"narrator","tone":"calm"},
+{"spoken":"The second it hit 2 AM, the buzzing stopped and every light in the store went dim.","fx":["impact"],"voice":"narrator","tone":"tense"},
+{"spoken":"Cold white fog crawled across the tiles, and something heavy slammed the freezer door from inside.","fx":["impact"],"voice":"narrator","tone":"tense"},
+{"spoken":"Please, let me out! I'm stuck in here and I'm freezing!","fx":["impact"],"voice":"kid","tone":"panicked"},
+{"spoken":"My hands were shaking as I grabbed the flashlight and crept toward the rattling handle.","fx":["whoosh"],"voice":"narrator","tone":"tense"},
+{"spoken":"My fingers were an inch away when I stopped and ran back to check the security monitor.","fx":["whoosh"],"voice":"narrator","tone":"tense"},
+{"spoken":"The freezer on the screen was completely empty—nothing was touching the door at all.","fx":["pop"],"voice":"narrator","tone":"twist"},
+{"spoken":"Then the counter camera showed a red figure standing directly behind me. And every light went out.","fx":["impact"],"voice":"narrator","tone":"twist"}
+]
+}
 </script>
-<style>
-html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
-canvas{display:block}
-.o{position:absolute;left:40px;right:40px;text-align:center;text-transform:uppercase;font-family:Anton,Impact,sans-serif;color:#fff;-webkit-text-stroke:14px #000;paint-order:stroke fill;pointer-events:none}
-#title{top:170px;font-size:100px;line-height:1.15}
-#caption{bottom:380px;font-size:86px}
-#end{top:300px;font-size:80px;color:#ffd23f;display:none}
-#flash{position:absolute;inset:0;background:#fff;opacity:0}
-</style></head><body>
-<div id="flash"></div><div id="title" class="o"></div><div id="caption" class="o"></div><div id="end" class="o">FOLLOW FOR PART 2</div>
-<script>
-const V=(x,y,z)=>new THREE.Vector3(x,y,z),clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)},lerp=(a,b,k)=>a+(b-a)*k;
-const rnd=i=>{const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)};
-const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
-R.setSize(1080,1920);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
-R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.outputEncoding=THREE.sRGBEncoding;
-document.body.prepend(R.domElement);
-const S=new THREE.Scene();S.background=new THREE.Color();
-const cam=new THREE.PerspectiveCamera(50,1080/1920,.1,400);
+<script id="engine3d-scene" type="text/python">
+import math
 
-function tex(w,h,draw,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
- const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;if(rx){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry)}return t}
-const grain=(base,speck,rx=1,ry=1)=>tex(256,256,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);
- for(let i=0;i<1800;i++){g.fillStyle=speck[i%speck.length];g.globalAlpha=.1+rnd(i)*.35;g.fillRect(rnd(i+1)*w,rnd(i+2)*h,1+rnd(i+3)*5,1+rnd(i+4)*4)}
- g.globalAlpha=.35;g.strokeStyle='#000';g.lineWidth=3;g.strokeRect(0,0,w,h)},rx,ry);
-function M(color,rough=.7,metal=.05,o={}){return new THREE.MeshStandardMaterial(Object.assign({color,roughness:rough,metalness:metal},o))}
-const glow=(c,i=1.6)=>M(c,.3,.1,{emissive:c,emissiveIntensity:i});
-function add(p,geo,mat,x=0,y=0,z=0){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m}
-const box=(p,w,h,d,mat,x,y,z)=>add(p,new THREE.BoxGeometry(w,h,d),mat,x,y,z);
-const cyl=(p,a,b,h,mat,x,y,z,n=24)=>add(p,new THREE.CylinderGeometry(a,b,h,n),mat,x,y,z);
-const grp=(p,x=0,y=0,z=0)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
+EYE = 4.6
+SHOULDER = 3.7
+ARM = 1.7
+FIG = 1.18
 
-const concrete=M('#fff',.85,0,{map:grain('#8d929c',['#fff','#333','#667'],8,8)});
-concrete.bumpMap=concrete.map;concrete.bumpScale=.05;
-const rust=M('#fff',.85,.25,{map:grain('#8a4b2a',['#d07a34','#3a2015','#666'],2,1)});
-const corrugated=M('#fff',.75,.4,{map:tex(256,256,g=>{for(let x=0;x<256;x+=16){g.fillStyle=x%32?'#5a4438':'#8a6a52';g.fillRect(x,0,16,256)}for(let i=0;i<300;i++){g.fillStyle='rgba(170,80,30,.4)';g.fillRect(rnd(i)*256,rnd(i+9)*256,5,14)}},4,1)});
-const env=(()=>{const t=tex(512,256,g=>{const q=g.createLinearGradient(0,0,0,256);q.addColorStop(0,'#bfe4ff');q.addColorStop(.55,'#7888a8');q.addColorStop(1,'#15121c');g.fillStyle=q;g.fillRect(0,0,512,256);g.fillStyle='#fff';for(let i=0;i<7;i++)g.fillRect(i*76,50,18,90)});
- t.mapping=THREE.EquirectangularReflectionMapping;return new THREE.PMREMGenerator(R).fromEquirectangular(t).texture})();
-const steel=M('#8089a0',.35,.85,{map:grain('#8d96a8',['#fff','#222']),envMap:env});
 
-const hemi=new THREE.HemisphereLight('#cfe4ff','#3a2a35',.65);S.add(hemi);
-const sun=new THREE.DirectionalLight('#fff0d8',1.2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;
-Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,far:90});S.add(sun,sun.target);
-const rimA=new THREE.PointLight('#2fd8ff',1.4,28),rimB=new THREE.PointLight('#ff4fb0',1.2,28),hot=new THREE.PointLight('#ffd060',0,30);S.add(rimA,rimB,hot);
+def clamp(x):
+    return max(0.0, min(1.0, x))
 
-const faces={};
-function face(skin,e){const k=skin+e;return faces[k]||(faces[k]=tex(128,128,g=>{g.fillStyle=skin;g.fillRect(0,0,128,128);g.strokeStyle=g.fillStyle='#17101c';g.lineWidth=7;g.lineCap='round';
- const line=(a,b,c,d)=>{g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()},dot=(x,y,r)=>{g.beginPath();g.arc(x,y,r,0,7);g.fill()};
- const wide=e==='shock'||e==='fear';
- for(const x of[40,88]){if(e==='laugh'){g.beginPath();g.arc(x,54,11,3.3,6.1);g.stroke()}else{if(wide){g.fillStyle='#fff';dot(x,52,15);g.fillStyle='#17101c'}dot(x,53,wide?6:9)}}
- const s=x=>x<64?1:-1;
- for(const x of[40,88]){if(e==='det'||e==='smug')line(x-14*s(x),29,x+14*s(x),40);if(e==='fear'||e==='sad')line(x-14*s(x),39,x+14*s(x),28)}
- if(e==='laugh'){g.beginPath();g.arc(64,78,28,0,Math.PI);g.fill();g.fillStyle='#fff';g.fillRect(42,79,44,8)}
- else if(wide){dot(64,94,e==='shock'?15:11)}
- else if(e==='sad'){g.beginPath();g.arc(64,106,18,3.7,5.7);g.stroke()}
- else if(e==='smug'){line(44,92,70,96);line(70,96,90,83)}
- else if(e==='det')line(46,93,82,91);
- else{g.beginPath();g.arc(64,80,20,.5,2.6);g.stroke()}}))}
 
-function kid(parent,x,z,ry,shirt,hero){const g=grp(parent,x,0,z);g.rotation.y=ry;const skin=hero?'#f1c27d':'#8a3ff0';
- const sm=M(skin,.6),top=M(shirt,.8,0,{map:grain('#ddd',['#fff','#777'])}),pants=M(hero?'#252a38':'#2b3658',.85);
- const sh=add(g,new THREE.CircleGeometry(1.1,24),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.3}),0,.03,0);sh.rotation.x=-Math.PI/2;sh.castShadow=false;
- const legs=[-.4,.4].map(s=>{const l=grp(g,s,1.6,0);box(l,.72,1.6,.75,pants,0,-.8,0);box(l,.76,.3,.95,M('#eee'),0,-1.45,.1);return l});
- const body=grp(g);box(body,1.6,1.7,.85,top,0,2.45,0);
- const arms=[-1.12,1.12].map(s=>{const a=grp(body,s,3.15,0);box(a,.6,1.15,.65,top,0,-.4,0);box(a,.55,.6,.6,sm,0,-1.27,0);return a});
- const head=grp(body,0,3.95,0),mats=[sm,sm,sm,sm,M('#fff',.6,0,{map:face(skin,'neutral')}),sm];
- add(head,new THREE.BoxGeometry(1.3,1.25,1.15),mats);
- const hair=M(hero?'#0c0a0d':['#1b1230','#e8b030','#d8d8e8'][Math.abs(Math.round(x*3+z))%3],.9);
- box(head,1.36,.32,1.22,hair,0,.72,0);box(head,.8,.22,.9,hair,.12,.95,.08);box(head,1.36,.75,.2,hair,0,.3,-.55);
- if(hero){for(const s of[-.665,.665]){box(head,.04,.3,.9,M('#2a2022',.95),s,.42,-.05);box(head,.04,.2,.7,M('#6e5140',.95),s,.18,-.15)}
-  const sv=M('#eef4ff',.15,.95,{envMap:env});const c=add(body,new THREE.TorusGeometry(.34,.035,8,24,Math.PI),sv,0,3.25,.45);c.rotation.z=Math.PI;
-  add(body,new THREE.OctahedronGeometry(.17),sv,0,2.82,.5);box(body,1,.5,.12,top,0,1.95,.46)}
- return{g,legs,arms,body,head,set(e){mats[4].map=face(skin,e)},pose(l,r,lz=0,rz=0){arms[0].rotation.set(l,0,-lz);arms[1].rotation.set(r,0,rz)}}}
+def ease(x):
+    x = clamp(x)
+    return x * x * (3 - 2 * x)
 
-function badge(text,color){const s=new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false,map:tex(512,160,g=>{g.fillStyle=color;g.fillRect(8,8,496,144);g.lineWidth=12;g.strokeStyle='#000';g.strokeRect(8,8,496,144);g.font='900 82px Poppins,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.strokeText(text,256,84);g.fillText(text,256,84)})}));s.scale.set(3.2,1,1);s.renderOrder=9;S.add(s);return s}
-const badges={w1:badge('WEEK 1','#3a7bd5'),w2:badge('WEEK 2','#8a3ff0'),w4:badge('WEEK 4','#e07b16'),p50:badge('50%','#2a9d5c'),p80:badge('80%','#e07b16'),max:badge('100% MAX','#d92b3a'),bang:badge('!','#d92b3a'),ha:badge('HA HA','#e8a500'),x2:badge('×2 POWER','#e8a500')};
-const show=(k,x,y,z,u=1)=>{const b=badges[k];b.visible=true;b.position.set(x,y+Math.sin(u*9)*.1,z)};
 
-/* SET A: distribution courtyard */
-const A=grp(S);box(A,44,1,44,concrete,0,-.5,0);
-for(let i=-3;i<=3;i++){box(A,.18,9,.18,steel,i*4,4.5,-11);box(A,2.4,4.5,.1,M('#fff',.8,0,{map:grain(i%2?'#1d4e9e':'#c68a12',['#fff','#000'])}),i*4,6.5,-10.8);add(A,new THREE.TorusGeometry(.6,.14,6,6),glow('#ffd23f',.6),i*4,6.8,-10.6)}
-box(A,6,.3,1,steel,-2.5,1.6,-4);box(A,6,.3,1,steel,-2.5,4,-4);for(const s of[-5.4,.4])box(A,.3,4.6,.3,steel,s,2.3,-4);
-function hexShield(p,x,y,z){const g=grp(p,x,y,z);const a=cyl(g,.75,.75,.12,M('#1b8cff',.2,.3,{emissive:'#0a66ff',emissiveIntensity:1,transparent:true,opacity:.85}),0,0,0,6);a.rotation.x=Math.PI/2;add(g,new THREE.TorusGeometry(.75,.09,8,6),glow('#ffc928',.8));add(g,new THREE.TorusGeometry(.4,.04,8,6),glow('#9ff4ff'));return g}
-const rack=[];for(let i=0;i<6;i++)rack.push(hexShield(A,-4.4+(i%3)*1.9,i<3?2.6:5,-3.8));
-box(A,1.8,1.1,1.4,rust,3,.55,1.5);
-const crowdA=[];for(let i=0;i<12;i++)crowdA.push(kid(A,-8+(i%6)*3.1+(i>5?1.4:0),i>5?-8.5:-6.5,0,['#e04858','#2aa876','#3b78d8','#e8a030'][i%4]));
-const officer=kid(A,-3.4,0,.6,'#1f2f55'),riv1=kid(A,3.6,-1.8,-.45,'#c0263c'),riv2=kid(A,-3.3,-2,.45,'#15803d');
-const held=[hexShield(riv1.arms[0],0,-1.7,.2),hexShield(riv2.arms[1],0,-1.7,.2)];held.forEach(h=>h.rotation.x=-1.57);
+def mix(a, b, k):
+    return tuple(a[i] + (b[i] - a[i]) * k for i in range(len(a)))
 
-/* SET B: junkyard */
-const B=grp(S,200);box(B,44,1,44,M('#fff',.9,0,{map:grain('#4c3a30',['#a07050','#111','#777'],7,7)}),0,-.5,0);
-box(B,36,6,.4,corrugated,0,3,-11);
-for(let i=0;i<9;i++){const c=box(B,4.5,2.4,2.4,rust,-10+(i%5)*5,1.2+(i>4?2.4:0),-8.6);c.rotation.y=(rnd(i)-.5)*.2}
-for(let i=0;i<60;i++){const s=i%2?-1:1;const m=box(B,.3+rnd(i),.2+rnd(i+1)*.6,.3+rnd(i+2),i%3?rust:steel,s*(6+rnd(i+3)*4),.2,-6+rnd(i+4)*8);m.rotation.set(rnd(i),rnd(i+5)*3,rnd(i+6))}
-for(let i=-2;i<=2;i++){box(B,.04,2,.04,steel,i*3,8,-5);add(B,new THREE.SphereGeometry(.25,12,8),glow('#ffb347',2),i*3,7,-5)}
-const lamp=new THREE.PointLight('#ffa040',1.2,25);lamp.position.set(200,7,-2);S.add(lamp);
-const emit=grp(B,3.8,0,-2);box(emit,1.8,1.4,1.8,rust,0,.7,0);cyl(emit,.2,.2,1.6,steel,0,2,0);
-const gun=grp(emit,0,2.9,0);const gb=cyl(gun,.35,.55,1.8,steel,0,0,.5);gb.rotation.x=Math.PI/2;add(gun,new THREE.TorusGeometry(.42,.1,8,20),glow('#ff5a2a'),0,0,1.4);
-const can=cyl(B,.6,.6,1.3,rust,-3.6,4.4,-7);box(B,1.6,3.7,1.2,corrugated,-3.6,1.85,-7);
 
-/* SET C: arena, sky dome, city */
-const C=grp(S,400);
-const floor=add(C,new THREE.CircleGeometry(31,64),M('#fff',.85,0,{map:tex(1024,1024,g=>{g.fillStyle='#8b8f99';g.fillRect(0,0,1024,1024);for(let i=0;i<9000;i++){g.fillStyle=i%2?'rgba(255,255,255,.15)':'rgba(0,0,0,.18)';g.fillRect(rnd(i)*1024,rnd(i+7)*1024,4,4)}g.strokeStyle='#f2c230';g.lineWidth=12;for(const r of[90,230,380]){g.beginPath();g.arc(512,512,r,0,7);g.stroke()}g.strokeStyle='#d8dde8';g.lineWidth=5;for(let a=0;a<12;a++){g.beginPath();g.moveTo(512,512);g.lineTo(512+500*Math.cos(a*.524),512+500*Math.sin(a*.524));g.stroke()}})}));floor.rotation.x=-Math.PI/2;
-const crowdC=[];
-for(let row=0;row<3;row++){const r=15+row*2.6,y=1.5+row*1.8;
- for(let i=0;i<13;i++){const a=Math.PI+.25+i*.22,x=Math.cos(a)*r,z=Math.sin(a)*r;const st=box(C,3.6,y,2.4,concrete,x,y/2,z);st.rotation.y=-a-Math.PI/2;
-  if((i+row)%2==0){const k=kid(C,x,z,Math.atan2(-x,-z),['#e04858','#2aa876','#3b78d8','#e8a030'][i%4]);k.g.position.y=y;k.g.scale.setScalar(.75);crowdC.push(k)}}}
-add(C,new THREE.CylinderGeometry(31.5,31.5,16,48,1,true,Math.PI/2,Math.PI),M('#fff',.85,0,{side:THREE.DoubleSide,map:grain('#586078',['#aab','#223'],12,2)}),0,8,0);
-const sky=tex(256,256,g=>{const q=g.createLinearGradient(0,0,0,256);q.addColorStop(0,'#59aef5');q.addColorStop(1,'#a8dcff');g.fillStyle=q;g.fillRect(0,0,256,256);g.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<9;i++){g.beginPath();g.ellipse(60+rnd(i)*140,70+rnd(i+3)*100,30,16,0,0,7);g.fill()}});
-const panels=[],DR=34,HS=3.2;
-for(let i=-10;i<=10;i++)for(let j=-10;j<=10;j++){const cx=i*HS*1.5,cz=(j+(i&1)*.5)*HS*1.732,d=Math.hypot(cx,cz);if(d>30)continue;
- const geo=new THREE.CircleGeometry(HS,6),p=geo.attributes.position,cy=Math.sqrt(DR*DR-d*d);
- for(let v=0;v<p.count;v++){const x=cx+p.getX(v),z=cz+p.getY(v);p.setXYZ(v,x-cx,Math.sqrt(Math.max(1,DR*DR-x*x-z*z))-cy,z-cz)}
- geo.computeVertexNormals();
- const mat=M('#000',.6,0,{emissive:'#ffffff',emissiveMap:sky,emissiveIntensity:.62,side:THREE.DoubleSide});
- const m=add(C,geo,mat,cx,cy,cz);m.castShadow=false;
- const e=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([...Array(6)].map((_,k)=>V(p.getX(k+1),p.getY(k+1)-.05,p.getZ(k+1)))),new THREE.LineBasicMaterial({color:'#d5f2ff'}));m.add(e);
- panels.push({m,x:cx,y:cy,z:cz,i:panels.length})}
-const city=grp(C);
-const win=tex(128,512,g=>{g.fillStyle='#0b0d1c';g.fillRect(0,0,128,512);for(let y=6;y<512;y+=16)for(let x=6;x<128;x+=20){const r=rnd(x*31+y);if(r>.42){g.fillStyle=r>.85?'#ff4fd8':r>.65?'#39d8ff':'#ffd98a';g.fillRect(x,y,12,9);if(r>.9){g.fillStyle='#000';g.fillRect(x+4,y+2,4,7)}}}});
-const towerMat=M('#556',.5,.4,{map:win,emissive:'#fff',emissiveMap:win,emissiveIntensity:1.1});
-const beams=[];
-for(let i=0;i<28;i++){const x=-42+(i%14)*6.4+rnd(i)*3,h=18+rnd(i+2)*36,z=-24-(i>13?18:0)-rnd(i+4)*8;box(city,3+rnd(i+1)*2,h,4,towerMat,x,28+h/2,z);box(city,.3,4,.3,glow(i%2?'#39d8ff':'#ff4fd8',2),x,30+h,z)}
-for(let i=0;i<5;i++){const g=grp(city,-20+i*10,46,-18);const c=add(g,new THREE.CylinderGeometry(.3,4,42,20,1,true),new THREE.MeshBasicMaterial({color:'#dff',transparent:true,opacity:.14,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),0,-21,0);c.castShadow=false;add(g,new THREE.SphereGeometry(.8,12,8),glow('#fff',3));beams.push(g)}
-for(let y of[36,52]){box(city,60,1,2,steel,0,y,-30);for(let i=0;i<24;i++)box(city,.7,1.6,.5,M('#05060c',.9),-28+i*2.4,y+1.3,-29)}
-const cannon=grp(C,4.5,0,-3);
-for(const z of[-1.6,1.6])box(C,24,.25,.3,steel,10,.13,-3+z);
-box(cannon,4,1,4,steel,0,1,0);for(const x of[-1.5,1.5])for(const z of[-1.6,1.6]){const w=cyl(cannon,.65,.65,.45,M('#222832',.4,.8),x,.75,z);w.rotation.x=Math.PI/2}
-cyl(cannon,1,1.4,1.6,steel,0,2.2,0);
-const turret=grp(cannon,0,3.5,0);add(turret,new THREE.SphereGeometry(1.45,24,16),steel);
-const barrel=cyl(turret,.75,.95,5,steel,0,0,2.6);barrel.rotation.x=Math.PI/2;
-const rings=[1.6,2.7,3.8,4.9].map((z,i)=>{const m=add(turret,new THREE.TorusGeometry(1.08-i*.06,.17,10,32),glow('#35e0ff',.1),0,0,z);for(let k=0;k<4;k++)box(m,.3,.3,.35,steel,Math.cos(k*1.57)*1.1,Math.sin(k*1.57)*1.1,0);return m});
-const orb=add(turret,new THREE.SphereGeometry(.7,20,14),glow('#bff8ff',2.5),0,0,5.4);
-const rivC=[kid(C,-7,-7,.5,'#c0263c'),kid(C,-4.5,-9,.3,'#15803d')];
+def add(sc, pos, size, col, rl=1, emit=0.0, mat='plastic', R=None, parent=None, nocast=False):
+    sc.add(box(pos, size, C(col), R=R, parent=parent, mat=mat, rl=rl, emit=emit, nocast=nocast))
 
-/* hero + cracked mirror */
-const hero=kid(S,0,2,0,'#14141a',true);
-function cracks(n,bg,col){return tex(512,512,g=>{g.fillStyle=bg;g.fillRect(0,0,512,512);for(let i=0;i<n;i++){let x=270,y=235,a=i*6.28/n+rnd(i);g.strokeStyle=col==='glow'?(i%2?'#ffc928':'#2ff2ff'):col;g.lineWidth=col==='glow'?9:4;g.beginPath();g.moveTo(x,y);for(let k=0;k<6;k++){a+=(rnd(i*9+k)-.5)*.9;x+=Math.cos(a)*48;y+=Math.sin(a)*48;g.lineTo(x,y)}g.stroke()}})}
-const cr=[[7,cracks(7,'#cfd9e6','#4a5568'),cracks(7,'#000','glow')],[13,cracks(13,'#cfd9e6','#353d4e'),cracks(13,'#000','glow')]];
-const mirMat=M('#fff',.1,.95,{map:cr[0][1],envMap:env,emissive:'#fff',emissiveMap:cr[0][2],emissiveIntensity:0});
-const mirror=grp(hero.arms[1],.15,-1.8,0);cyl(mirror,.95,.95,.14,mirMat,0,0,0,40);
-const rimM=M('#aeb6c4',.25,.95,{envMap:env});const rm=add(mirror,new THREE.TorusGeometry(.97,.11,12,40),rimM);rm.rotation.x=Math.PI/2;
-for(let i=0;i<10;i++)add(mirror,new THREE.SphereGeometry(.1,8,6),rimM,Math.cos(i*.628)*.97,-.1,Math.sin(i*.628)*.97);
 
-/* effects */
-function beam(color){const g=grp(S);const mk=(r,o,c)=>{const m=add(g,new THREE.CylinderGeometry(r,r,1,16,1,true),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false}));m.castShadow=false};mk(.22,1,'#fff');mk(.55,.55,color);mk(1,.2,color);return g}
-function aim(b,a,c,w){const d=c.clone().sub(a),l=d.length();b.visible=w>0&&l>.05;if(!b.visible)return;b.position.copy(a).addScaledVector(d,.5);b.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());b.scale.set(w,l,w)}
-const bIn=beam('#19cfff'),bOut=beam('#ffb319');
-const parts=[...Array(90)].map((_,i)=>add(S,new THREE.TetrahedronGeometry(.14),glow(i%2?'#ffc928':'#4ff0ff',2)));
-const smoke=[...Array(12)].map(()=>add(S,new THREE.SphereGeometry(.4,10,8),M('#555',1,0,{transparent:true,opacity:.55})));
-function burst(p,u,n,spread){for(let i=0;i<n;i++){const m=parts[i],k=(u*2.2+rnd(i))%1;m.visible=true;m.position.set(p.x+(rnd(i+1)-.5)*spread*k,p.y+(rnd(i+2)-.3)*spread*k-k*k*2,p.z+(rnd(i+3)-.5)*spread*k);m.rotation.set(k*9,i,k*5);m.scale.setScalar(1-k)}}
+def local(pos, yaw, dx, dy, dz):
+    a = math.radians(yaw)
+    return (pos[0] + dx * math.cos(a) + dz * math.sin(a),
+            pos[1] + dy,
+            pos[2] - dx * math.sin(a) + dz * math.cos(a))
 
-/* timeline */
-const meta=JSON.parse(document.getElementById('job-meta').textContent);
-function timeline(){const src=window.__TIMED_BEATS__&&window.__TIMED_BEATS__.length?window.__TIMED_BEATS__:meta.beats;
- const DUR=window.__DUR__||90,len=meta.beats.map(b=>b.spoken.split(' ').length+3),tot=len.reduce((a,b)=>a+b);let acc=0;
- const B_=meta.beats.map((b,i)=>{const s=src[i]||{},f=acc/tot*DUR;acc+=len[i];const st=s.start??s.t0??s.t??f;return{st,en:s.end??s.t1??(s.dur?st+s.dur:s.duration?st+s.duration:acc/tot*DUR),text:b.spoken}});
- return{DUR,B:B_}}
-function caption(t,TL){const W=window.__WORDS__;if(W&&W.length){let cur='';for(const w of W){const s=w.start??w.s??w.t??0,e=w.end??w.e??s+.4;if(t>=s&&t<e+.08)cur=w.word??w.w??w.text??''}return cur}
- const b=TL.B.find(b=>t>=b.st&&t<b.en);if(!b)return'';const a=b.text.split(' ');return a[Math.min(a.length-1,Math.floor((t-b.st)/(b.en-b.st)*a.length))]}
 
-/* camera per beat: from, to, target */
-const shots=[
-[[-2,6,23],[0,5,20],[1,3.5,-2]],[[-5,3,15],[-4,3.5,14],[-2,3,0]],
-[[2,5,19],[-1,4.5,17],[-1,3,-2]],[[1.5,4,14],[1,3.8,11],[.8,2.6,1]],[[0,4,17],[0,4.5,15],[0,3.2,0]],
-[[-4,6,21],[0,5,18],[0,3,-2]],[[3,4,17],[1,4,16],[1,2.8,-1]],[[-2,4,15],[-1,4,13],[-.8,3,0]],[[0,3.5,13],[-1,3.5,12],[-1,3,0]],[[1,6,19],[0,5,18],[0,3.2,-2]],[[-1,3,17],[-1,4,14],[-.5,3.3,0]],
-[[5,10,28],[0,6,24],[0,3.5,-4]],[[-3,4,22],[0,4,21],[1,3.2,-2]],[[3,4,22],[1,4,19],[.8,3.6,-2]],[[-4,4,21],[-1,4,21],[0,3.3,-1]],[[-4,3,17],[-4,2.5,18],[-2.5,5,0]],
-[[-1,3,19],[0,2.5,21],[-2,22,-5]],[[0,3,22],[0,2.2,27],[-1,24,-10]]];
+def hand(pos, yaw, ang):
+    a = math.radians(ang)
+    return local(pos, yaw, 1.45, SHOULDER - ARM * math.cos(a), ARM * math.sin(a))
 
-window.__setTime=function(t){
- const TL=timeline();let n=0;TL.B.forEach((b,i)=>{if(t>=b.st)n=i});
- const b=TL.B[n],u=clamp((t-b.st)/(b.en-b.st)),set=n<2||n>10?2:n<5?0:1,ox=set*200;
- A.visible=set===0;B.visible=set===1;C.visible=set===2;lamp.visible=set===1;
- Object.values(badges).forEach(x=>x.visible=false);parts.forEach(x=>x.visible=false);smoke.forEach(x=>x.visible=false);bIn.visible=bOut.visible=false;
- /* hero */
- const H=hero.g;H.position.set(ox+[0,-2.2,-3.5][set],0,[2,1,0][set]);H.rotation.y=[.1,.8,.9][set];
- hero.legs.forEach((l,i)=>l.rotation.set(0,0,0));hero.pose(0,-1.2);hero.body.position.y=Math.sin(t*3)*.03;mirror.visible=n!==2;
- hero.set(['det','fear','neutral','shock','sad','det','det','shock','sad','det','shock','det','fear','shock','det','det','det','shock'][n]);
- if(set>0&&n>5){hero.legs[0].rotation.z=-.15;hero.legs[1].rotation.z=.15}
- if(n===5){H.position.x=ox-6+4*ease(u);hero.legs.forEach((l,i)=>l.rotation.x=u<.95?Math.sin(t*9+i*3.14)*.6:0)}
- const c=cr[n>=8?1:0];mirMat.map=c[1];mirMat.emissiveMap=c[2];mirMat.emissiveIntensity=0;hot.intensity=0;
- /* set A */
- crowdA.forEach((k,i)=>{k.set(n===4?(i%3?'laugh':'smug'):'neutral');k.pose(n===4&&i%2?-2.6+Math.sin(t*12+i)*.3:0,0);k.g.position.y=n===4?Math.abs(Math.sin(t*9+i))*.3:0});
- [riv1,riv2].forEach((k,i)=>{k.set(n===4?'laugh':n===3?'smug':'neutral');k.pose(i?0:-1,n===4?-1.6:i?-1:0);k.body.rotation.x=n===4?Math.sin(t*10+i)*.1:0});
- officer.set(n===3?'smug':n===4?'laugh':'det');officer.pose(n===3?-1.3:0,n===2?-1.5:0);
- rack.forEach((h,i)=>{h.visible=n===2;h.rotation.y=Math.sin(t*2+i)*.25});
- if(n===3){H.position.x=lerp(0,1.2,ease(u*2));hero.pose(0,lerp(-.3,-1.3,ease(u*1.5-.3)));if(u>.4)show('bang',1,6,2,u)}
- if(n===4){show('ha',2.8,6,-1.5,u);if(u>.5)show('ha',-2.8,6.6,-2,u)}
- /* cannon */
- cannon.position.x=n===12?lerp(15,4.5,ease(u*1.4)):4.5;
- S.updateMatrixWorld();
- let M0=mirror.getWorldPosition(V(0,0,0));
- /* set B */
- if(set===1){gun.lookAt(M0);S.updateMatrixWorld();const gp=gun.localToWorld(V(0,0,1.5));can.material=rust;
-  const hit=(from,to,w)=>aim(bIn,gp,gp.clone().lerp(M0,ease((u-from)/.15)),u>from&&u<to?w:0);
-  if(n===6&&u>.45){hit(.45,.9,.3);burst(M0,u,20,2)}
-  if(n===7){show('w1',ox-1,7,0,u);hit(.2,.6,.45);if(u>.35){burst(M0,u,25,2);smoke.forEach((s,i)=>{const k=clamp(u-.35-i*.02)*2;s.visible=k>0;s.position.set(M0.x+(rnd(i)-.5)*2,M0.y+k*2+rnd(i+1),M0.z+rnd(i+2)-.8);s.scale.setScalar(.5+k)})}}
-  if(n===8){show('w2',ox-1,7,0,u);hit(.15,.6,.6);if(u>.3){burst(M0,u,45,3);hero.body.position.y=-.25;hero.head.rotation.x=.2}}
-  if(n===9){show('w4',ox-1,7,0,u);hit(.1,.9,.55);const tg=can.getWorldPosition(V(0,0,0));if(u>.25){aim(bOut,M0,M0.clone().lerp(tg,ease((u-.25)/.3)),u<.9?.55:0);burst(u>.55?tg:M0,u,30,3);if(u>.55)can.material=glow('#ffb319',2)}}
-  if(n===10){hit(.05,.6,1.4*(1+.1*Math.sin(t*40)));mirMat.emissiveIntensity=ease((u-.2)/.3)*2.5;hot.position.copy(M0);hot.intensity=ease((u-.2)/.3)*3;
-   if(u>.6){aim(bOut,M0,M0.clone().lerp(gp,ease((u-.6)/.12)),2);show('x2',ox,7.3,0,u);burst(gp,u,70,6)}else if(u>.2)burst(M0,u,50,3)}}
- if(n!==8)hero.head.rotation.x=0;
- /* set C */
- const shatterAt=TL.B[16].st+(TL.B[16].en-TL.B[16].st)*.25,ft=t-shatterAt,broke=set===2&&ft>0;
- if(set===2){
-  const charge=n===0?.25+u*.2:n===1?.45:n===13?(u<.3?.5:u<.55?.8:1):n===14?1:n===15&&u<.5?1:0;
-  turret.lookAt(n>15?V(390,3.5,0):M0);
-  rings.forEach((r,i)=>{r.material.emissiveIntensity=charge*4>i?1.5+Math.sin(t*14-i)*.5:.08;r.rotation.z=t*charge*(i%2?5:-5)});
-  orb.visible=charge>0;orb.scale.setScalar(charge*(1+.12*Math.sin(t*30)));
-  if(n===14)cannon.position.x+=Math.max(0,1-u*4)*1.2;
-  if(n===12&&u>.7)show('bang',H.position.x,6.5,0,u);
-  if(n===13)show(u<.3?'p50':u<.55?'p80':'max',403,8,-3,u);
-  crowdC.forEach((k,i)=>{k.set(n>15?'shock':n===14||n===15?'shock':n===13?(i%2?'fear':'shock'):i%3?'laugh':'smug');k.pose(n===11&&i%2?-2.7+Math.sin(t*10+i)*.3:0,n===11&&!(i%2)?-2.7:0)});
-  rivC.forEach(k=>{k.g.visible=n<16;k.set(n<13?'laugh':'shock');k.pose(n===11?-2.6:0,0)});
-  S.updateMatrixWorld();const mz=turret.localToWorld(V(0,0,5.4));
-  if(n===14||n===15&&u<.5){if(n===14){H.position.x-=ease(u)*.7;S.updateMatrixWorld();M0=mirror.getWorldPosition(V(0,0,0))}
-   aim(bIn,mz,mz.clone().lerp(M0,n===14?ease(u*5):1),1.3+.15*Math.sin(t*45));burst(M0,u,60,4)}
-  if(n===15){H.position.x=396.5-.7*(1-u);hero.pose(-.3,lerp(-1.2,-3.1,ease((u-.5)/.25)));S.updateMatrixWorld();M0=mirror.getWorldPosition(V(0,0,0));
-   if(u<.5){aim(bIn,mz,M0,1.3);H.position.x+=Math.sin(t*55)*.05;burst(M0,u,60,4)}}
-  if(n>=14){mirMat.emissiveIntensity=n===14?.5+u*1.5:n===15?2+u*2:2;hot.position.copy(M0);hot.intensity=n<17?3.5:1.5}
-  if(n>15){hero.pose(-.3,-3.1);if(n===17)hero.set('det')}
-  const top=V(M0.x,40,M0.z);
-  if(n===15&&u>.76)aim(bOut,M0,M0.clone().lerp(top,.35*ease((u-.76)/.24)),2);
-  if(n===16){aim(bOut,M0,M0.clone().lerp(top,.35+.65*ease(u/.25)),2.3+.2*Math.sin(t*40));if(ft>0)burst(V(M0.x,30,M0.z),u,90,20)}
-  if(n===17)aim(bOut,M0,top,1.6*(1-ease(u*2)))}
- panels.forEach(p=>{const d=Math.hypot(p.x+3,p.z),k=broke&&d<25?Math.max(0,ft-d*.035):0;
-  p.m.position.set(p.x+(p.x+3)*k*.12,p.y-6*k*k,p.z+p.z*k*.08);p.m.rotation.set(k*(rnd(p.i)-.5)*4,0,k*(rnd(p.i+9)-.5)*4);
-  p.m.visible=p.m.position.y>-2;p.m.material.emissive.set(k>0?'#4cc8ff':'#ffffff');p.m.material.transparent=k>0;p.m.material.opacity=k>0?.7:1});
- city.visible=broke;beams.forEach((g,i)=>g.rotation.set(.35+Math.sin(t*.9+i)*.12,0,Math.sin(t*1.3+i*2)*.35));
- /* lighting */
- S.background.set(set===1?'#4a2b4f':set===2&&!broke?'#8fcaff':broke?'#070a1c':'#9ec9ee');
- sun.color.set(set===1?'#ff9a50':broke?'#8fa6ff':'#fff0d8');sun.intensity=set===1?.9:broke?.7:n===13?1.2-u*.7:1.15;
- hemi.intensity=n===4?.45:n===10?.4:broke?.45:.65;
- sun.position.set(ox+10,22,14);sun.target.position.set(ox,0,0);
- rimA.position.set(ox-6,5,-3);rimB.position.set(ox+6,5,-3);rimB.color.set(n===4||n===13?'#ff2030':'#ff4fb0');
- /* camera */
- const s=shots[n],k=ease(u),p=s[0].map((v,i)=>lerp(v,s[1][i],k));
- const impact=(n===7&&u>.35&&u<.55)||(n===10&&u>.2&&u<.45)||(n===14&&u<.35)||(n===16&&ft>0&&ft<1.2);
- const sh=impact?.18:0;
- cam.position.set(ox+p[0]+Math.sin(t*71)*sh,p[1]+Math.sin(t*89)*sh,p[2]);cam.lookAt(ox+s[2][0],s[2][1],s[2][2]);
- /* overlays */
- const $=id=>document.getElementById(id);
- $('title').style.display=t<2.2?'block':'none';$('title').innerHTML=(window.__TITLE_LINES__||meta.title_lines).join('<br>');
- $('caption').textContent=caption(t,TL);
- $('end').style.display=t>TL.DUR-2?'block':'none';
- $('flash').style.opacity=broke&&ft<.4?.8*(1-ft/.4):n===14&&u<.08?.6*(1-u/.08):0;
- R.render(S,cam);
-};
-window.__setTime(0);
-</script></body></html>
+
+def build_static():
+    S = []
+
+    def B(pos, size, col, mat='plastic', rl=1, emit=0.0, nocast=False):
+        S.append(box(pos, size, C(col), mat=mat, rl=rl, emit=emit, nocast=nocast))
+
+    # ground, road and store shell
+    B((0, -0.8, 10), (90, 0.5, 80), '#1a1d26', 'asphalt', 0)
+    B((0, -0.3, 0), (24, 0.5, 20), '#b9c0cc', 'checker', 0)
+    B((0, -0.5, 27), (90, 0.1, 9), '#0e1016', 'asphalt', 0)
+    for i in range(-8, 9):
+        B((i * 5, -0.42, 27), (2.4, 0.05, 0.25), '#e8c34a', emit=0.35)
+    B((0, 5, -10.2), (24, 10, 0.4), '#39445c', 'wall', 0, nocast=True)
+    for x in (-12.2, 12.2):
+        B((x, 5, 0), (0.4, 10, 20), '#313b52', 'wall', 0, nocast=True)
+    B((0, 10.3, 0), (25, 0.5, 21), '#222838', 'concrete', 0, nocast=True)
+    B((0, 11.3, 10.2), (16, 1.6, 0.5), '#10131f', rl=2)
+    for i in range(11):
+        B((-6 + i * 1.2, 11.3, 10.55), (0.7, 0.8, 0.15), '#ff3b5c' if i % 2 else '#35d6ff', emit=0.9)
+    # fuel canopy and pumps, pillars kept wide of the sightline
+    B((0, 10, 18), (22, 0.7, 8), '#c9ced9', rl=2, nocast=True)
+    B((0, 9.9, 22.05), (22, 0.5, 0.15), '#ff3b5c', emit=0.8)
+    for x in (-9.5, 9.5):
+        B((x, 4.8, 18), (0.7, 10, 0.7), '#9aa2b2', rl=2)
+        B((x * 0.8, 1.6, 18), (1.4, 3.6, 1.0), '#d8313f', rl=2)
+        B((x * 0.8, 2.4, 18.55), (0.9, 0.7, 0.1), '#8ff0ff', emit=0.8)
+    # streetlamp posts
+    for x in (-16, 16):
+        B((x, 5, 23), (0.4, 11, 0.4), '#545c6c', rl=2)
+        B((x, 10.6, 23), (1.8, 0.4, 0.8), '#ffe6a0', emit=0.9)
+    # snack shelves (right side)
+    cols = ['#e2404a', '#2f74e0', '#f2c230', '#2fb36b']
+    for z in (0.5, 4.2):
+        for x in (4.2, 9.2):
+            B((x, 2.1, z), (0.2, 4.2, 1.4), '#8a93a6')
+        for j in range(3):
+            y = 0.5 + j * 1.35
+            B((6.7, y, z), (5.2, 0.18, 1.5), '#aab2c2', rl=2)
+            for i in range(6):
+                B((4.7 + i * 0.8, y + 0.54, z), (0.62, 0.86 - 0.12 * ((i + j) % 2), 0.9), cols[(i + j) % 4], rl=2)
+    # soda crates behind the counter
+    for i in range(6):
+        B((-10.6 + (i % 2) * 1.3, 0.6 + (i // 2) * 1.15, -2.2), (1.2, 1.05, 1.2), cols[i % 2], rl=2)
+    # checkout counter and register
+    B((-5.4, 1.25, 2), (7.6, 2.5, 1.7), '#7a4a2a', 'wood', 2)
+    B((-5.4, 2.6, 2), (8.0, 0.25, 2.0), '#d9d4c8', rl=2)
+    B((-8.3, 3.1, 2), (1.3, 0.75, 1.0), '#2b303c', rl=2)
+    B((-8.3, 3.65, 1.8), (0.9, 0.45, 0.2), '#7dffb0', emit=0.7)
+    # freezer frame and hazard sign
+    B((4, 3.4, -9.9), (5.2, 6.9, 0.3), '#3b404b', rl=2)
+    B((-4, 7.2, -9.9), (4.4, 1.3, 0.15), '#ff3b5c', emit=0.6)
+    B((-4, 7.2, -9.78), (3.2, 0.3, 0.1), '#ffffff', emit=0.8)
+    return S
+
+
+SEG = {'0': 'abcdef', '1': 'bc', '2': 'abged', '5': 'afgcd', '9': 'abfgcd'}
+
+
+def digit(sc, ch, x, y, z):
+    spots = {'a': (0, .5, .42, .11), 'g': (0, 0, .42, .11), 'd': (0, -.5, .42, .11),
+             'f': (-.25, .25, .11, .42), 'b': (.25, .25, .11, .42),
+             'e': (-.25, -.25, .11, .42), 'c': (.25, -.25, .11, .42)}
+    for s in SEG[ch]:
+        dx, dy, w, h = spots[s]
+        add(sc, (x + dx, y + dy, z), (w, h, 0.08), '#ff2638', rl=0, emit=1.0)
+
+
+def clock(sc, late):
+    add(sc, (4, 8, -9.75), (4.0, 1.7, 0.3), '#0a0b10', rl=2)
+    for ch, dx in zip('0200' if late else '0159', (-1.35, -0.55, 0.55, 1.35)):
+        digit(sc, ch, 4 + dx, 8, -9.55)
+    for dy in (-0.25, 0.25):
+        add(sc, (4, 8 + dy, -9.55), (0.14, 0.14, 0.08), '#ff2638', emit=1.0)
+
+
+def freezer(sc, rattle, t):
+    j = math.sin(t * 58) * rattle
+    add(sc, (4 + j * 0.12, 3.2, -9.62), (4.4, 6.4, 0.35), '#9aa6b8', rl=2)
+    for y in (1.0, 3.2, 5.4):
+        add(sc, (4 + j * 0.12, y, -9.4), (3.9, 0.12, 0.1), '#66728a')
+        add(sc, (2.0 + j * 0.12, y, -9.35), (0.35, 0.7, 0.2), '#3b404b')
+    add(sc, (5.5, 3.3 + j * 0.3, -9.05), (0.28, 2.0, 0.28), '#e8edf5', rl=3, R=rot(0, 0, j * 14))
+    for y in (2.5, 4.1):
+        add(sc, (5.5, y + j * 0.3, -9.25), (0.22, 0.22, 0.45), '#c8ced9')
+
+
+def fog(sc, t, amount):
+    for i in range(int(34 * amount)):
+        k = (t * 0.16 + i * 0.137) % 1.0
+        x = 4 + math.sin(i * 2.4) * (1.6 + k * 4.5)
+        z = -9.1 + k * 7.5 * amount
+        s = 0.35 + k * 0.7
+        add(sc, (x, 0.12 + 0.1 * math.sin(t + i), z), (s * 1.5, s * 0.35, s), '#9fdcec', rl=3, emit=0.3, nocast=True)
+
+
+def monitor(sc, t, threat):
+    P = M4((-3.0, 4.15, 2.1), rot(0, -5, 0))
+
+    def Q(x, y, w, h, col, emit=0.9, z=0.3):
+        add(sc, (x, y, z), (w, h, 0.05), col, rl=0, emit=emit, parent=P, nocast=True)
+
+    add(sc, (0, 0, 0), (3.4, 2.5, 0.5), '#20242e', rl=2, parent=P)
+    add(sc, (0, -1.4, -0.1), (0.8, 0.4, 0.5), '#20242e', parent=P)
+    Q(0, 0, 3.1, 2.2, '#0b3a22', 0.5, 0.27)
+    Q(0, 0, 0.06, 2.2, '#5dff9b')
+    for i in range(7):
+        Q(0, -0.9 + i * 0.3, 3.1, 0.015, '#1c7a48', 0.6, 0.31)
+    # left feed: the empty freezer
+    for y in (-0.6, 0.6):
+        Q(-0.8, y, 1.1, 0.07, '#b6ffd2', 1.0, 0.33)
+    for x in (-1.35, -0.25):
+        Q(x, 0, 0.07, 1.2, '#b6ffd2', 1.0, 0.33)
+    # right feed: hero dot, with the red figure behind it
+    Q(0.8, -0.45, 0.32, 0.32, '#f1c27d', 1.0, 0.34)
+    Q(0.8, -0.72, 0.5, 0.25, '#05060a', 0.0, 0.35)
+    Q(0.8, -0.85, 1.2, 0.08, '#b6ffd2', 0.8, 0.34)
+    if threat and math.sin(t * 16) > -0.35:
+        Q(0.8, 0.35, 0.45, 0.45, '#ff1f35', 1.0, 0.36)
+        Q(0.8, -0.02, 0.65, 0.35, '#ff1f35', 1.0, 0.36)
+
+
+def flashlight(sc, pos, yaw, ang):
+    h = hand(pos, yaw, ang)
+    R = rot(yaw, 0, 0)
+    add(sc, h, (0.35, 0.35, 1.0), '#2b303c', rl=2, R=R)
+    tip = local(h, yaw, 0, 0, 0.6)
+    add(sc, tip, (0.55, 0.55, 0.2), '#fff6c0', rl=2, emit=1.0, R=R)
+    for i in range(1, 17):
+        q = local(tip, yaw, math.sin(i * 2.7) * i * 0.06, math.cos(i * 1.9) * i * 0.05, i * 0.28)
+        add(sc, q, (0.07, 0.07, 0.07), '#fff0a8', rl=0, emit=0.9, nocast=True)
+    sc.lights.append(dict(pos=local(tip, yaw, 0, 0, 3.0), col='#fff0b0', I=2.2, r=9.0))
+
+
+def figure(sc, pos, lean):
+    character(sc, pos, yaw=0, pose=dict(lean=lean, la=18, ra=18), skin='#09090f', shirt='#09090f',
+              pants='#09090f', haircol='#09090f', face='neutral', scale=FIG)
+    a = math.radians(lean)
+    up = EYE - 2.0
+    y = pos[1] + (2.0 + up * math.cos(a)) * FIG
+    z = pos[2] + (up * math.sin(a) + 0.75) * FIG
+    for dx in (-0.28, 0.28):
+        add(sc, (pos[0] + dx * FIG, y + 0.08, z), (0.24, 0.14, 0.1), '#ffffff', rl=1, emit=1.0)
+
+
+def build_frame(sc, bi, t, bt, p, dur, state):
+    if 'static' not in state:
+        state['static'] = build_static()
+    sc.static = state['static']
+    p = clamp(p)
+    late = bi >= 5
+    dark = bi == 11 and p > 0.34
+
+    sc.sky = (C('#050816'), C('#182442'))
+    sc.ambient = C((0.14, 0.15, 0.22) if dark else (0.24, 0.27, 0.38) if late else (0.46, 0.48, 0.56))
+    sc.sun = np.array([-0.4, -1.0, -0.5])
+    sc.suncol = C((0.16, 0.20, 0.32) if late else (0.45, 0.52, 0.68))
+    sc.fog = C('#10172b')
+    sc.fogd = 0.008
+
+    # ceiling tubes: bright, then dying, then out
+    flick = 1.0 if math.sin(t * 23) + math.sin(t * 7.3) > -1.2 else 0.3
+    tube = 0.0 if dark else (0.15 + 0.2 * (flick < 1) if late else 0.9 * flick)
+    for x in (-6, 5):
+        for z in (-5, 3):
+            add(sc, (x, 9.85, z), (4.5, 0.18, 0.5), '#eaf6ff', emit=tube, nocast=True)
+    power = 0.0 if dark else (0.55 if late else 1.7 * flick)
+    for x in (-6, 5):
+        sc.lights.append(dict(pos=(x, 8.5, 0), col='#dfeaff', I=power, r=18.0))
+    lamp = 1.6 if math.sin(t * 11) > -0.8 else 0.3
+    sc.lights.append(dict(pos=(-16, 9.5, 23), col='#ffd98a', I=lamp, r=18.0))
+    sc.lights.append(dict(pos=(0, 8.5, 19), col='#ff6a8a', I=1.4, r=16.0))
+    sc.lights.append(dict(pos=(4, 7.5, -8), col='#ff2638', I=1.3 if late else 0.4, r=9.0))
+    sc.lights.append(dict(pos=(-3, 4.3, 3.2), col='#4dff9a', I=0.8, r=6.0))
+    # window neon
+    for x, col in ((-11.6, '#ff3b5c'), (11.6, '#35d6ff')):
+        add(sc, (x, 6.5, 7.5), (0.2, 0.35, 3.5), col, emit=1.0)
+        add(sc, (x, 5.6, 7.5), (0.2, 0.35, 2.4), col, emit=1.0)
+
+    bang = 0.0
+    if bi == 6 and p > 0.45:
+        bang = 1.0 if (p * 9) % 1.0 < 0.6 else 0.2
+    elif bi == 7:
+        bang = 1.0 if (p * 6) % 1.0 < 0.55 else 0.25
+    elif bi == 8:
+        bang = 0.45
+    elif bi == 9 and p < 0.35:
+        bang = 0.6
+    freezer(sc, bang, t)
+    clock(sc, late)
+    monitor(sc, t, bi == 11)
+    if late:
+        fog(sc, t, ease(p) * 0.5 if bi == 5 else 1.0)
+
+    k = ease(p)
+    fov = 56
+    if bi == 0:
+        cam, tgt = mix((3, 7, 39), (0, 6, 31), k), (0, 5.5, 5)
+        hero(sc, (0, 0, 13 - 3 * k), yaw=0, face='neutral', pose=dict(la=25 * math.sin(t * 8), ra=-25 * math.sin(t * 8), ll=-25 * math.sin(t * 8), rl=25 * math.sin(t * 8)))
+    elif bi in (1, 2):
+        m = (2.7, 0, -1)
+        h = (-0.5, 0, -1)
+        arm = 80 if bi == 1 else 35
+        hero(sc, h, yaw=40, face='neutral' if bi == 1 else 'worried', pose=dict(ra=10, hy=8))
+        character(sc, m, yaw=-40, pose=dict(ra=arm, la=0 if bi == 1 else 95), shirt='#c2410c', hair='dreads',
+                  face='neutral' if bi == 1 else 'shout', design='collar')
+        k1 = hand(m, -40, arm) if bi == 1 else hand(h, 40, 10)
+        add(sc, k1, (0.5, 0.5, 0.12), '#ffd23f', rl=3, emit=0.5)
+        add(sc, (k1[0], k1[1] - 0.5, k1[2]), (0.14, 0.65, 0.12), '#ffd23f', emit=0.5)
+        add(sc, (k1[0] + 0.14, k1[1] - 0.72, k1[2]), (0.25, 0.12, 0.12), '#ffd23f', emit=0.5)
+        cam = mix((1, 5.2, 8.5), (1.6, 4.8, 7.6), k) if bi == 1 else mix((2, 4.6, 8), (1, 4.4, 7.2), k)
+        tgt = (1.1, 3.2, -1)
+    elif bi == 3:
+        cam, tgt = mix((-13, 6, 39), (-8, 5, 36), k), (0, 4, 10)
+        car = -28 + 56 * p
+        add(sc, (car, 0.6, 27), (4.5, 1.0, 2.2), '#2f74e0', rl=3)
+        add(sc, (car + 2.3, 0.7, 27), (0.15, 0.35, 1.6), '#fff4c0', emit=1.0)
+        hero(sc, (-4, 0, 0), yaw=0, face='neutral')
+    elif bi == 4:
+        lift = ease(math.sin(p * math.pi * 2) * 0.5 + 0.5)
+        h = (-6.4 + 0.6 * lift, 0, 0)
+        hero(sc, h, yaw=-18, face='neutral', pose=dict(la=55 + 45 * lift, ra=55 + 45 * lift))
+        bp = local(h, -18, 0, 2.7 + 1.3 * lift, 1.5)
+        add(sc, bp, (1.8, 1.0, 1.0), '#e2404a', rl=2)
+        add(sc, local(bp, -18, 0, 0, 0.53), (1.3, 0.3, 0.06), '#ffffff', emit=0.3)
+        cam, tgt = mix((-3.5, 6, 8.5), (-5, 5.5, 8.5), k), (-6, 3.2, 0)
+    elif bi == 5:
+        hero(sc, (-1, 0, -2), yaw=35, face='worried', pose=dict(hy=30 * k, hp=-10))
+        cam, tgt = mix((-3, 4.5, 6), (-0.5, 5, 3.5), k), mix((0, 4.5, -5), (3, 6.3, -9), k)
+    elif bi == 6:
+        hero(sc, (-0.5, 0, -3.5), yaw=55, face='scared', pose=dict(la=20 * bang, ra=20 * bang, lean=-6 * bang))
+        cam, tgt = mix((7, 5, 4), (8, 4.2, 2), k), (2, 2.8, -7)
+    elif bi == 7:
+        hero(sc, (0.2, 0, -5), yaw=65, face='terror', pose=dict(la=40, ra=40))
+        cam, tgt = mix((9, 4.8, 0), (7.5, 4.2, -2), k), (2.6, 3.4, -8.5)
+        for i in range(3):
+            s = (t * 2 + i / 3.0) % 1.0
+            add(sc, (2.7 - s * 1.4, 4.2 + i * 0.7, -9.1), (0.2 + s, 0.14, 0.08), '#cfefff', emit=1.0)
+    elif bi == 8:
+        h = (0.5 + 2.8 * k, 0, -4.5 - 2.6 * k)
+        step = 22 * math.sin(t * 6) * (1 - ease((p - 0.8) * 5))
+        hero(sc, h, yaw=130, face='scared', pose=dict(ra=78, la=15, ll=step, rl=-step))
+        flashlight(sc, h, 130, 78)
+        cam, tgt = mix((10, 5.4, -2), (10, 5, -3.5), k), (2.6, 3.1, -7.4)
+    elif bi == 9:
+        if p < 0.45:
+            h = (3.4, 0, -7.4)
+            hero(sc, h, yaw=130, face='scared', pose=dict(ra=75, la=60 + 30 * ease(p * 3)))
+            flashlight(sc, h, 130, 75)
+            cam, tgt = (10, 4.8, -4), (3.6, 3.3, -8)
+        else:
+            u = ease((p - 0.45) / 0.55)
+            h = mix((1, 0, -5), (-6.2, 0, 0), u)
+            run = 45 * math.sin(t * 14) * (1 - ease((u - 0.8) * 5))
+            hero(sc, h, yaw=-55 + 55 * ease((u - 0.7) * 3), face='worried', pose=dict(ll=run, rl=-run, la=-run, ra=run))
+            cam, tgt = (0, 6, 8.5), (h[0] * 0.8, 3, h[2] - 1)
+    elif bi == 10:
+        hero(sc, (-6.4, 0, 0), yaw=40, face='worried', pose=dict(hy=15, hp=10))
+        cam, tgt = mix((-3, 4.6, 8.5), (-3, 4.3, 8.4), k), (-3, 4.15, 2.1)
+    else:
+        if p < 0.34:
+            hero(sc, (-6.4, 0, 0), yaw=30, face='scared')
+            cam, tgt = mix((-3, 4.3, 8.4), (-3, 4.2, 8.2), p * 3), (-3, 4.15, 2.1)
+        else:
+            u = ease((p - 0.36) / 0.16)
+            lunge = ease((p - 0.55) / 0.4)
+            hero(sc, (-6.4 - 2.6 * u, 0, 0), yaw=145 * u, face='terror', pose=dict(la=70 * u, ra=85 * u, lean=-8 * u))
+            figure(sc, (-5.6, 0, -2.6 + 2.3 * lunge), 6 + 16 * lunge)
+            cam = mix((-3, 4.2, 8.2), (-5.8, 4.8, 8.4), u)
+            tgt = mix((-3, 4.1, 2), (-6, 4.8, 0), u)
+            sc.lights.append(dict(pos=(-9, 6, 3), col='#8fb4ff', I=1.5, r=11.0))
+            sc.lights.append(dict(pos=(-3, 6, -4), col='#ff2638', I=1.8, r=10.0))
+
+    # shake only on door bangs and the final whip-pan
+    amp = 0.0
+    if bang >= 1.0 and bi in (6, 7):
+        amp = 0.18
+    if bi == 11 and 0.36 < p < 0.55:
+        amp = 0.25
+    cam = (cam[0] + math.sin(t * 61) * amp, cam[1] + math.sin(t * 77) * amp, cam[2])
+    sc.cam = dict(pos=cam, target=tgt, fov=fov, roll=0)
+</script>
+</head>
+<body></body>
+</html>
